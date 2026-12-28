@@ -1,0 +1,452 @@
+[
+ {
+  "id": 172,
+  "title": "UL2",
+  "en": "Unifying Language Learning Paradigms",
+  "year": 2022,
+  "from": "Google",
+  "claim": "把各种预训练目标混在一起用，一个模型通吃各种任务。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "none",
+    "txt": "大规模文本语料。"
+   },
+   {
+    "n": 2,
+    "tag": "none",
+    "txt": "SentencePiece。"
+   },
+   {
+    "n": 3,
+    "tag": "none",
+    "txt": "Transformer 编解码，沿用。"
+   },
+   {
+    "n": 4,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：混合去噪器（MoD）——把自回归、前缀语言模型、掩码填空三种目标按比例混着训。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：训练时用“模式切换 token”告诉模型当前是哪种任务。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "在多任务基准上统一评估。"
+   },
+   {
+    "n": 7,
+    "tag": "none",
+    "txt": "论文不涉及。"
+   }
+  ]
+ },
+ {
+  "id": 173,
+  "title": "FLAN / 指令微调",
+  "en": "Finetuned Language Models Are Zero-Shot Learners",
+  "year": 2021,
+  "from": "Google",
+  "claim": "用一堆“任务说明书”格式的数据微调，模型就能听懂没见过的任务。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：把几十个 NLP 任务全部改写成“指令 + 输入 → 输出”的格式，构造指令数据集。"
+   },
+   {
+    "n": 2,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 3,
+    "tag": "none",
+    "txt": "模型不动。"
+   },
+   {
+    "n": 4,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：指令微调目标——让模型学会“按指令办事”，而不是只做语言建模。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：用“任务簇”划分训练/测试，保证测试任务是没见过的，这才是真零样本。"
+   },
+   {
+    "n": 6,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：以“未见任务的零样本表现”作为核心指标。"
+   },
+   {
+    "n": 7,
+    "tag": "core",
+    "txt": "<b>影响巨大</b>：指令微调成了大模型必备的一步，后来演化成 SFT。"
+   }
+  ]
+ },
+ {
+  "id": 174,
+  "title": "RWKV",
+  "en": "RWKV: Reinventing RNNs for the Transformer Era",
+  "year": 2023,
+  "from": "EleutherAI / 其他",
+  "claim": "训练时像 Transformer 一样并行，推理时像 RNN 一样省内存。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "none",
+    "txt": "大规模文本。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：用线性注意力的形式重写循环，状态大小固定，不随长度增长。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：时间混合 + 通道混合的模块，理论上是 RNN，实现上能并行训练。"
+   },
+   {
+    "n": 4,
+    "tag": "none",
+    "txt": "语言模型目标。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：训练可以像 Transformer 一样整块并行，绕开了 RNN 串行的死穴。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "困惑度与同规模 Transformer 对比。"
+   },
+   {
+    "n": 7,
+    "tag": "core",
+    "txt": "<b>卖点在这一环</b>：推理显存恒定，长文本成本极低。"
+   }
+  ]
+ },
+ {
+  "id": 175,
+  "title": "Megatron-LM",
+  "en": "Megatron-LM: Training Multi-Billion Parameter Language Models",
+  "year": 2019,
+  "from": "NVIDIA",
+  "claim": "把一层内部的矩阵乘法切到多张卡上，模型并行第一次跑通。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "none",
+    "txt": "大规模文本。"
+   },
+   {
+    "n": 2,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：张量并行——把注意力头和前馈层的矩阵按列/行切到不同 GPU 上。"
+   },
+   {
+    "n": 4,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：层内并行 + 只在必要处做通信，8 卡能训 83 亿参数模型。"
+   },
+   {
+    "n": 6,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 7,
+    "tag": "core",
+    "txt": "<b>影响在这一环</b>：成了大模型训练的工业标准组件。"
+   }
+  ]
+ },
+ {
+  "id": 176,
+  "title": "ZeRO / DeepSpeed",
+  "en": "ZeRO: Memory Optimizations Toward Training Trillion Parameter Models",
+  "year": 2019,
+  "from": "Microsoft",
+  "claim": "把优化器状态、梯度、参数分片存到不同卡上，显存墙被推倒。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 2,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 3,
+    "tag": "none",
+    "txt": "不涉及模型。"
+   },
+   {
+    "n": 4,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "<b>整篇在这一环</b>：三个阶段依次切分优化器状态、梯度、参数，配合通信重叠，显存占用降到 1/N。"
+   },
+   {
+    "n": 6,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 7,
+    "tag": "core",
+    "txt": "<b>价值在这一环</b>：让单卡装不下的万亿模型能训起来，是 DeepSpeed 的核心。"
+   }
+  ]
+ },
+ {
+  "id": 177,
+  "title": "GPipe",
+  "en": "GPipe: Efficient Training of Giant Neural Networks using Pipeline Parallelism",
+  "year": 2018,
+  "from": "Google",
+  "claim": "把模型切成若干段放在不同卡上，像流水线一样接力训练。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 2,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 3,
+    "tag": "none",
+    "txt": "不涉及模型结构。"
+   },
+   {
+    "n": 4,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "<b>整篇在这一环</b>：按层切分 + 微批流水线，让多卡空转率大幅下降。"
+   },
+   {
+    "n": 6,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 7,
+    "tag": "core",
+    "txt": "<b>意义在这一环</b>：流水线并行成了大模型训练的三大并行方式之一。"
+   }
+  ]
+ },
+ {
+  "id": 178,
+  "title": "Lion 优化器",
+  "en": "Symbolic Discovery of Optimization Algorithms",
+  "year": 2023,
+  "from": "Google",
+  "claim": "让程序自己搜索优化器，搜出来一个只用“符号”的极简算法。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 2,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 3,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 4,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "<b>整篇在这一环</b>：用程序搜索发现更新规则——只对动量取符号（±1）再更新，显存比 Adam 省一半。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "在多个模型规模上对比 AdamW。"
+   },
+   {
+    "n": 7,
+    "tag": "minor",
+    "txt": "效果相当但更省资源，适合大模型训练。"
+   }
+  ]
+ },
+ {
+  "id": 179,
+  "title": "AdamW",
+  "en": "Decoupled Weight Decay Regularization",
+  "year": 2017,
+  "from": "University of Freiburg",
+  "claim": "把权重衰减从梯度里拆出来单独做，才是 L2 正则的正确用法。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 2,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 3,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 4,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "<b>整篇在这一环</b>：指出 Adam 里的 L2 正则和真正的权重衰减不等价，改成解耦更新后就对上了。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "泛化性能对比。"
+   },
+   {
+    "n": 7,
+    "tag": "none",
+    "txt": "论文不涉及。"
+   }
+  ]
+ },
+ {
+  "id": 180,
+  "title": "The Pile",
+  "en": "The Pile: An 800GB Dataset of Diverse Text",
+  "year": 2020,
+  "from": "EleutherAI",
+  "claim": "把 22 个来源的文本拼成一个又大又杂的训练集。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：22 个子集混合（论文、代码、网页、书、对话等），强调“多样性”而不是单纯的规模。"
+   },
+   {
+    "n": 2,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 3,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 4,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 5,
+    "tag": "minor",
+    "txt": "每个子集单独做去重和文档级处理。"
+   },
+   {
+    "n": 6,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：在多个领域分别评估，证明“跨领域训练”不会互相拖累。"
+   },
+   {
+    "n": 7,
+    "tag": "minor",
+    "txt": "成了开源大模型的重要数据基石。"
+   }
+  ]
+ },
+ {
+  "id": 181,
+  "title": "LAION-5B",
+  "en": "LAION-5B: An Open Large-Scale Dataset for Training",
+  "year": 2022,
+  "from": "LAION",
+  "claim": "58.5 亿对图文，全部公开，直接催生了开源文生图生态。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：从全网抓取并自动过滤，58.5 亿图文对，多种语言，全部可免费下载。"
+   },
+   {
+    "n": 2,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 3,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 4,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：用 CLIP 相似度自动打分过滤，用模型来清洗数据。"
+   },
+   {
+    "n": 5,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "用下游模型的效果间接证明数据质量。"
+   },
+   {
+    "n": 7,
+    "tag": "core",
+    "txt": "<b>影响在这一环</b>：Stable Diffusion 等开源模型都建立在它之上。"
+   }
+  ]
+ }
+]

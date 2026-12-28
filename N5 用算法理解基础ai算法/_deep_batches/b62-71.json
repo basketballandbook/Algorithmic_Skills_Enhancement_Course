@@ -1,0 +1,452 @@
+[
+ {
+  "id": 62,
+  "title": "BYOL",
+  "en": "Bootstrap Your Own Latent",
+  "year": 2020,
+  "from": "DeepMind",
+  "claim": "不用负样本，自监督照样能学出好表示。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：只用数据增强造两路视角，完全不需要负样本——推翻了“对比学习必须有负样本”的假设。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：在线网络预测目标网络的输出，目标网络靠动量更新。"
+   },
+   {
+    "n": 3,
+    "tag": "minor",
+    "txt": "ResNet + 投影头 + 预测头。"
+   },
+   {
+    "n": 4,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：对称化的预测损失，防止表示坍缩靠的是“预测任务的不对称性”。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "<b>关键机制</b>：目标网络用 EMA 缓慢更新，提供了稳定的学习目标。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "线性探测 + 微调。"
+   },
+   {
+    "n": 7,
+    "tag": "none",
+    "txt": "论文不涉及。"
+   }
+  ]
+ },
+ {
+  "id": 63,
+  "title": "DINO",
+  "en": "Emerging Properties in Self-Supervised Vision Transformers",
+  "year": 2021,
+  "from": "Meta AI / Inria",
+  "claim": "自蒸馏 + ViT，注意力图自己就“长”出了物体分割能力。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：多裁剪增强（全局 + 局部裁剪），让学生从局部学全局。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>发现</b>：训练出的 ViT 注意力图自动聚焦在物体上，不用任何分割标签。"
+   },
+   {
+    "n": 3,
+    "tag": "minor",
+    "txt": "ViT 主干。"
+   },
+   {
+    "n": 4,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：自蒸馏——学生预测教师（EMA）的输出分布，用中心化 + 锐化防止坍缩。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "中心化和锐化这两个技巧是它能不坍缩的关键。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "k-NN 分类 + 线性探测，都很强。"
+   },
+   {
+    "n": 7,
+    "tag": "none",
+    "txt": "论文不涉及。"
+   }
+  ]
+ },
+ {
+  "id": 64,
+  "title": "AlphaGo",
+  "en": "Mastering the game of Go with deep neural networks and tree search",
+  "year": 2016,
+  "from": "DeepMind",
+  "claim": "策略网络 + 价值网络 + 蒙特卡洛树搜索，第一次在围棋上击败人类顶尖。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：先用人类棋谱做监督学习，再用自我对弈强化——两段式的数据策略。"
+   },
+   {
+    "n": 2,
+    "tag": "minor",
+    "txt": "棋盘状态做特征编码。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：策略网络（往哪下）+ 价值网络（局面多好）双网络配合。"
+   },
+   {
+    "n": 4,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：策略用人类棋谱学、再用自我对弈的胜负做强化；价值网络回归对局结果。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：把神经网络嵌进 MCTS 的搜索里，用网络来指导剪枝。"
+   },
+   {
+    "n": 6,
+    "tag": "core",
+    "txt": "<b>里程碑</b>：5:0 击败欧洲冠军，4:1 击败李世石。"
+   },
+   {
+    "n": 7,
+    "tag": "none",
+    "txt": "论文不涉及。"
+   }
+  ]
+ },
+ {
+  "id": 65,
+  "title": "A3C",
+  "en": "Asynchronous Methods for Deep Reinforcement Learning",
+  "year": 2016,
+  "from": "Google DeepMind",
+  "claim": "开一堆并行环境各跑各的，用异步更新代替经验回放。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：多个环境副本并行采样，每个工人看到的数据天然不相关，就不用经验回放了。"
+   },
+   {
+    "n": 2,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 3,
+    "tag": "minor",
+    "txt": "演员-评论家结构。"
+   },
+   {
+    "n": 4,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：优势函数（Advantage）当目标，降低方差。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：异步并行更新，普通多核 CPU 就能训练，不需要 GPU。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "在 Atari 上比 DQN 训练快得多。"
+   },
+   {
+    "n": 7,
+    "tag": "minor",
+    "txt": "CPU 集群就能训，大幅降低了 RL 的门槛。"
+   }
+  ]
+ },
+ {
+  "id": 66,
+  "title": "SAC",
+  "en": "Soft Actor-Critic",
+  "year": 2018,
+  "from": "UC Berkeley",
+  "claim": "在目标里加一项“熵”，让策略既会拿分又保持探索。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "none",
+    "txt": "连续控制环境。"
+   },
+   {
+    "n": 2,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 3,
+    "tag": "minor",
+    "txt": "双 Q 网络 + 策略网络。"
+   },
+   {
+    "n": 4,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：最大熵目标——回报里减去熵项，鼓励策略别太早确定。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：离策略训练 + 双 Q 抑制高估，样本效率远超同期的在线方法。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "在多个连续控制任务上稳定领先。"
+   },
+   {
+    "n": 7,
+    "tag": "minor",
+    "txt": "稳定性好，是机器人控制里最常用的 RL 算法之一。"
+   }
+  ]
+ },
+ {
+  "id": 67,
+  "title": "MuZero",
+  "en": "Mastering Atari, Go, Chess and Shogi by Planning with a Learned Model",
+  "year": 2019,
+  "from": "DeepMind",
+  "claim": "连规则都不告诉它，自己学一个“世界模型”来做规划。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：完全不给游戏规则，所有知识都从交互数据里学。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：网络内部自己学一个隐式的状态表示，不需要还原真实环境。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：三个函数——表示、预测、动态，都基于同一个隐状态。"
+   },
+   {
+    "n": 4,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：只保证与决策相关的量（价值、策略、奖励）准确，隐状态本身不要求和真实状态对应。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：在学出来的模型上做 MCTS 搜索，再拿搜索结果当训练目标。"
+   },
+   {
+    "n": 6,
+    "tag": "core",
+    "txt": "<b>里程碑</b>：一个算法不加任何领域知识，横扫棋类和 Atari。"
+   },
+   {
+    "n": 7,
+    "tag": "none",
+    "txt": "论文不涉及。"
+   }
+  ]
+ },
+ {
+  "id": 68,
+  "title": "DDPG",
+  "en": "Continuous Control with Deep Reinforcement Learning",
+  "year": 2015,
+  "from": "DeepMind",
+  "claim": "把 DQN 的思想搬到连续动作空间，用确定性策略。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "none",
+    "txt": "连续控制任务。"
+   },
+   {
+    "n": 2,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：演员-评论家结构中，演员输出确定性动作，不再对动作取 max。"
+   },
+   {
+    "n": 4,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：确定性策略梯度——直接对动作求导，把梯度传给演员。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：移植了 DQN 的经验回放 + 目标网络，让连续控制也能稳定训练。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "在多个连续控制基准上验证。"
+   },
+   {
+    "n": 7,
+    "tag": "none",
+    "txt": "论文不涉及。"
+   }
+  ]
+ },
+ {
+  "id": 69,
+  "title": "DPR",
+  "en": "Dense Passage Retrieval for Open-Domain Question Answering",
+  "year": 2020,
+  "from": "Facebook AI",
+  "claim": "检索从“关键词匹配”变成“向量近似”，问答效果大幅提升。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：用“问题-段落”配对数据训练检索器，而不是靠 BM25 的关键词统计。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：问题和段落各编码成一个稠密向量，检索变成向量相似度搜索。"
+   },
+   {
+    "n": 3,
+    "tag": "minor",
+    "txt": "双塔结构，结构本身不新。"
+   },
+   {
+    "n": 4,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：用 batch 内的其他段落当负样本（in-batch negatives），几乎零成本获得大量负例。"
+   },
+   {
+    "n": 5,
+    "tag": "minor",
+    "txt": "对比学习训练。"
+   },
+   {
+    "n": 6,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：把“检索召回率”作为独立指标评估——这一环以前很少被单独研究。"
+   },
+   {
+    "n": 7,
+    "tag": "core",
+    "txt": "<b>后续影响</b>：稠密检索成了 RAG 的基础设施，向量数据库因此兴起。"
+   }
+  ]
+ },
+ {
+  "id": 70,
+  "title": "Sentence-BERT",
+  "en": "Sentence-BERT: Sentence Embeddings using Siamese BERT-Networks",
+  "year": 2019,
+  "from": "UKP Lab",
+  "claim": "让 BERT 能几毫秒内算出句子相似度，而不是跑一万次推理。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：用自然语言推理和语义相似度数据构造句对训练集，把“句子对”变成可训练样本。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：每句话独立编码成一个向量，相似度就是余弦距离——把双编码从“跑两次模型”变成“跑两次 + 一次点积”。"
+   },
+   {
+    "n": 3,
+    "tag": "minor",
+    "txt": "孪生 BERT 结构。"
+   },
+   {
+    "n": 4,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：用三元组损失 + 分类目标联合训练，让向量空间有可比性。"
+   },
+   {
+    "n": 5,
+    "tag": "none",
+    "txt": "常规训练。"
+   },
+   {
+    "n": 6,
+    "tag": "core",
+    "txt": "<b>关键收益</b>：一万句话的相似度，从 5000 万次推理降到一万次编码。"
+   },
+   {
+    "n": 7,
+    "tag": "core",
+    "txt": "<b>这一环才是重点</b>：让语义检索真正可落地。"
+   }
+  ]
+ },
+ {
+  "id": 71,
+  "title": "FAISS",
+  "en": "Billion-scale similarity search with GPUs",
+  "year": 2017,
+  "from": "Facebook AI",
+  "claim": "十亿级向量里找最近邻，从“算不动”变成“毫秒级”。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "none",
+    "txt": "处理的是大规模向量库。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：乘积量化——把高维向量切成小段分别量化，存储降几十倍。"
+   },
+   {
+    "n": 3,
+    "tag": "none",
+    "txt": "不涉及模型。"
+   },
+   {
+    "n": 4,
+    "tag": "none",
+    "txt": "不涉及训练（聚类中心要训一下）。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：IVF 倒排索引——先粗聚类再局部搜索，只扫一小部分。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "召回率-速度曲线。"
+   },
+   {
+    "n": 7,
+    "tag": "core",
+    "txt": "<b>整篇都在这一环</b>：把向量检索做成可用、可扩展的工程系统。"
+   }
+  ]
+ }
+]

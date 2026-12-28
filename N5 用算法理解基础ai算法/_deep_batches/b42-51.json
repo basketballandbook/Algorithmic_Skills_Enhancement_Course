@@ -1,0 +1,452 @@
+[
+ {
+  "id": 42,
+  "title": "Dropout",
+  "en": "Dropout: A Simple Way to Prevent Neural Networks from Overfitting",
+  "year": 2014,
+  "from": "University of Toronto",
+  "claim": "训练时随机“关掉”一部分神经元，逼网络别互相依赖。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 2,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 3,
+    "tag": "none",
+    "txt": "不改结构，是插在训练过程里的操作。"
+   },
+   {
+    "n": 4,
+    "tag": "none",
+    "txt": "损失不变。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "<b>整篇就在这一环</b>：训练时以概率 p 随机丢弃神经元，推理时用全部并按比例缩放，等价于对指数多个子网络做平均。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "在多个数据集上证明泛化提升。"
+   },
+   {
+    "n": 7,
+    "tag": "none",
+    "txt": "论文不涉及。"
+   }
+  ]
+ },
+ {
+  "id": 43,
+  "title": "Layer Normalization",
+  "en": "Layer Normalization",
+  "year": 2016,
+  "from": "University of Toronto",
+  "claim": "归一化不再依赖 batch，一个样本内部就能算。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 2,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 3,
+    "tag": "minor",
+    "txt": "作为一个层插进网络。"
+   },
+   {
+    "n": 4,
+    "tag": "none",
+    "txt": "损失不变。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "<b>整篇在这一环</b>：在一个样本的所有特征上做归一化，和 batch 大小无关——这正是 RNN 和 Transformer 需要的形式。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "在 RNN 和多个任务上验证收敛更快。"
+   },
+   {
+    "n": 7,
+    "tag": "none",
+    "txt": "论文不涉及。"
+   }
+  ]
+ },
+ {
+  "id": 44,
+  "title": "知识蒸馏",
+  "en": "Distilling the Knowledge in a Neural Network",
+  "year": 2015,
+  "from": "Google",
+  "claim": "让小模型去学大模型的“软输出”，比直接学标准答案更有效。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "minor",
+    "txt": "需要大量数据让教师模型打分——数据被“加工”成了软标签。"
+   },
+   {
+    "n": 2,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：教师-学生两套网络，学生结构更小但保留能力。"
+   },
+   {
+    "n": 4,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：用教师的输出分布（软标签）当监督，里面带着类间相似性这种“暗知识”。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "温度系数把分布“软化”，让软标签的信息量更充分地传给学生。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "学生模型逼近教师的精度。"
+   },
+   {
+    "n": 7,
+    "tag": "core",
+    "txt": "<b>这才是它的价值所在</b>：把大模型压成能上线的模型，至今仍是模型压缩的主流手段之一。"
+   }
+  ]
+ },
+ {
+  "id": 45,
+  "title": "LoRA",
+  "en": "Low-Rank Adaptation of Large Language Models",
+  "year": 2021,
+  "from": "Microsoft",
+  "claim": "冻结原权重，只在旁边挂两个小矩阵，微调成本降到千分之一。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 2,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 3,
+    "tag": "minor",
+    "txt": "不改主干，只加低秩旁路。"
+   },
+   {
+    "n": 4,
+    "tag": "none",
+    "txt": "仍是最小化原来的任务损失。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：把权重更新分解成 A×B 两个低秩矩阵，只训练它们——可训练参数降到千分之一。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "在多个任务上追平全参微调。"
+   },
+   {
+    "n": 7,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：一个底座可以挂多个适配器，按需切换，让“一个模型服务多个任务”变得便宜。"
+   }
+  ]
+ },
+ {
+  "id": 46,
+  "title": "SimCLR",
+  "en": "A Simple Framework for Contrastive Learning of Visual Representations",
+  "year": 2020,
+  "from": "Google",
+  "claim": "不造负样本，只靠“同一张图的两个变换”，对比学习就够强了。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：正样本靠数据增强造出来——同一张图的两种随机变换就是一对。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：目标是学到一个“变换不变”的表示，语义信息被压进向量里。"
+   },
+   {
+    "n": 3,
+    "tag": "minor",
+    "txt": "ResNet 主干，加一个投影头，结构不新。"
+   },
+   {
+    "n": 4,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：NT-Xent 对比损失，一个 batch 内互为负样本。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：证明了大 batch（几千）和强增强是成功的关键，比什么结构都重要。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "线性探测——冻结表示只训一个线性分类器来评估质量。"
+   },
+   {
+    "n": 7,
+    "tag": "none",
+    "txt": "论文不涉及。"
+   }
+  ]
+ },
+ {
+  "id": 47,
+  "title": "MoCo",
+  "en": "Momentum Contrast for Unsupervised Visual Representation Learning",
+  "year": 2019,
+  "from": "Facebook AI",
+  "claim": "用一个队列存负样本，把对比学习从“必须超大批量”里解放出来。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "none",
+    "txt": "ImageNet 等。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：用队列维护大量负样本，不依赖 batch 大小。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：动量编码器——用缓慢更新的副本给队列里的样本编码，保证特征一致。"
+   },
+   {
+    "n": 4,
+    "tag": "none",
+    "txt": "InfoNCE，沿用。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：动量更新（而非梯度更新）稳住负样本的特征空间。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "线性探测 + 迁移到检测分割，都超越同期自监督方法。"
+   },
+   {
+    "n": 7,
+    "tag": "none",
+    "txt": "论文不涉及。"
+   }
+  ]
+ },
+ {
+  "id": 48,
+  "title": "PPO",
+  "en": "Proximal Policy Optimization Algorithms",
+  "year": 2017,
+  "from": "OpenAI",
+  "claim": "把策略更新限制在一个小区间里，RL 终于能稳定地大规模训练。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 2,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 3,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 4,
+    "tag": "minor",
+    "txt": "目标仍是最大化期望回报，但改写成了带裁剪的替代目标。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "<b>整篇在这一环</b>：把新旧策略的概率比裁剪到 [1-ε, 1+ε]，一次更新不会把策略带太远，既稳定又能反复用同一批数据。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "在连续控制、Atari 上对比了稳定性和样本效率。"
+   },
+   {
+    "n": 7,
+    "tag": "core",
+    "txt": "<b>后来的主战场</b>：ChatGPT 的 RLHF 用的就是 PPO，从“RL 算法”变成了大模型对齐的基础设施。"
+   }
+  ]
+ },
+ {
+  "id": 49,
+  "title": "AlphaZero",
+  "en": "Mastering Chess and Shogi by Self-Play with a General RL Algorithm",
+  "year": 2017,
+  "from": "DeepMind",
+  "claim": "不用任何人类棋谱，只靠自我对弈，三天超越所有已知程序。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：完全丢弃人类棋谱——数据全部来自自我对弈，这是最颠覆的一点。"
+   },
+   {
+    "n": 2,
+    "tag": "none",
+    "txt": "棋盘状态直接输入，不做手工特征。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：一个网络同时输出策略（往哪走）和价值（现在赢面多大），两件事共享表示。"
+   },
+   {
+    "n": 4,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：策略用 MCTS 的搜索分布当标签，价值用对局结果当标签。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：MCTS + 自我对弈的循环——搜索让网络变强，网络的评估又让搜索更准。"
+   },
+   {
+    "n": 6,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：同一套算法不加任何领域知识，横扫国际象棋、将棋、围棋三类规则。"
+   },
+   {
+    "n": 7,
+    "tag": "none",
+    "txt": "论文不涉及。"
+   }
+  ]
+ },
+ {
+  "id": 50,
+  "title": "Scaling Laws",
+  "en": "Scaling Laws for Neural Language Models",
+  "year": 2020,
+  "from": "OpenAI",
+  "claim": "模型变大、数据变多，损失就按幂律稳稳下降——这让“堆算力”第一次有了理论依据。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：把数据量作为独立维度研究，指出“数据不够时，模型再大也白搭”。"
+   },
+   {
+    "n": 2,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：证明了结构细节的影响远小于规模——这直接改变了整个行业的设计思路。"
+   },
+   {
+    "n": 4,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：给出参数量、数据量、算力与损失的幂律关系，用来指导“预算该怎么分配”。"
+   },
+   {
+    "n": 6,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：用损失曲线的预测代替逐任务评估——在小模型上就能预判大模型的表现。"
+   },
+   {
+    "n": 7,
+    "tag": "none",
+    "txt": "论文不涉及。"
+   }
+  ]
+ },
+ {
+  "id": 51,
+  "title": "FCN",
+  "en": "Fully Convolutional Networks for Semantic Segmentation",
+  "year": 2015,
+  "from": "UC Berkeley",
+  "claim": "把分类网络末尾的全连接换成卷积，像素级预测就此成为可能。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "none",
+    "txt": "PASCAL VOC 等分割数据集。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：输出从“一个类别”变成“一张同样大小的类别图”，表示粒度从图像级降到像素级。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：全卷积网络——去掉全连接层，任意尺寸输入都能处理；再用反卷积上采样恢复分辨率。"
+   },
+   {
+    "n": 4,
+    "tag": "none",
+    "txt": "逐像素交叉熵。"
+   },
+   {
+    "n": 5,
+    "tag": "minor",
+    "txt": "用分类预训练权重初始化，跳过连接融合浅层细节。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "mIoU，第一次让分割有了端到端的评测。"
+   },
+   {
+    "n": 7,
+    "tag": "none",
+    "txt": "论文不涉及。"
+   }
+  ]
+ }
+]

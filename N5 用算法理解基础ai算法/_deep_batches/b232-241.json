@@ -1,0 +1,452 @@
+[
+ {
+  "id": 232,
+  "title": "BigBird",
+  "en": "Big Bird: Transformers for Longer Sequences",
+  "year": 2020,
+  "from": "Google",
+  "claim": "稀疏注意力也能保留理论上的完备性，长文档终于能处理。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "none",
+    "txt": "长文档、基因组序列。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：随机 + 窗口 + 全局三种注意力的组合，理论上仍是图灵完备的。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：稀疏注意力模式，复杂度线性。"
+   },
+   {
+    "n": 4,
+    "tag": "none",
+    "txt": "语言模型目标。"
+   },
+   {
+    "n": 5,
+    "tag": "minor",
+    "txt": "可训练超长上下文。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "长文档问答与摘要。"
+   },
+   {
+    "n": 7,
+    "tag": "none",
+    "txt": "论文不涉及。"
+   }
+  ]
+ },
+ {
+  "id": 233,
+  "title": "Classifier-Free Guidance",
+  "en": "Classifier-Free Diffusion Guidance",
+  "year": 2022,
+  "from": "Google",
+  "claim": "不用额外训分类器，也能把生成结果往提示词上“推”。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "none",
+    "txt": "图像数据。"
+   },
+   {
+    "n": 2,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 3,
+    "tag": "none",
+    "txt": "模型结构不变。"
+   },
+   {
+    "n": 4,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：训练时随机丢条件，让同一个模型同时学到“有条件”和“无条件”两种预测。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：采样时把两者的差放大，用一个系数在“贴合提示”和“画面自然”之间调。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "FID vs 引导系数的曲线。"
+   },
+   {
+    "n": 7,
+    "tag": "core",
+    "txt": "<b>落地价值极大</b>：几乎所有文生图模型的采样都靠它，用户口中的“提示词权重”就是它。"
+   }
+  ]
+ },
+ {
+  "id": 234,
+  "title": "DPM-Solver",
+  "en": "DPM-Solver: A Fast ODE Solver for Diffusion",
+  "year": 2022,
+  "from": "清华",
+  "claim": "把扩散采样当成解微分方程，用高阶数值方法把步数压到十步内。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "none",
+    "txt": "图像数据。"
+   },
+   {
+    "n": 2,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 3,
+    "tag": "none",
+    "txt": "模型结构不变。"
+   },
+   {
+    "n": 4,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：把扩散的逆过程改写成常微分方程，用解析解设计采样器。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：高阶求解器，10~20 步达到原来几百步的质量。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "FID vs 步数。"
+   },
+   {
+    "n": 7,
+    "tag": "core",
+    "txt": "<b>实际意义</b>：让扩散模型真正可交互，出图从分钟级降到秒级。"
+   }
+  ]
+ },
+ {
+  "id": 235,
+  "title": "ControlNet",
+  "en": "Adding Conditional Control to Text-to-Image Diffusion Models",
+  "year": 2023,
+  "from": "Stanford",
+  "claim": "复制一份编码器当“插件”，用边缘图、姿态图控制生成。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "minor",
+    "txt": "用预训练模型自动生成条件图（边缘、深度、姿态）。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：把条件图当成额外输入，通过零卷积接到原模型上。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：锁定原模型权重，只训练一份副本——保住原有能力。"
+   },
+   {
+    "n": 4,
+    "tag": "none",
+    "txt": "扩散去噪目标。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：零初始化卷积，保证一开始不破坏原模型。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "人工评估 + 条件贴合度。"
+   },
+   {
+    "n": 7,
+    "tag": "core",
+    "txt": "<b>影响在这一环</b>：成了文生图可控生成的标配插件。"
+   }
+  ]
+ },
+ {
+  "id": 236,
+  "title": "渐进式蒸馏",
+  "en": "Progressive Distillation for Fast Sampling",
+  "year": 2022,
+  "from": "Google",
+  "claim": "每次把步数减半，反复几轮就把几百步压到几步。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "none",
+    "txt": "图像数据。"
+   },
+   {
+    "n": 2,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 3,
+    "tag": "none",
+    "txt": "模型结构不变。"
+   },
+   {
+    "n": 4,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：让学生模型学“老师两步的合并效果”，等价于步数减半。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：反复迭代（1024→512→…→4），逐轮减半。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "FID 与步数对比。"
+   },
+   {
+    "n": 7,
+    "tag": "core",
+    "txt": "<b>意义在这一环</b>：把采样成本压低一个数量级。"
+   }
+  ]
+ },
+ {
+  "id": 237,
+  "title": "SDXL",
+  "en": "SDXL: Improving Latent Diffusion Models for High-Resolution",
+  "year": 2023,
+  "from": "Stability AI",
+  "claim": "更大的 UNet + 两个文本编码器 + 精修模型，开源文生图质量又上一档。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "minor",
+    "txt": "更大的图文数据 + 分辨率分桶训练。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：双文本编码器（CLIP + OpenCLIP）拼接，语义覆盖更广。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：三倍大的 UNet + 精修模型（refiner），分两段出高分辨率图。"
+   },
+   {
+    "n": 4,
+    "tag": "minor",
+    "txt": "去噪目标 + 微条件（尺寸、裁剪）编码。"
+   },
+   {
+    "n": 5,
+    "tag": "minor",
+    "txt": "两阶段训练与精修。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "人工偏好评估。"
+   },
+   {
+    "n": 7,
+    "tag": "core",
+    "txt": "<b>落地在这一环</b>：开源权重，成了社区二次开发的基础。"
+   }
+  ]
+ },
+ {
+  "id": 238,
+  "title": "ImageNet",
+  "en": "ImageNet: A Large-Scale Hierarchical Image Database",
+  "year": 2009,
+  "from": "Princeton / Stanford",
+  "claim": "一个数据集，直接催生了整个深度学习时代。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "core",
+    "txt": "<b>整篇在这一环</b>：1400 万张图、两万多个类别，靠众包标注，第一次让“大数据”成为可能。"
+   },
+   {
+    "n": 2,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 3,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 4,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 5,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 6,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：配套的 ILSVRC 竞赛，把“谁更准”变成了公开可比的排名。"
+   },
+   {
+    "n": 7,
+    "tag": "core",
+    "txt": "<b>影响在这一环</b>：AlexNet 就是在它上面一战成名的。"
+   }
+  ]
+ },
+ {
+  "id": 239,
+  "title": "SQuAD",
+  "en": "SQuAD: 100,000+ Questions for Machine Comprehension",
+  "year": 2016,
+  "from": "Stanford",
+  "claim": "给定一段文章再问问题，答案必须从原文里划出来。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "core",
+    "txt": "<b>整篇在这一环</b>：13 万条人工标注的问答对，答案强制是原文片段。"
+   },
+   {
+    "n": 2,
+    "tag": "minor",
+    "txt": "答案被表示成“在原文中的起止位置”。"
+   },
+   {
+    "n": 3,
+    "tag": "none",
+    "txt": "不涉及模型。"
+   },
+   {
+    "n": 4,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 5,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 6,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：精确匹配 + F1 双指标，成了阅读理解的标准评测。"
+   },
+   {
+    "n": 7,
+    "tag": "minor",
+    "txt": "推动了机器阅读理解这一整个方向的爆发。"
+   }
+  ]
+ },
+ {
+  "id": 240,
+  "title": "GLUE",
+  "en": "GLUE: A Multi-Task Benchmark for NLU",
+  "year": 2018,
+  "from": "NYU / 其他",
+  "claim": "九个任务合成一个榜单，自然语言理解第一次有了统一考卷。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "core",
+    "txt": "<b>整篇在这一环</b>：把 9 个已有的 NLP 任务统一格式、统一评估。"
+   },
+   {
+    "n": 2,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 3,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 4,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 5,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 6,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：综合评分 + 公开榜单，让模型对比变得公平直接。"
+   },
+   {
+    "n": 7,
+    "tag": "minor",
+    "txt": "BERT 等模型的“成绩单”都来自它。"
+   }
+  ]
+ },
+ {
+  "id": 241,
+  "title": "SuperGLUE",
+  "en": "SuperGLUE: A Stickier Benchmark for NLU",
+  "year": 2019,
+  "from": "NYU / DeepMind",
+  "claim": "GLUE 被刷爆了，那就出一张更难的卷子。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "core",
+    "txt": "<b>整篇在这一环</b>：挑出更难的 8 个任务，专门覆盖 GLUE 没考到的能力（指代、常识、逻辑）。"
+   },
+   {
+    "n": 2,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 3,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 4,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 5,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 6,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：人类基线的引入——明确告诉你是“超过人类”还是“没超过”。"
+   },
+   {
+    "n": 7,
+    "tag": "minor",
+    "txt": "DeBERTa 首次在这里超过人类。"
+   }
+  ]
+ }
+]

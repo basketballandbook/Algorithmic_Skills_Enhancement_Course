@@ -1,0 +1,452 @@
+[
+ {
+  "id": 282,
+  "title": "Self-Rewarding LMs",
+  "en": "Self-Rewarding Language Models",
+  "year": 2024,
+  "from": "Meta AI",
+  "claim": "模型自己给自己打分、自己训自己，不需要人类持续标注。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：模型生成多样的回答，自己给出偏好判断，构成训练数据。"
+   },
+   {
+    "n": 2,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 3,
+    "tag": "none",
+    "txt": "模型不动。"
+   },
+   {
+    "n": 4,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：用“自己当裁判”的偏好数据做 DPO 训练。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：迭代自我提升——每轮模型变强，判别能力也变强。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "在指令遵循基准上对比。"
+   },
+   {
+    "n": 7,
+    "tag": "none",
+    "txt": "论文不涉及。"
+   }
+  ]
+ },
+ {
+  "id": 283,
+  "title": "Scaling Monosemanticity",
+  "en": "Scaling Monosemanticity: Extracting Interpretable Features",
+  "year": 2024,
+  "from": "Anthropic",
+  "claim": "从大模型内部真的抠出了“可解释的特征”，比如“金门大桥”。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：用大规模文本语料激活内部神经元。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：稀疏自编码器把稠密激活分解成稀疏、可解释的特征。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：在真实生产级模型（Claude 3 Sonnet）上抽出上千万个特征。"
+   },
+   {
+    "n": 4,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：稀疏性 + 重构 的双目标。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：大规模训练 SAE，把“可解释性”做到了工业规模。"
+   },
+   {
+    "n": 6,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：用“特征能不能引导模型行为”来验证解释是否真实。"
+   },
+   {
+    "n": 7,
+    "tag": "none",
+    "txt": "论文不涉及。"
+   }
+  ]
+ },
+ {
+  "id": 284,
+  "title": "ToolLLM",
+  "en": "ToolLLM: Facilitating LLMs to Master 16000+ Real-world APIs",
+  "year": 2023,
+  "from": "清华 / 其他",
+  "claim": "让模型学会调用一万六千个真实 API，而不是只有几个玩具工具。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：从 RapidAPI 收集 1.6 万个真实 API，自动生成调用数据。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：把 API 描述组织成可检索的文档树，模型先检索再调用。"
+   },
+   {
+    "n": 3,
+    "tag": "minor",
+    "txt": "模型结构不变。"
+   },
+   {
+    "n": 4,
+    "tag": "minor",
+    "txt": "指令微调目标。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：用深度优先搜索生成多步调用轨迹，自动造训练数据。"
+   },
+   {
+    "n": 6,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：ToolBench 基准，评估多步工具调用的成功率。"
+   },
+   {
+    "n": 7,
+    "tag": "minor",
+    "txt": "开源数据和模型，推动了 Agent 工具调用研究。"
+   }
+  ]
+ },
+ {
+  "id": 285,
+  "title": "Kosmos-1",
+  "en": "Language Is Not All You Need",
+  "year": 2023,
+  "from": "Microsoft",
+  "claim": "把图像当“外语”，让语言模型直接学会看。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：图文交错数据（多模态语料），让模型习惯图文混排的输入。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：图像被编码成嵌入序列，和文本 token 拼在一起。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：多模态 LLM，视觉和语言共用一个 Transformer。"
+   },
+   {
+    "n": 4,
+    "tag": "none",
+    "txt": "下一 token 预测。"
+   },
+   {
+    "n": 5,
+    "tag": "minor",
+    "txt": "先图文预训练再指令微调。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "在多模态任务上评估。"
+   },
+   {
+    "n": 7,
+    "tag": "none",
+    "txt": "论文不涉及。"
+   }
+  ]
+ },
+ {
+  "id": 286,
+  "title": "GShard",
+  "en": "GShard: Scaling Giant Models with Conditional Computation",
+  "year": 2020,
+  "from": "Google",
+  "claim": "用 MoE 把模型做到 6000 亿参数，计算量却只增一点点。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：多语言平行语料，MoE 天然适合多语言（不同专家学不同语言）。"
+   },
+   {
+    "n": 2,
+    "tag": "none",
+    "txt": "SentencePiece。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：MoE 层 + 自动分片，专家分布在多设备上。"
+   },
+   {
+    "n": 4,
+    "tag": "minor",
+    "txt": "交叉熵 + 负载均衡损失。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：自动分片编译器，把 MoE 高效地摊到几千个加速器上。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "多语言翻译质量。"
+   },
+   {
+    "n": 7,
+    "tag": "none",
+    "txt": "论文不涉及。"
+   }
+  ]
+ },
+ {
+  "id": 287,
+  "title": "GLaM",
+  "en": "GLaM: Efficient Scaling of Language Models with MoE",
+  "year": 2021,
+  "from": "Google",
+  "claim": "1.2 万亿参数，训练能耗只有 GPT-3 的三分之一。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：大规模高质量网页、书籍、百科混合语料。"
+   },
+   {
+    "n": 2,
+    "tag": "none",
+    "txt": "SentencePiece。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：MoE 架构，64 个专家每次只激活 2 个。"
+   },
+   {
+    "n": 4,
+    "tag": "none",
+    "txt": "下一词预测。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：稀疏激活让训练和推理的能耗大幅下降。"
+   },
+   {
+    "n": 6,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：以“能耗 vs 效果”作为核心对比维度。"
+   },
+   {
+    "n": 7,
+    "tag": "none",
+    "txt": "论文不涉及。"
+   }
+  ]
+ },
+ {
+  "id": 288,
+  "title": "PaLM",
+  "en": "PaLM: Scaling Language Modeling with Pathways",
+  "year": 2022,
+  "from": "Google",
+  "claim": "5400 亿稠密参数，配合新的训练系统，把规模定律推到极致。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：7800 亿 token 的高质量多语言语料。"
+   },
+   {
+    "n": 2,
+    "tag": "minor",
+    "txt": "SentencePiece 词表扩到 25 万。"
+   },
+   {
+    "n": 3,
+    "tag": "minor",
+    "txt": "稠密 Transformer，结构上没有大改。"
+   },
+   {
+    "n": 4,
+    "tag": "none",
+    "txt": "下一词预测。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：Pathways 训练系统，6144 块 TPU 高效并行，训练中途还能换拓扑。"
+   },
+   {
+    "n": 6,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：系统研究了“规模带来的能力跃迁”。"
+   },
+   {
+    "n": 7,
+    "tag": "none",
+    "txt": "论文不涉及。"
+   }
+  ]
+ },
+ {
+  "id": 289,
+  "title": "BLOOM",
+  "en": "BLOOM: A 176B-Parameter Open-Access Multilingual Model",
+  "year": 2022,
+  "from": "BigScience",
+  "claim": "一千多人协作训出的开源多语言大模型。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：46 种自然语言 + 13 种编程语言的语料，来源和配比全部公开。"
+   },
+   {
+    "n": 2,
+    "tag": "minor",
+    "txt": "定制分词器，照顾多语言。"
+   },
+   {
+    "n": 3,
+    "tag": "minor",
+    "txt": "因果 Transformer，结构常规。"
+   },
+   {
+    "n": 4,
+    "tag": "none",
+    "txt": "下一词预测。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：跨国、跨机构的大规模协作训练流程本身就是成果。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "多语言基准评测。"
+   },
+   {
+    "n": 7,
+    "tag": "core",
+    "txt": "<b>意义在这一环</b>：完全开源、可复现，推动了开源大模型运动。"
+   }
+  ]
+ },
+ {
+  "id": 290,
+  "title": "StarCoder",
+  "en": "StarCoder: May the Source Be with You",
+  "year": 2023,
+  "from": "BigCode",
+  "claim": "用 GitHub 上“允许开源”的代码训出来的模型，还带版权合规。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：The Stack——只收许可证允许使用的代码，并做了严格的去重。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：填空训练 + 多语言代码标识，支持 80 多种语言。"
+   },
+   {
+    "n": 3,
+    "tag": "minor",
+    "txt": "StarCoderBase 结构，16K 上下文。"
+   },
+   {
+    "n": 4,
+    "tag": "none",
+    "txt": "下一词预测。"
+   },
+   {
+    "n": 5,
+    "tag": "minor",
+    "txt": "大规模代码训练 + 指令微调版。"
+   },
+   {
+    "n": 6,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：Opt-In 数据集 + 可追溯的数据来源，把合规做成了评估维度。"
+   },
+   {
+    "n": 7,
+    "tag": "core",
+    "txt": "<b>价值在这一环</b>：开源 + 合规，是少见的“能放心用”的代码模型。"
+   }
+  ]
+ },
+ {
+  "id": 291,
+  "title": "Self-Instruct",
+  "en": "Self-Instruct: Aligning Language Models with Self-Generated Instructions",
+  "year": 2022,
+  "from": "University of Washington",
+  "claim": "让模型自己出题自己答，指令数据不用人写了。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "core",
+    "txt": "<b>整篇的核心在这一环</b>：用少量人工种子 + 模型自动生成海量指令数据。"
+   },
+   {
+    "n": 2,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 3,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 4,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：用自生成的数据做指令微调。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：生成-过滤-再生成的迭代流程，自动清洗低质数据。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "在指令遵循基准上对比。"
+   },
+   {
+    "n": 7,
+    "tag": "core",
+    "txt": "<b>影响在这一环</b>：开启了低成本指令数据合成，Alpaca 等都基于它。"
+   }
+  ]
+ }
+]

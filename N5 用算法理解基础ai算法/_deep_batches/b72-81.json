@@ -1,0 +1,452 @@
+[
+ {
+  "id": 72,
+  "title": "Chain-of-Thought",
+  "en": "Chain-of-Thought Prompting Elicits Reasoning in LLMs",
+  "year": 2022,
+  "from": "Google Brain",
+  "claim": "只要在提示词里写“让我们一步步想”，模型推理能力就冒出来了。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：手工构造八条“带推理步骤”的示范，作为提示词的一部分。"
+   },
+   {
+    "n": 2,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 3,
+    "tag": "none",
+    "txt": "模型完全不动。"
+   },
+   {
+    "n": 4,
+    "tag": "none",
+    "txt": "不训练，纯推理时技巧。"
+   },
+   {
+    "n": 5,
+    "tag": "none",
+    "txt": "不涉及训练。"
+   },
+   {
+    "n": 6,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：在数学应用题等需要多步推理的任务上评估，发现准确率跃升。"
+   },
+   {
+    "n": 7,
+    "tag": "core",
+    "txt": "<b>落地在这一环</b>：不需要训练就能提升能力，几乎零成本，被业界广泛采用。"
+   }
+  ]
+ },
+ {
+  "id": 73,
+  "title": "Switch Transformer",
+  "en": "Switch Transformers: Scaling to Trillion Parameter Models",
+  "year": 2021,
+  "from": "Google Brain",
+  "claim": "把前馈层拆成一堆专家，每次只激活一个，参数量涨了算力没涨。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "none",
+    "txt": "大规模文本语料。"
+   },
+   {
+    "n": 2,
+    "tag": "none",
+    "txt": "沿用 BPE。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：MoE 层——每个 token 只路由到 1 个专家，参数量可以做到万亿级而计算量几乎不变。"
+   },
+   {
+    "n": 4,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：负载均衡损失，防止所有 token 都涌向同一个专家。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：稀疏激活让“参数多但不费算力”成为可能，是后续大模型架构的重要分支。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "在相同算力下对比稠密模型。"
+   },
+   {
+    "n": 7,
+    "tag": "none",
+    "txt": "论文不涉及。"
+   }
+  ]
+ },
+ {
+  "id": 74,
+  "title": "FlashAttention",
+  "en": "FlashAttention: Fast and Memory-Efficient Exact Attention",
+  "year": 2022,
+  "from": "Stanford",
+  "claim": "不改数学，只改内存访问顺序，注意力就能快好几倍。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 2,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 3,
+    "tag": "minor",
+    "txt": "数学上和标准注意力等价，结构不变。"
+   },
+   {
+    "n": 4,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 5,
+    "tag": "minor",
+    "txt": "提供一套更快的训练实现。"
+   },
+   {
+    "n": 6,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 7,
+    "tag": "core",
+    "txt": "<b>整篇都在这一环</b>：通过分块计算 + 减少显存读写（IO-aware），把注意力的显存从平方级降到线性级，长上下文从此变得可行。"
+   }
+  ]
+ },
+ {
+  "id": 75,
+  "title": "Llama",
+  "en": "LLaMA: Open and Efficient Foundation Language Models",
+  "year": 2023,
+  "from": "Meta AI",
+  "claim": "用公开数据训出小一号但更强的模型，并且把权重放了出来。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：只用公开可获取的数据训到上万亿 token，证明了“数据配比 + 训练量”比数据独占更重要。"
+   },
+   {
+    "n": 2,
+    "tag": "minor",
+    "txt": "BPE 分词，词表稍作调整。"
+   },
+   {
+    "n": 3,
+    "tag": "minor",
+    "txt": "架构有改良（RMSNorm、SwiGLU、旋转位置编码），但都是已有技术的组合。"
+   },
+   {
+    "n": 4,
+    "tag": "none",
+    "txt": "下一词预测，沿用。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：小模型超量训练——用远超“Chinchilla 最优”的 token 数，换取推理更便宜。"
+   },
+   {
+    "n": 6,
+    "tag": "none",
+    "txt": "常规基准。"
+   },
+   {
+    "n": 7,
+    "tag": "core",
+    "txt": "<b>真正的冲击在这一环</b>：权重开放，直接催生了整个开源微调生态。"
+   }
+  ]
+ },
+ {
+  "id": 76,
+  "title": "GPT-4 技术报告",
+  "en": "GPT-4 Technical Report",
+  "year": 2023,
+  "from": "OpenAI",
+  "claim": "能力大幅提升，但因为不再公开细节，反而引发了“可复现性”的讨论。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "minor",
+    "txt": "报告只说用了公开数据和授权数据，具体配比没有披露。"
+   },
+   {
+    "n": 2,
+    "tag": "none",
+    "txt": "不披露。"
+   },
+   {
+    "n": 3,
+    "tag": "minor",
+    "txt": "确认是 Transformer 系、多模态输入，细节不公开。"
+   },
+   {
+    "n": 4,
+    "tag": "none",
+    "txt": "不披露。"
+   },
+   {
+    "n": 5,
+    "tag": "minor",
+    "txt": "沿用了 RLHF，并公布了一些可预测性的工程方法（用小模型预测大模型表现）。"
+   },
+   {
+    "n": 6,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：用“模拟律师资格考试”这类人类专业考试来评估，把评估推到了接近人类专家的水平。"
+   },
+   {
+    "n": 7,
+    "tag": "core",
+    "txt": "<b>这一环是争议焦点</b>：能力越强、越不透明，安全与可复现之间的张力第一次被摆到台面上。"
+   }
+  ]
+ },
+ {
+  "id": 77,
+  "title": "RAG",
+  "en": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+  "year": 2020,
+  "from": "Facebook AI / UCL",
+  "claim": "把“查资料”接进生成过程，模型不用把所有知识都记在参数里。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：引入外部文档库当“非参数化记忆”，知识可以随时更新而不用重训。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：参数化记忆（模型权重）+ 非参数化记忆（检索库）两套表示并用。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：检索器 + 生成器的联合架构，检索到的内容直接进生成条件。"
+   },
+   {
+    "n": 4,
+    "tag": "minor",
+    "txt": "端到端训练时把检索当隐变量边缘化。"
+   },
+   {
+    "n": 5,
+    "tag": "minor",
+    "txt": "检索器和生成器可联合微调。"
+   },
+   {
+    "n": 6,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：在知识密集型任务上评估，证明“记住”不如“查到”。"
+   },
+   {
+    "n": 7,
+    "tag": "core",
+    "txt": "<b>影响最大的一环</b>：今天几乎所有企业级大模型应用都是 RAG 架构。"
+   }
+  ]
+ },
+ {
+  "id": 78,
+  "title": "ReAct",
+  "en": "ReAct: Synergizing Reasoning and Acting in Language Models",
+  "year": 2022,
+  "from": "Princeton / Google",
+  "claim": "让模型一边想一边动手查，推理和行动交替进行。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 2,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 3,
+    "tag": "none",
+    "txt": "模型不动。"
+   },
+   {
+    "n": 4,
+    "tag": "none",
+    "txt": "不训练（少样本提示）。"
+   },
+   {
+    "n": 5,
+    "tag": "none",
+    "txt": "不涉及训练。"
+   },
+   {
+    "n": 6,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：在问答和交互任务上评估“思考-行动-观察”的循环，比纯推理或纯行动都准。"
+   },
+   {
+    "n": 7,
+    "tag": "core",
+    "txt": "<b>整篇的意义在这一环</b>：它定义了今天 AI Agent 的基本骨架——思考、调工具、看结果、再思考。"
+   }
+  ]
+ },
+ {
+  "id": 79,
+  "title": "从人类偏好学奖励",
+  "en": "Deep Reinforcement Learning from Human Preferences",
+  "year": 2017,
+  "from": "OpenAI / DeepMind",
+  "claim": "让人类只做“哪个更好”的选择，就能训出一个奖励模型。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：人类偏好数据——不要求人给绝对分数，只要两两比较，标注成本大幅下降。"
+   },
+   {
+    "n": 2,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 3,
+    "tag": "minor",
+    "txt": "奖励模型 + 策略网络。"
+   },
+   {
+    "n": 4,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：用比较数据训练奖励模型，再用它给强化学习提供信号。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：偏好 → 奖励模型 → 策略，这条流水线就是后来 RLHF 的雏形。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "在 Atari 和机器人任务上验证。"
+   },
+   {
+    "n": 7,
+    "tag": "none",
+    "txt": "论文不涉及。"
+   }
+  ]
+ },
+ {
+  "id": 80,
+  "title": "EfficientNet",
+  "en": "EfficientNet: Rethinking Model Scaling for CNNs",
+  "year": 2019,
+  "from": "Google",
+  "claim": "深度、宽度、分辨率不该各自调，应该按比例一起放大。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "none",
+    "txt": "ImageNet。"
+   },
+   {
+    "n": 2,
+    "tag": "none",
+    "txt": "直接吃像素。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：复合缩放——用一组固定系数同时放大深度、宽度、分辨率，而不是单独调某一个。"
+   },
+   {
+    "n": 4,
+    "tag": "none",
+    "txt": "交叉熵。"
+   },
+   {
+    "n": 5,
+    "tag": "minor",
+    "txt": "用神经架构搜索先找到一个好的基线模型，再做缩放。"
+   },
+   {
+    "n": 6,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：以“精度-算力”曲线来评估，而不是只看单一精度。"
+   },
+   {
+    "n": 7,
+    "tag": "core",
+    "txt": "<b>这一环是它的卖点</b>：同样精度下参数少一个数量级，移动端部署友好。"
+   }
+  ]
+ },
+ {
+  "id": 81,
+  "title": "逻辑回归",
+  "en": "The Regression Analysis of Binary Sequences",
+  "year": 1958,
+  "from": "D.R. Cox",
+  "claim": "把线性输出压进 0~1，分类第一次有了干净的概率解释。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "none",
+    "txt": "二分类数据。"
+   },
+   {
+    "n": 2,
+    "tag": "none",
+    "txt": "原始特征，通常先做标准化。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：用 sigmoid 把线性组合映射成概率，决策边界仍是线性的，但输出可解释为“概率”。"
+   },
+   {
+    "n": 4,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：对数几率（log-odds）是线性的——这条假设把分类问题变成了最大似然估计问题。"
+   },
+   {
+    "n": 5,
+    "tag": "minor",
+    "txt": "用迭代方法求最大似然解（后来通用做法是梯度下降）。"
+   },
+   {
+    "n": 6,
+    "tag": "none",
+    "txt": "分类准确率。"
+   },
+   {
+    "n": 7,
+    "tag": "core",
+    "txt": "<b>这一环是它长盛不衰的原因</b>：权重可以直接解释为“这个特征影响多大”，所以风控、医疗这类强监管场景至今首选它。"
+   }
+  ]
+ }
+]

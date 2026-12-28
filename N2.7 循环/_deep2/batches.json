@@ -1,0 +1,420 @@
+[
+  {
+    "batch": "001",
+    "file": "in/batch_001.json",
+    "problems": [
+      "N001",
+      "N002",
+      "N003"
+    ],
+    "size": 11854
+  },
+  {
+    "batch": "002",
+    "file": "in/batch_002.json",
+    "problems": [
+      "N004",
+      "N005",
+      "N006"
+    ],
+    "size": 12373
+  },
+  {
+    "batch": "003",
+    "file": "in/batch_003.json",
+    "problems": [
+      "N007",
+      "N008",
+      "N009"
+    ],
+    "size": 11678
+  },
+  {
+    "batch": "004",
+    "file": "in/batch_004.json",
+    "problems": [
+      "N010",
+      "N011",
+      "N012"
+    ],
+    "size": 11545
+  },
+  {
+    "batch": "005",
+    "file": "in/batch_005.json",
+    "problems": [
+      "N013",
+      "N014",
+      "N015"
+    ],
+    "size": 10697
+  },
+  {
+    "batch": "006",
+    "file": "in/batch_006.json",
+    "problems": [
+      "N016",
+      "N017",
+      "N018"
+    ],
+    "size": 11262
+  },
+  {
+    "batch": "007",
+    "file": "in/batch_007.json",
+    "problems": [
+      "N019",
+      "N020",
+      "N021"
+    ],
+    "size": 11205
+  },
+  {
+    "batch": "008",
+    "file": "in/batch_008.json",
+    "problems": [
+      "N022",
+      "N023",
+      "N024"
+    ],
+    "size": 13625
+  },
+  {
+    "batch": "009",
+    "file": "in/batch_009.json",
+    "problems": [
+      "N025",
+      "N026",
+      "N027"
+    ],
+    "size": 13573
+  },
+  {
+    "batch": "010",
+    "file": "in/batch_010.json",
+    "problems": [
+      "N028",
+      "N029",
+      "N030"
+    ],
+    "size": 13145
+  },
+  {
+    "batch": "011",
+    "file": "in/batch_011.json",
+    "problems": [
+      "N031",
+      "N032",
+      "N033"
+    ],
+    "size": 13156
+  },
+  {
+    "batch": "012",
+    "file": "in/batch_012.json",
+    "problems": [
+      "N034",
+      "N035",
+      "N036"
+    ],
+    "size": 15245
+  },
+  {
+    "batch": "013",
+    "file": "in/batch_013.json",
+    "problems": [
+      "N037",
+      "N038",
+      "N039"
+    ],
+    "size": 10849
+  },
+  {
+    "batch": "014",
+    "file": "in/batch_014.json",
+    "problems": [
+      "N040",
+      "N041",
+      "N042"
+    ],
+    "size": 12242
+  },
+  {
+    "batch": "015",
+    "file": "in/batch_015.json",
+    "problems": [
+      "N043",
+      "N044",
+      "N045"
+    ],
+    "size": 11212
+  },
+  {
+    "batch": "016",
+    "file": "in/batch_016.json",
+    "problems": [
+      "N046",
+      "N047",
+      "N048"
+    ],
+    "size": 13204
+  },
+  {
+    "batch": "017",
+    "file": "in/batch_017.json",
+    "problems": [
+      "N049",
+      "N050",
+      "N051"
+    ],
+    "size": 14502
+  },
+  {
+    "batch": "018",
+    "file": "in/batch_018.json",
+    "problems": [
+      "N052",
+      "N053",
+      "N054"
+    ],
+    "size": 12680
+  },
+  {
+    "batch": "019",
+    "file": "in/batch_019.json",
+    "problems": [
+      "N055",
+      "N056",
+      "N057"
+    ],
+    "size": 12724
+  },
+  {
+    "batch": "020",
+    "file": "in/batch_020.json",
+    "problems": [
+      "N058",
+      "N059",
+      "N060"
+    ],
+    "size": 13514
+  },
+  {
+    "batch": "021",
+    "file": "in/batch_021.json",
+    "problems": [
+      "N061",
+      "N062",
+      "N063"
+    ],
+    "size": 13579
+  },
+  {
+    "batch": "022",
+    "file": "in/batch_022.json",
+    "problems": [
+      "N064",
+      "N065",
+      "N066"
+    ],
+    "size": 12547
+  },
+  {
+    "batch": "023",
+    "file": "in/batch_023.json",
+    "problems": [
+      "N067",
+      "N068",
+      "N069"
+    ],
+    "size": 11528
+  },
+  {
+    "batch": "024",
+    "file": "in/batch_024.json",
+    "problems": [
+      "N070",
+      "N071",
+      "N072"
+    ],
+    "size": 12938
+  },
+  {
+    "batch": "025",
+    "file": "in/batch_025.json",
+    "problems": [
+      "N073",
+      "N074",
+      "N075"
+    ],
+    "size": 12504
+  },
+  {
+    "batch": "026",
+    "file": "in/batch_026.json",
+    "problems": [
+      "N076",
+      "N077",
+      "N078"
+    ],
+    "size": 12697
+  },
+  {
+    "batch": "027",
+    "file": "in/batch_027.json",
+    "problems": [
+      "N079",
+      "N080",
+      "N081"
+    ],
+    "size": 12656
+  },
+  {
+    "batch": "028",
+    "file": "in/batch_028.json",
+    "problems": [
+      "N082",
+      "N083",
+      "N084"
+    ],
+    "size": 12617
+  },
+  {
+    "batch": "029",
+    "file": "in/batch_029.json",
+    "problems": [
+      "N085",
+      "N086",
+      "N087"
+    ],
+    "size": 12665
+  },
+  {
+    "batch": "030",
+    "file": "in/batch_030.json",
+    "problems": [
+      "N088",
+      "N089",
+      "N090"
+    ],
+    "size": 13694
+  },
+  {
+    "batch": "031",
+    "file": "in/batch_031.json",
+    "problems": [
+      "N091",
+      "N092",
+      "N093"
+    ],
+    "size": 12710
+  },
+  {
+    "batch": "032",
+    "file": "in/batch_032.json",
+    "problems": [
+      "N094",
+      "N095",
+      "N096"
+    ],
+    "size": 14603
+  },
+  {
+    "batch": "033",
+    "file": "in/batch_033.json",
+    "problems": [
+      "N097",
+      "N098",
+      "N099"
+    ],
+    "size": 11565
+  },
+  {
+    "batch": "034",
+    "file": "in/batch_034.json",
+    "problems": [
+      "N100",
+      "N101",
+      "N102"
+    ],
+    "size": 12382
+  },
+  {
+    "batch": "035",
+    "file": "in/batch_035.json",
+    "problems": [
+      "N103",
+      "N104",
+      "N105"
+    ],
+    "size": 13124
+  },
+  {
+    "batch": "036",
+    "file": "in/batch_036.json",
+    "problems": [
+      "N106",
+      "N107",
+      "N108"
+    ],
+    "size": 11239
+  },
+  {
+    "batch": "037",
+    "file": "in/batch_037.json",
+    "problems": [
+      "N109",
+      "N110",
+      "N111"
+    ],
+    "size": 14060
+  },
+  {
+    "batch": "038",
+    "file": "in/batch_038.json",
+    "problems": [
+      "N112",
+      "N113",
+      "N114"
+    ],
+    "size": 13209
+  },
+  {
+    "batch": "039",
+    "file": "in/batch_039.json",
+    "problems": [
+      "N115",
+      "N116",
+      "N117"
+    ],
+    "size": 12570
+  },
+  {
+    "batch": "040",
+    "file": "in/batch_040.json",
+    "problems": [
+      "N118",
+      "N119",
+      "N120"
+    ],
+    "size": 12835
+  },
+  {
+    "batch": "041",
+    "file": "in/batch_041.json",
+    "problems": [
+      "N121",
+      "N122",
+      "N123"
+    ],
+    "size": 12973
+  },
+  {
+    "batch": "042",
+    "file": "in/batch_042.json",
+    "problems": [
+      "N124"
+    ],
+    "size": 3889
+  }
+]

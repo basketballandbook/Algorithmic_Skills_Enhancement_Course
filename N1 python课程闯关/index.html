@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Python 画图闯关 · 第 1–5 课</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<script src="../_开场动画/intro.js" data-course="N1 python课程闯关" data-auto="0"></script>
+
+<!-- ==================== 背景 ==================== -->
+<div id="sky">
+<svg viewBox="0 0 1280 720" preserveAspectRatio="xMidYMax slice">
+  <defs>
+    <linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#8fd6ff"/>
+      <stop offset="55%" stop-color="#c7ecff"/>
+      <stop offset="100%" stop-color="#eafaff"/>
+    </linearGradient>
+    <linearGradient id="h1" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#a7dd7c"/><stop offset="100%" stop-color="#7cc355"/>
+    </linearGradient>
+    <linearGradient id="h2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#8ecf68"/><stop offset="100%" stop-color="#63ab45"/>
+    </linearGradient>
+    <linearGradient id="g3" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#8ed46a"/><stop offset="100%" stop-color="#5ea943"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1280" height="720" fill="url(#skyG)"/>
+
+  <!-- 太阳 -->
+  <g class="rays" opacity=".5">
+    <g stroke="#ffe066" stroke-width="7" stroke-linecap="round">
+      <line x1="1120" y1="16" x2="1120" y2="44"/>
+      <line x1="1120" y1="226" x2="1120" y2="254"/>
+      <line x1="1000" y1="136" x2="1028" y2="136"/>
+      <line x1="1212" y1="136" x2="1240" y2="136"/>
+      <line x1="1036" y1="52" x2="1056" y2="32"/>
+      <line x1="1184" y1="220" x2="1204" y2="240"/>
+      <line x1="1204" y1="52" x2="1184" y2="32"/>
+      <line x1="1056" y1="220" x2="1036" y2="240"/>
+    </g>
+  </g>
+  <circle cx="1120" cy="136" r="60" fill="#ffd93d"/>
+  <circle cx="1120" cy="136" r="46" fill="#ffe873"/>
+
+  <!-- 云 -->
+  <g class="cloud-a" opacity=".95">
+    <ellipse cx="150" cy="112" rx="60" ry="35" fill="#fff"/>
+    <ellipse cx="208" cy="120" rx="45" ry="27" fill="#fff"/>
+    <ellipse cx="98" cy="124" rx="40" ry="24" fill="#fff"/>
+    <ellipse cx="160" cy="86" rx="42" ry="31" fill="#fff"/>
+  </g>
+  <g class="cloud-b" opacity=".78">
+    <ellipse cx="520" cy="200" rx="48" ry="27" fill="#fff"/>
+    <ellipse cx="566" cy="206" rx="35" ry="21" fill="#fff"/>
+    <ellipse cx="482" cy="208" rx="31" ry="19" fill="#fff"/>
+  </g>
+  <g class="cloud-c" opacity=".66">
+    <ellipse cx="760" cy="80" rx="42" ry="24" fill="#fff"/>
+    <ellipse cx="800" cy="86" rx="30" ry="18" fill="#fff"/>
+  </g>
+
+  <!-- 远山 / 草地 -->
+  <path d="M0 470 Q170 356 350 450 T720 446 T1100 458 T1280 436 V720 H0 Z" fill="url(#h1)" opacity=".88"/>
+  <path d="M0 528 Q210 432 450 508 T880 504 T1280 516 V720 H0 Z" fill="url(#h2)"/>
+  <path d="M0 620 Q320 574 640 606 T1280 596 V720 H0 Z" fill="url(#g3)"/>
+
+  <!-- 草丛 / 小花 -->
+  <g stroke="#4c9134" stroke-width="5" stroke-linecap="round" fill="none" opacity=".75">
+    <path d="M100 686 q6 -26 14 -36"/><path d="M114 686 q2 -22 12 -30"/>
+    <path d="M352 700 q6 -24 15 -33"/><path d="M368 700 q2 -20 11 -27"/>
+    <path d="M812 690 q6 -25 14 -34"/><path d="M828 690 q2 -21 12 -28"/>
+    <path d="M1120 704 q6 -24 15 -33"/>
+  </g>
+  <g>
+    <circle cx="500" cy="676" r="7" fill="#ffb3c8"/><circle cx="500" cy="676" r="3" fill="#ffe066"/>
+    <circle cx="640" cy="700" r="7" fill="#fff3a0"/><circle cx="640" cy="700" r="3" fill="#ffb3c8"/>
+    <circle cx="960" cy="684" r="7" fill="#c8b3ff"/><circle cx="960" cy="684" r="3" fill="#fff"/>
+  </g>
+</svg>
+</div>
+
+<!-- ==================== 顶栏 ==================== -->
+<div id="hud">
+  <button class="home" id="hudHome">🗺 地图</button>
+  <div class="title" id="hudTitle">Python 画图闯关</div>
+  <div class="bar"><i id="hudBar"></i></div>
+  <div class="stars" id="hudStars">⭐ 0</div>
+  <button class="snd" id="hudSound">🔊 声音开</button>
+</div>
+
+<!-- ==================== 舞台 ==================== -->
+<div id="stage"></div>
+
+<!-- ==================== 动物伙伴 ==================== -->
+<div id="buddy" style="display:none">
+  <div id="bubble">加油！</div>
+  <div id="buddyInner"></div>
+</div>
+
+<!-- ==================== 脚本（纯本地，可离线） ==================== -->
+<script src="js/animals.js"></script>
+<script src="js/turtle.js"></script>
+<script src="js/data/lesson01.js"></script>
+<script src="js/data/lesson02.js"></script>
+<script src="js/data/lesson03.js"></script>
+<script src="js/data/lesson04.js"></script>
+<script src="js/data/lesson05.js"></script>
+<script src="js/data/lesson06.js"></script>
+<script src="js/data/lesson07.js"></script>
+<script src="js/data/lesson08.js"></script>
+<script src="js/data/lesson09.js"></script>
+<script src="js/data/lesson10.js"></script>
+<script src="js/data/lesson11.js"></script>
+<script src="js/data/lesson12.js"></script>
+<script src="js/data/lesson13.js"></script>
+<script src="js/data/lesson14.js"></script>
+<script src="js/data/lesson15.js"></script>
+<script src="js/data/lesson16.js"></script>
+<script src="js/data/lesson17.js"></script>
+<script src="js/data/lesson18.js"></script>
+<script src="js/data/lesson19.js"></script>
+<script src="js/data/lesson20.js"></script>
+<script src="js/data/lesson21.js"></script>
+<script src="js/data/lesson22.js"></script>
+<script src="js/data/lesson23.js"></script>
+<script src="js/data/lesson24.js"></script>
+<script src="js/data/lesson25.js"></script>
+<script src="js/data/lesson26.js"></script>
+<script src="js/data/lesson27.js"></script>
+<script src="js/data/lesson28.js"></script>
+<script src="js/data/lesson29.js"></script>
+<script src="js/data/lesson30.js"></script>
+<script src="js/data/lesson31.js"></script>
+<script src="js/data/lesson32.js"></script>
+<script src="js/data/lesson33.js"></script>
+<script src="js/data/lesson34.js"></script>
+<script src="js/data/lesson35.js"></script>
+<script src="js/data/lesson36.js"></script>
+<script src="js/data/lesson37.js"></script>
+<script src="js/data/lesson38.js"></script>
+<script src="js/data/lesson39.js"></script>
+<script src="js/data/lesson40.js"></script>
+<script src="js/data/lesson41.js"></script>
+<script src="js/data/lesson42.js"></script>
+<script src="js/data/lesson43.js"></script>
+<script src="js/data/lesson44.js"></script>
+<script src="js/data/lesson45.js"></script>
+<script src="js/data/lesson46.js"></script>
+<script src="js/data/lesson47.js"></script>
+<script src="js/data/lesson48.js"></script>
+<script src="js/data/lesson49.js"></script>
+<script src="js/data/lesson50.js"></script>
+<script src="js/data/lesson51.js"></script>
+<script src="js/data/lesson52.js"></script>
+<script src="js/data/lesson53.js"></script>
+<script src="js/data/lesson54.js"></script>
+<script src="js/data/lesson55.js"></script>
+<script src="js/data/lesson56.js"></script>
+<script src="js/data/lesson57.js"></script>
+<script src="js/data/lesson58.js"></script>
+<script src="js/data/lesson59.js"></script>
+<script src="js/data/lesson60.js"></script>
+<script src="js/data/lesson61.js"></script>
+<script src="js/data/lesson62.js"></script>
+<script src="js/data/lesson63.js"></script>
+<script src="js/data/lesson64.js"></script>
+<script src="js/data/lesson65.js"></script>
+<script src="js/data/lesson66.js"></script>
+<script src="js/data/lesson67.js"></script>
+<script src="js/data/lesson68.js"></script>
+<script src="js/data/lesson69.js"></script>
+<script src="js/data/lesson70.js"></script>
+<script src="js/data/lesson71.js"></script>
+<script src="js/data/lesson72.js"></script>
+<script src="js/data/lesson73.js"></script>
+<script src="js/data/lesson74.js"></script>
+<script src="js/data/lesson75.js"></script>
+<script src="js/data/lesson76.js"></script>
+<script src="js/data/lesson77.js"></script>
+<script src="js/data/lesson78.js"></script>
+<script src="js/data/lesson79.js"></script>
+<script src="js/data/lesson80.js"></script>
+<script src="js/data/lesson81.js"></script>
+<script src="js/data/lesson82.js"></script>
+<script src="js/data/lesson83.js"></script>
+<script src="js/data/lesson84.js"></script>
+<script src="js/data/lesson85.js"></script>
+<script src="js/data/lesson86.js"></script>
+<script src="js/data/lesson87.js"></script>
+<script src="js/data/lesson88.js"></script>
+<script src="js/data/lesson89.js"></script>
+<script src="js/data/lesson90.js"></script>
+<script src="js/data/lesson91.js"></script>
+<script src="js/data/lesson92.js"></script>
+<script src="js/data/lesson93.js"></script>
+<script src="js/data/lesson94.js"></script>
+<script src="js/data/lesson95.js"></script>
+<script src="js/data/lesson96.js"></script>
+<script src="js/data/lesson97.js"></script>
+<script src="js/data/lesson98.js"></script>
+<script src="js/data/lesson99.js"></script>
+<script src="js/data/lesson100.js"></script>
+<script src="js/data/lesson101.js"></script>
+<script src="js/data/lesson102.js"></script>
+<script src="js/data/lesson103.js"></script>
+<script src="js/data/lesson104.js"></script>
+<script src="js/data/lesson105.js"></script>
+<script src="js/data/lesson106.js"></script>
+<script src="js/data/lesson107.js"></script>
+<script src="js/data/lesson108.js"></script>
+<script src="js/data/lesson109.js"></script>
+<script src="js/data/lesson110.js"></script>
+<script src="js/data/lesson111.js"></script>
+<script src="js/data/lesson112.js"></script>
+<script src="js/data/lesson113.js"></script>
+<script src="js/data/lesson114.js"></script>
+<script src="js/data/lesson115.js"></script>
+<script src="js/data/lesson116.js"></script>
+<script src="js/data/lesson117.js"></script>
+<script src="js/data/lesson118.js"></script>
+<script src="js/data/lesson119.js"></script>
+<script src="js/data/lesson120.js"></script>
+<script src="js/data/lesson121.js"></script>
+<script src="js/data/lesson122.js"></script>
+<script src="js/data/lesson123.js"></script>
+<script src="js/data/lesson124.js"></script>
+<script src="js/data/lesson125.js"></script>
+<script src="js/data/lesson126.js"></script>
+<script src="js/data/lesson127.js"></script>
+<script src="js/data/lesson128.js"></script>
+<script src="js/data/lesson129.js"></script>
+<script src="js/data/lesson130.js"></script>
+<script src="js/data/lesson131.js"></script>
+<script src="js/data/lesson132.js"></script>
+<script src="js/data/lesson133.js"></script>
+<script src="js/data/lesson134.js"></script>
+<script src="js/data/lesson135.js"></script>
+<script src="js/data/lesson136.js"></script>
+<script src="js/data/lesson137.js"></script>
+<script src="js/data/lesson138.js"></script>
+<script src="js/data/lesson139.js"></script>
+<script src="js/data/lesson140.js"></script>
+<script src="js/data/lesson141.js"></script>
+<script src="js/data/lesson142.js"></script>
+<script src="js/data/lesson143.js"></script>
+<script src="js/data/lesson144.js"></script>
+<script src="js/data/lesson145.js"></script>
+<script src="js/data/lesson146.js"></script>
+<script src="js/data/lesson147.js"></script>
+<script src="js/data/lesson148.js"></script>
+<script src="js/data/lesson149.js"></script>
+<script src="js/data/lesson150.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

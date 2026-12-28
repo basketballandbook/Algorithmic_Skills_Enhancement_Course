@@ -1,0 +1,452 @@
+[
+ {
+  "id": 222,
+  "title": "ResNeXt",
+  "en": "Aggregated Residual Transformations for Deep Neural Networks",
+  "year": 2016,
+  "from": "UC San Diego",
+  "claim": "把一条宽卷积拆成多条并行小组，加“宽度”不如加“组数”。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "none",
+    "txt": "ImageNet。"
+   },
+   {
+    "n": 2,
+    "tag": "none",
+    "txt": "直接吃像素。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：分组卷积 + 基数（cardinality）这个新维度。"
+   },
+   {
+    "n": 4,
+    "tag": "none",
+    "txt": "交叉熵。"
+   },
+   {
+    "n": 5,
+    "tag": "minor",
+    "txt": "结构统一成“分裂-变换-合并”的模板。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "同等算力下精度更高。"
+   },
+   {
+    "n": 7,
+    "tag": "none",
+    "txt": "论文不涉及。"
+   }
+  ]
+ },
+ {
+  "id": 223,
+  "title": "SENet",
+  "en": "Squeeze-and-Excitation Networks",
+  "year": 2017,
+  "from": "Momenta",
+  "claim": "给每个通道算一个“重要性权重”，让网络自己决定该重视什么。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "none",
+    "txt": "ImageNet。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：通道级注意力——把每个通道压成一个数，再学权重。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：Squeeze（全局池化）+ Excitation（两层全连接）的轻量模块。"
+   },
+   {
+    "n": 4,
+    "tag": "none",
+    "txt": "交叉熵。"
+   },
+   {
+    "n": 5,
+    "tag": "minor",
+    "txt": "几乎不增参数就能提升精度，可插进任意 CNN。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "ImageNet 2017 冠军方案的核心。"
+   },
+   {
+    "n": 7,
+    "tag": "minor",
+    "txt": "成了“注意力模块”的早期范式。"
+   }
+  ]
+ },
+ {
+  "id": 224,
+  "title": "MobileNetV2",
+  "en": "MobileNetV2: Inverted Residuals and Linear Bottlenecks",
+  "year": 2018,
+  "from": "Google",
+  "claim": "先升维、再卷积、再压回低维，移动端模型的标配结构。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "none",
+    "txt": "ImageNet。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：线性瓶颈——低维表示不该加激活函数，否则信息被破坏。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：倒残差结构（先升维后降维），和 ResNet 正好相反。"
+   },
+   {
+    "n": 4,
+    "tag": "none",
+    "txt": "交叉熵。"
+   },
+   {
+    "n": 5,
+    "tag": "minor",
+    "txt": "推理时更省显存和带宽。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "精度-算力曲线。"
+   },
+   {
+    "n": 7,
+    "tag": "core",
+    "txt": "<b>落地在这一环</b>：成了手机端视觉模型的标准结构。"
+   }
+  ]
+ },
+ {
+  "id": 225,
+  "title": "ShuffleNet",
+  "en": "ShuffleNet: An Extremely Efficient CNN for Mobile Devices",
+  "year": 2017,
+  "from": "Megvii",
+  "claim": "分组卷积太“封闭”，那就把通道打乱，让组之间能通信。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "none",
+    "txt": "ImageNet。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：通道混洗——用一次置换让分组卷积的组间信息流通。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：逐点分组卷积 + 通道打乱，算力极低。"
+   },
+   {
+    "n": 4,
+    "tag": "none",
+    "txt": "交叉熵。"
+   },
+   {
+    "n": 5,
+    "tag": "minor",
+    "txt": "同等算力下比 MobileNet 更准。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "在极低算力预算下对比。"
+   },
+   {
+    "n": 7,
+    "tag": "minor",
+    "txt": "端侧部署的常用选择。"
+   }
+  ]
+ },
+ {
+  "id": 226,
+  "title": "ConvNeXt",
+  "en": "A ConvNet for the 2020s",
+  "year": 2022,
+  "from": "Facebook AI",
+  "claim": "把 ViT 的现代设计一条条搬到 ResNet 上，卷积照样打得过。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "none",
+    "txt": "ImageNet。"
+   },
+   {
+    "n": 2,
+    "tag": "none",
+    "txt": "patchify 后的图像。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：把大卷积核、LayerNorm、GELU 等 ViT 配方逐项移植到 CNN，证明“卷积本身没过时”。"
+   },
+   {
+    "n": 4,
+    "tag": "none",
+    "txt": "交叉熵。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：一整套“现代化配方”，逐项消融验证每一项的贡献。"
+   },
+   {
+    "n": 6,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：在同等训练设置下与 ViT 公平对比，而不是比参数量。"
+   },
+   {
+    "n": 7,
+    "tag": "minor",
+    "txt": "推理效率往往优于同精度 ViT。"
+   }
+  ]
+ },
+ {
+  "id": 227,
+  "title": "MLP-Mixer",
+  "en": "MLP-Mixer: An all-MLP Architecture for Vision",
+  "year": 2021,
+  "from": "Google",
+  "claim": "连注意力都不要，只用两种 MLP 交替就够了。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "none",
+    "txt": "ImageNet。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：patch 化成 token，表示层和 ViT 一致。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：只保留“token 混合”和“通道混合”两种 MLP，彻底去掉卷积和注意力。"
+   },
+   {
+    "n": 4,
+    "tag": "none",
+    "txt": "交叉熵。"
+   },
+   {
+    "n": 5,
+    "tag": "minor",
+    "txt": "大规模预训练后效果才追上来。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "ImageNet 对比。"
+   },
+   {
+    "n": 7,
+    "tag": "none",
+    "txt": "论文不涉及。"
+   }
+  ]
+ },
+ {
+  "id": 228,
+  "title": "RegNet",
+  "en": "Designing Network Design Spaces",
+  "year": 2020,
+  "from": "Facebook AI",
+  "claim": "不设计单个网络，而是设计“网络该怎么设计”的规则。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "none",
+    "txt": "ImageNet。"
+   },
+   {
+    "n": 2,
+    "tag": "none",
+    "txt": "直接吃像素。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：把架构搜索从“逐个试”改成“设计参数空间”，用一条规则生成一族网络。"
+   },
+   {
+    "n": 4,
+    "tag": "none",
+    "txt": "交叉熵。"
+   },
+   {
+    "n": 5,
+    "tag": "minor",
+    "txt": "用统计方法分析上千个采样模型的表现分布。"
+   },
+   {
+    "n": 6,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：以“设计空间的精度分布”作为研究对象，而不是单个模型。"
+   },
+   {
+    "n": 7,
+    "tag": "minor",
+    "txt": "生成的模型族在宽算力区间都很稳。"
+   }
+  ]
+ },
+ {
+  "id": 229,
+  "title": "Performer",
+  "en": "Rethinking Attention with Performers",
+  "year": 2020,
+  "from": "Google",
+  "claim": "用一个核函数近似 softmax 注意力，复杂度从平方降到线性。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "none",
+    "txt": "长序列数据。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：用随机特征近似注意力核，实现线性复杂度的注意力。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：FAVOR+ 算法，无偏且方差有界。"
+   },
+   {
+    "n": 4,
+    "tag": "none",
+    "txt": "语言模型目标。"
+   },
+   {
+    "n": 5,
+    "tag": "minor",
+    "txt": "可以用在超长序列上训练。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "在长序列基准上对比标准 Transformer。"
+   },
+   {
+    "n": 7,
+    "tag": "minor",
+    "txt": "为后续线性注意力路线铺路。"
+   }
+  ]
+ },
+ {
+  "id": 230,
+  "title": "Linformer",
+  "en": "Linformer: Self-Attention with Linear Complexity",
+  "year": 2020,
+  "from": "Facebook AI",
+  "claim": "注意力矩阵其实近似低秩，那就先降维再算。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "none",
+    "txt": "长文本。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：发现注意力矩阵近似低秩，于是用线性投影把 K、V 压到低维。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：序列长度方向做投影，复杂度降到线性。"
+   },
+   {
+    "n": 4,
+    "tag": "none",
+    "txt": "语言模型目标。"
+   },
+   {
+    "n": 5,
+    "tag": "minor",
+    "txt": "训练更快，长序列可行。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "困惑度对比。"
+   },
+   {
+    "n": 7,
+    "tag": "none",
+    "txt": "论文不涉及。"
+   }
+  ]
+ },
+ {
+  "id": 231,
+  "title": "Reformer",
+  "en": "Reformer: The Efficient Transformer",
+  "year": 2020,
+  "from": "Google",
+  "claim": "用局部敏感哈希找相似 token，再用可逆层省显存。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "none",
+    "txt": "长文本。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：LSH 注意力——只对哈希到同一桶的 token 算注意力。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：可逆残差层，反向传播时不存中间激活。"
+   },
+   {
+    "n": 4,
+    "tag": "none",
+    "txt": "语言模型目标。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：显存占用大幅下降，单卡能训长序列。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "在长序列任务上验证。"
+   },
+   {
+    "n": 7,
+    "tag": "none",
+    "txt": "论文不涉及。"
+   }
+  ]
+ }
+]

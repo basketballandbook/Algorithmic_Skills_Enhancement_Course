@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>🧭 AI 流水线 · 七个环节</title>
+<style>
+  :root{ --ink:#4a3b52; --ink-soft:#7a6a85; --paper:#fffdf8; }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft Yahei",system-ui,sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(circle at 12% 6%, #ffe3ec 0%, transparent 45%),
+      radial-gradient(circle at 88% 10%, #dff3ff 0%, transparent 42%),
+      radial-gradient(circle at 50% 100%, #e6fff5 0%, transparent 55%),
+      #fdf7f2;
+    min-height:100vh; padding:16px 13px 56px; overflow-x:hidden;
+  }
+  .deco{position:fixed;pointer-events:none;user-select:none;opacity:.5;font-size:26px;animation:float 7s ease-in-out infinite;z-index:0;}
+  @keyframes float{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-14px) rotate(4deg)}}
+
+  header{text-align:center;margin:4px 0 14px;position:relative;z-index:2;}
+  .mascot{font-size:46px;line-height:1;display:inline-block;animation:hop 1.9s ease-in-out infinite;filter:drop-shadow(0 5px 0 rgba(0,0,0,.05));}
+  @keyframes hop{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-9px) rotate(6deg)}}
+  h1{font-size:21px;margin:8px 0 6px;letter-spacing:.4px;font-weight:800;
+     background:linear-gradient(90deg,#ff7fa8,#a37cff,#39c6b0);-webkit-background-clip:text;background-clip:text;color:transparent;}
+  .sub{font-size:14.5px;color:var(--ink-soft);margin:0;line-height:1.7;}
+
+  .wrap{max-width:560px;margin:0 auto;position:relative;z-index:2;}
+
+  .tabs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:14px;}
+  .tabs a{font-size:13.5px;font-weight:800;padding:7px 11px;border-radius:999px;background:#fff;
+    border:2px solid #f0e6f2;color:#7a6a85;text-decoration:none;line-height:1.2;}
+  .tabs a.on{background:linear-gradient(135deg,#ff9dbb,#c79cff);color:#fff;border-color:#fff;
+    box-shadow:0 4px 10px rgba(200,150,210,.3);}
+  .tabs a.dim{opacity:.45;}
+
+  .panel{background:var(--paper);border:3px solid #fff;border-radius:26px;padding:15px 16px 16px;margin-bottom:14px;
+    box-shadow:0 10px 24px rgba(190,160,180,.20), 0 2px 0 #fff inset;}
+  .panel h2{font-size:17px;margin:0 0 11px;display:flex;align-items:center;gap:7px;}
+  .rule{display:flex;gap:9px;align-items:flex-start;margin-bottom:9px;font-size:15.5px;line-height:1.72;}
+  .rule:last-child{margin-bottom:0;}
+  .rule .q{flex:none;width:22px;height:22px;border-radius:9px;background:linear-gradient(150deg,#ffb0c6,#c79cff);
+    color:#fff;font-size:12.5px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-top:2px;}
+
+  .sec{display:flex;align-items:center;gap:9px;margin:22px 0 12px;position:relative;z-index:2;}
+  .sec .e{font-size:24px;}
+  .sec .t{font-size:17px;font-weight:800;color:#6b5a79;}
+  .sec .line{flex:1;height:3px;border-radius:3px;background:linear-gradient(90deg,#ffd9e6,#e5d6ff,transparent);}
+
+  .tech{background:var(--paper);border:3px solid #fff;border-radius:22px;padding:13px 14px 14px;margin-bottom:12px;
+    box-shadow:0 8px 20px rgba(190,160,180,.18);position:relative;overflow:hidden;}
+  .tech::before{content:'';position:absolute;left:0;top:0;bottom:0;width:7px;
+    background:linear-gradient(180deg,#ff9ec0,#c79cff);}
+  .tech:nth-child(3n)::before{background:linear-gradient(180deg,#7fd8bd,#46bfa0);}
+  .tech:nth-child(3n+2)::before{background:linear-gradient(180deg,#ffd07a,#f7ae4e);}
+
+  .th{display:flex;align-items:center;gap:8px;margin-bottom:9px;padding-left:4px;}
+  .th .n{flex:none;width:24px;height:24px;border-radius:9px;background:#2b2438;color:#fff;
+    font-size:13.5px;font-weight:800;display:flex;align-items:center;justify-content:center;}
+  .th .t{font-size:16.5px;font-weight:800;}
+  .th .hint{margin-left:auto;flex:none;font-size:11.5px;font-weight:800;color:#a292b3;white-space:nowrap;
+    background:#f6eefb;border-radius:8px;padding:2px 8px;}
+  /* 技巧卡默认只显示「编号 + 标题」，点一下展开整张卡 */
+  .tech .th{cursor:pointer;-webkit-tap-highlight-color:transparent;}
+  .tech.collapsed > *:not(.th){display:none;}
+  .tech.collapsed{padding-bottom:13px;margin-bottom:8px;cursor:pointer;}
+  .tech.collapsed::before{opacity:.55;}
+
+  .code{background:#2b2438;color:#dfe6f2;border-radius:13px;padding:11px 12px;margin-bottom:10px;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.85;
+    white-space:pre-wrap;word-break:break-word;overflow-x:auto;}
+  .code .c{color:#7fd6a4;}
+
+  .pylb{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:800;color:#fff;
+    background:linear-gradient(135deg,#39a86f,#2f9b7a);border-radius:8px;padding:3px 9px;margin:0 0 5px 2px;}
+  .py{background:#10241c;color:#d6f2e2;border-radius:13px;padding:11px 12px;margin-bottom:10px;
+    border-left:5px solid #39a86f;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.85;
+    white-space:pre-wrap;word-break:break-word;overflow-x:auto;}
+  .pylb.clickable{cursor:pointer;-webkit-tap-highlight-color:transparent;}
+  .py.collapsed{max-height:82px;overflow:hidden;position:relative;cursor:pointer;}
+  .py.collapsed::after{content:"";position:absolute;left:0;right:0;bottom:0;height:34px;
+    background:linear-gradient(180deg,rgba(16,36,28,0),#10241c 85%);pointer-events:none;}
+  .py .c{color:#7fd6a4;}
+  .py .k{color:#ffcf6b;}
+  /* ===== 内容可选中复制 + 代码块「复制」按钮 ===== */
+  .code,.py,.prob,.pcode,.pq,.pio,.pwhy,.tx,.line-row{-webkit-user-select:text;user-select:text;}
+  .code,.py,.pcode{position:relative;}
+  .cpbtn{position:absolute;top:7px;right:8px;z-index:3;font-family:inherit;font-size:11px;font-weight:800;
+    line-height:1.7;padding:2px 8px;border:0;border-radius:8px;cursor:pointer;
+    color:#e9d7ff;background:rgba(255,255,255,.14);opacity:.6;}
+  .cpbtn:hover{opacity:1;background:rgba(255,255,255,.26);}
+  .pcode .cpbtn{color:#b8721c;background:rgba(240,161,46,.16);opacity:.75;}
+  .pcode .cpbtn:hover{background:rgba(240,161,46,.3);}
+  /* ===== 算法题块（Python 代码下面那块）===== */
+  .prolb{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:800;color:#fff;
+    background:linear-gradient(135deg,#f0a12e,#e2803a);border-radius:8px;padding:3px 9px;margin:2px 0 5px 2px;}
+  .prolb.clickable{cursor:pointer;-webkit-tap-highlight-color:transparent;}
+  .prob{background:#fff9ee;border:2px solid #ffe6c2;border-left:5px solid #f0a12e;border-radius:13px;
+    padding:10px 12px;margin-bottom:10px;font-size:13.5px;line-height:1.75;color:#5b4a33;}
+  .prob.collapsed{max-height:72px;overflow:hidden;position:relative;cursor:pointer;}
+  .prob.collapsed::after{content:"";position:absolute;left:0;right:0;bottom:0;height:32px;
+    background:linear-gradient(180deg,rgba(255,249,238,0),#fff9ee 85%);pointer-events:none;}
+  .prob .pq{white-space:pre-wrap;word-break:break-word;margin-bottom:8px;}
+  .prob .pio{white-space:pre-wrap;word-break:break-word;background:#fff3df;border-radius:10px;
+    padding:8px 10px;margin-bottom:8px;color:#6b5638;font-size:13px;}
+  .prob .pah{font-size:12px;font-weight:800;color:#b8721c;margin:2px 0 5px;}
+  .prob .pcode{background:#fffdf8;border:1.5px dashed #f0d3a8;border-radius:10px;padding:9px 10px;
+    margin-bottom:8px;color:#3f3327;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:12.5px;line-height:1.8;white-space:pre-wrap;word-break:break-word;overflow-x:auto;}
+  .prob .pcode .c{color:#0f8a5f;}
+  .prob .pwhy{white-space:pre-wrap;word-break:break-word;font-size:12.5px;color:#7a6448;
+    border-top:1.5px dashed #f0d3a8;padding-top:7px;}
+
+  .line-row{display:flex;gap:8px;font-size:14.5px;line-height:1.7;margin-bottom:6px;align-items:flex-start;}
+  .line-row .lb{flex:none;font-size:11.5px;font-weight:800;color:#fff;border-radius:7px;padding:2px 7px;margin-top:2px;}
+  .pro .lb{background:#46bfa0;}
+  .con .lb{background:#ef7f7f;}
+  .used .lb{background:#6d8ef0;}
+  .line-row .tx{color:#5f5269;}
+  .used .tx{color:#4a5f8a;}
+
+  .navrow{display:flex;gap:10px;margin-top:14px;}
+  .navrow a{flex:1;text-align:center;text-decoration:none;font-weight:800;font-size:15.5px;padding:13px;border-radius:18px;}
+  .navrow a.g{background:#fff;border:2.5px solid #eadff0;color:var(--ink-soft);}
+  .navrow a.m{background:linear-gradient(135deg,#ff9dbb,#c79cff);color:#fff;
+    box-shadow:0 7px 0 #d9b8e6, 0 10px 20px rgba(200,150,200,.28);}
+  .navrow a:active{transform:translateY(2px);}
+
+  .foot{text-align:center;font-size:14.5px;color:#7a6a85;line-height:1.8;margin:16px auto 0;max-width:520px;}
+</style>
+</head>
+<body>
+
+<div class="deco" style="left:5%;top:12%">☁️</div>
+<div class="deco" style="right:6%;top:6%;animation-delay:1.2s">✨</div>
+<div class="deco" style="left:7%;bottom:10%;animation-delay:2s">🌸</div>
+<div class="deco" style="right:6%;bottom:18%;animation-delay:.7s">🍬</div>
+
+<header>
+  <div class="mascot" id="emoji">🧼</div>
+  <h1 id="title">1 数据</h1>
+  <p class="sub" id="sub">清洗 · 标注 · 采样 · 增强 · 特征 · 切分 · 脱敏</p>
+</header>
+
+<div class="wrap">
+  <div class="tabs" id="tabs"></div>
+  <div class="panel" id="intro"></div>
+  <div id="body"></div>
+
+  <p class="foot" id="foot"></p>
+  <div class="navrow" id="nav"></div>
+</div>
+
+<script src="stages.js"></script>
+<script>const STAGE_DATA = {};</script>
+<script src="stagesdata/s1.js"></script>
+<script src="stagesdata/s2.js"></script>
+<script src="stagesdata/s3.js"></script>
+<script src="stagesdata/s4.js"></script>
+<script src="stagesdata/s5.js"></script>
+<script src="stagesdata/s6.js"></script>
+<script src="stagesdata/s7.js"></script>
+<script src="stagesdata/s1b.js"></script>
+<script src="stagesdata/s2b.js"></script>
+<script src="stagesdata/s3b.js"></script>
+<script src="stagesdata/s4b.js"></script>
+<script src="stagesdata/s5b.js"></script>
+<script src="stagesdata/s6b.js"></script>
+<script src="stagesdata/s7b.js"></script>
+<script>var STAGE_PY = window.STAGE_PY || {};</script>
+<script src="stagespy/p1.js"></script>
+<script src="stagespy/p2.js"></script>
+<script src="stagespy/p3.js"></script>
+<script src="stagespy/p4.js"></script>
+<script src="stagespy/p5.js"></script>
+<script src="stagespy/p6.js"></script>
+<script src="stagespy/p7.js"></script>
+<script src="stagespy/p1b.js"></script>
+<script src="stagespy/p2b.js"></script>
+<script src="stagespy/p3b.js"></script>
+<script src="stagespy/p4b.js"></script>
+<script src="stagespy/p5b.js"></script>
+<script src="stagespy/p6b.js"></script>
+<script src="stagespy/p7b.js"></script>
+<script>var STAGE_PROB = window.STAGE_PROB || {};</script>
+<script src="stagesprobs/q1.js"></script>
+<script src="stagesprobs/q2.js"></script>
+<script src="stagesprobs/q3.js"></script>
+<script src="stagesprobs/q4.js"></script>
+<script src="stagesprobs/q5.js"></script>
+<script src="stagesprobs/q6.js"></script>
+<script src="stagesprobs/q7.js"></script>
+<script>
+const params = new URLSearchParams(location.search);
+const want = parseInt(params.get('n') || '1', 10);
+const meta = STAGES.find(s => s.n === want) || STAGES[0];
+const data = STAGE_DATA[meta.n] || { groups: [] };
+// 把增量文件里追加的分组合并进来（没有增量也不报错）
+if (window.__STAGE_EXTRA && window.__STAGE_EXTRA[meta.n] && window.__STAGE_EXTRA[meta.n].length) {
+  data.groups = data.groups.concat(window.__STAGE_EXTRA[meta.n]);
+}
+const ready = n => !!STAGE_DATA[n];
+
+document.title = 'AI 流水线 · ' + meta.t;
+document.getElementById('emoji').textContent = meta.e;
+document.getElementById('title').textContent = meta.n + ' ' + meta.t;
+document.getElementById('sub').textContent = meta.sub;
+
+document.getElementById('tabs').innerHTML = STAGES.map(s =>
+  '<a href="stage.html?n=' + s.n + '"' + (s.n === meta.n ? ' class="on"' : (ready(s.n) ? '' : ' class="dim"')) + '>' +
+  s.n + ' ' + s.t + '</a>').join('');
+
+document.getElementById('intro').innerHTML =
+  '<h2>📍 这一环在流水线里干什么</h2>' +
+  meta.intro.map((x, i) => '<div class="rule"><div class="q">' + (i + 1) + '</div><div>' + x + '</div></div>').join('');
+
+const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+function pyBlock(stage, no) {
+  var code = pyOf(stage, no);
+  if (!code) return '';
+  var lines = code.split('\n').length;
+  var fold = lines > 4;                       // 超过 4 行才折叠，太短没必要
+  var head = '🐍 真代码 · Python（共 ' + lines + ' 行' + (fold ? '，点一下展开' : '') + '）';
+  return '<div class="pylb' + (fold ? ' clickable' : '') + '" data-head="' + head + '">' + head + '</div>' +
+         '<div class="py' + (fold ? ' collapsed' : '') + '">' + codeHTML(code) + '</div>';
+}
+
+function pyOf(stage, no) {
+  var t = window.STAGE_PY && window.STAGE_PY[stage];
+  return (t && t[no]) || '';
+}
+
+/* 算法题块：题目 + 样例 + 答案代码 + 对应技巧说明，默认折成两三行 */
+function probBlock(stage, no) {
+  var p = probOf(stage, no);
+  if (!p) return '';
+  var body = '<div class="pq">' + esc(p.q) + '</div>' +
+             '<div class="pio">' + esc(p.io) + '</div>' +
+             '<div class="pah">✅ 答案（可直接运行）</div>' +
+             '<div class="pcode">' + codeHTML(p.sol) + '</div>' +
+             '<div class="pwhy">' + esc(p.why) + '</div>';
+  var head = '🧩 算法题 · ' + p.t + '（点一下展开）';
+  return '<div class="prolb clickable" data-title="' + esc(p.t) + '" data-head="' + esc(head) + '">' + esc(head) + '</div>' +
+         '<div class="prob collapsed">' + body + '</div>';
+}
+
+function probOf(stage, no) {
+  var t = window.STAGE_PROB && window.STAGE_PROB[stage];
+  return (t && t[no]) || null;
+}
+
+function codeHTML(src) {
+  return esc(src).split('\n').map(line => {
+    const p = line.indexOf('#');
+    return '<span>' + (p >= 0 ? line.slice(0, p) : line) + '</span>' +
+           (p >= 0 ? '<span class="c">' + line.slice(p) + '</span>' : '');
+  }).join('\n');
+}
+
+if (!data.groups.length) {
+  document.getElementById('body').innerHTML =
+    '<div class="panel" style="text-align:center;color:#b3a7bb;font-size:15.5px;line-height:2;">' +
+    '✍️ 这一环正在编写，稍后回来看看</div>';
+} else {
+  document.getElementById('body').innerHTML = data.groups.map(g => {
+    const cards = g.items.map(it => (
+      '<div class="tech collapsed">' +
+        '<div class="th"><div class="n">' + it.n + '</div><div class="t">' + it.t + '</div>' +
+          '<span class="hint">点一下展开</span></div>' +
+        '<div class="code">' + codeHTML(it.code || '') + '</div>' +
+        pyBlock(meta.n, it.n) +
+        probBlock(meta.n, it.n) +
+        '<div class="line-row pro"><span class="lb">优点</span><span class="tx">' + it.pro + '</span></div>' +
+        '<div class="line-row con"><span class="lb">缺点</span><span class="tx">' + it.con + '</span></div>' +
+        '<div class="line-row used"><span class="lb">用在哪</span><span class="tx">' + it.used + '</span></div>' +
+      '</div>'
+    )).join('');
+    return '<div class="sec"><div class="e">' + g.e + '</div><div class="t">' + g.t + '</div><div class="line"></div></div>' + cards;
+  }).join('');
+}
+
+/* ===== 复制与选择：块内文字可拖选；代码块右上角有「复制」 ===== */
+function blockText(el) {
+  var clone = el.cloneNode(true);
+  var b = clone.querySelector('.cpbtn');
+  if (b) b.parentNode.removeChild(b);
+  return clone.textContent.replace(/\n{3,}/g, '\n\n').trim();
+}
+function flash(btn, ok) {
+  if (!btn.getAttribute('data-label')) btn.setAttribute('data-label', btn.textContent);
+  btn.textContent = ok ? '已复制 ✓' : '复制失败';
+  setTimeout(function () { btn.textContent = btn.getAttribute('data-label'); }, 1200);
+}
+function fallbackCopy(txt, btn) {
+  var ta = document.createElement('textarea');
+  ta.value = txt;
+  ta.style.position = 'fixed'; ta.style.top = '-1000px';
+  document.body.appendChild(ta);
+  ta.select();
+  var ok = false;
+  try { ok = document.execCommand('copy'); } catch (err) {}
+  document.body.removeChild(ta);
+  flash(btn, ok);
+}
+function copyFrom(btn) {
+  var txt = blockText(btn.parentNode);
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(function () { flash(btn, true); },
+                                            function () { fallbackCopy(txt, btn); });
+  } else {
+    fallbackCopy(txt, btn);
+  }
+}
+function addCopyButtons() {
+  var blocks = document.querySelectorAll('#body .code, #body .py, #body .pcode');
+  for (var i = 0; i < blocks.length; i++) {
+    var b = blocks[i];
+    if (b.querySelector('.cpbtn')) continue;
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'cpbtn';
+    btn.textContent = '⧉ 复制';
+    b.appendChild(btn);
+  }
+}
+addCopyButtons();
+
+document.getElementById('body').addEventListener('click', function (e) {
+  var t = e.target;
+
+  /* ⓪ 点「复制」按钮：只复制，不折叠 */
+  var cp = t.closest && t.closest('.cpbtn');
+  if (cp) { copyFrom(cp); return; }
+
+  /* ⓪ 用户刚拖选过文字：不要折叠，否则一松手内容就收起来，选中的东西白选 */
+  var sel = window.getSelection ? String(window.getSelection()) : '';
+  if (sel && sel.trim()) return;
+
+  /* ① Python 代码块：点标签或点代码本体都能折/展 */
+  var lb = t.closest && t.closest('.pylb.clickable');
+  var py = null;
+  if (lb) {
+    py = lb.nextElementSibling;              // 点标签：找它下面的代码块
+  } else if (t.closest && t.closest('.py')) {
+    var cand = t.closest('.py');
+    var sib = cand.previousElementSibling;
+    if (sib && sib.classList && sib.classList.contains('pylb')) {
+      py = cand; lb = sib;
+    }
+  }
+  if (py && py.classList.contains('py')) {
+    var folded = py.classList.toggle('collapsed');
+    var head = lb.getAttribute('data-head') || '';
+    var total = (head.match(/共 (\d+) 行/) || [])[1] || '';
+    lb.textContent = folded ? ('🐍 真代码 · Python（共 ' + total + ' 行，点一下展开）')
+                            : ('🐍 真代码 · Python（共 ' + total + ' 行，点一下收起）');
+    return;
+  }
+
+  /* ② 算法题块：同样的折叠逻辑 */
+  var plb = t.closest && t.closest('.prolb.clickable');
+  var box = null;
+  if (plb) {
+    box = plb.nextElementSibling;
+  } else if (t.closest && t.closest('.prob')) {
+    var pc = t.closest('.prob');
+    var ps = pc.previousElementSibling;
+    if (ps && ps.classList && ps.classList.contains('prolb')) {
+      box = pc; plb = ps;
+    }
+  }
+  if (box && box.classList.contains('prob')) {
+    var folded2 = box.classList.toggle('collapsed');
+    var title = plb.getAttribute('data-title') || '';
+    plb.textContent = '🧩 算法题 · ' + title + (folded2 ? '（点一下展开）' : '（点一下收起）');
+    return;
+  }
+
+  /* ③ 技巧卡整体折叠：收着的时候点卡片任意处展开；展开后点标题行收起 */
+  var card = t.closest && t.closest('.tech');
+  if (card) {
+    if (card.classList.contains('collapsed')) {
+      card.classList.remove('collapsed');
+      cardHint(card, true);
+    } else if (t.closest && t.closest('.th')) {
+      card.classList.add('collapsed');
+      cardHint(card, false);
+    }
+  }
+});
+
+/* 卡片右上角那个小标签的文字 */
+function cardHint(card, open) {
+  var h = card.querySelector('.th .hint');
+  if (h) h.textContent = open ? '点一下收起' : '点一下展开';
+}
+
+document.getElementById('foot').innerHTML = meta.foot;
+
+const idx = STAGES.findIndex(s => s.n === meta.n);
+const prev = STAGES[idx - 1], next = STAGES[idx + 1];
+document.getElementById('nav').innerHTML =
+  (prev ? '<a class="g" href="stage.html?n=' + prev.n + '">← ' + prev.n + ' ' + prev.t + '</a>'
+        : '<a class="g" href="../N4 算法总结/loops.html">← 回到循环题型</a>') +
+  (next ? '<a class="m" href="stage.html?n=' + next.n + '">' + next.n + ' ' + next.t + ' →</a>'
+        : '<a class="m" href="stage.html?n=1">回到第 1 环</a>');
+</script>
+
+</body>
+</html>

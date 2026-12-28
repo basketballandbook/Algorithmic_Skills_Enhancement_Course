@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>📄 论文拆解</title>
+<style>
+  :root{ --ink:#4a3b52; --ink-soft:#7a6a85; --paper:#fffdf8; }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft Yahei",system-ui,sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(circle at 12% 6%, #ffe3ec 0%, transparent 45%),
+      radial-gradient(circle at 88% 10%, #dff3ff 0%, transparent 42%),
+      radial-gradient(circle at 50% 100%, #e6fff5 0%, transparent 55%),
+      #fdf7f2;
+    min-height:100vh; padding:16px 13px 56px; overflow-x:hidden;
+  }
+  .deco{position:fixed;pointer-events:none;user-select:none;opacity:.5;font-size:26px;animation:float 7s ease-in-out infinite;z-index:0;}
+  @keyframes float{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-14px) rotate(4deg)}}
+
+  header{text-align:center;margin:4px 0 14px;position:relative;z-index:2;}
+  .mascot{font-size:44px;line-height:1;display:inline-block;}
+  h1{font-size:21px;margin:8px 0 4px;font-weight:800;
+     background:linear-gradient(90deg,#ff7fa8,#a37cff,#39c6b0);-webkit-background-clip:text;background-clip:text;color:transparent;}
+  .en{font-size:12.5px;color:#a99cb3;margin:0 0 6px;line-height:1.5;padding:0 10px;}
+  .claim{font-size:15px;color:#5f5269;margin:0;line-height:1.7;padding:0 6px;}
+
+  .wrap{max-width:560px;margin:0 auto;position:relative;z-index:2;}
+
+  .panel{background:var(--paper);border:3px solid #fff;border-radius:24px;padding:14px 15px;margin-bottom:12px;
+    box-shadow:0 8px 20px rgba(190,160,180,.18);position:relative;overflow:hidden;}
+  .panel::before{content:'';position:absolute;left:0;top:0;bottom:0;width:7px;background:#e8e1ec;}
+  .panel.core::before{background:linear-gradient(180deg,#ff9e9e,#ef7f7f);}
+  .panel.minor::before{background:linear-gradient(180deg,#ffcd80,#f0b04a);}
+
+  .ph{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+  .ph .n{flex:none;width:24px;height:24px;border-radius:9px;background:#2b2438;color:#fff;
+    font-size:13.5px;font-weight:800;display:flex;align-items:center;justify-content:center;}
+  .ph .t{font-size:16.5px;font-weight:800;}
+  .ph .badge{margin-left:auto;font-size:11.5px;font-weight:800;color:#fff;border-radius:8px;padding:3px 8px;flex:none;}
+  .badge.core{background:#ef7f7f;}
+  .badge.minor{background:#f0b04a;}
+  .badge.none{background:#c0b3cc;}
+
+  .tx{font-size:15px;line-height:1.78;color:#5f5269;}
+  .tx b{color:#c2555f;}
+
+  .summary{background:linear-gradient(160deg,#fffdf5,#fff7ee);border:2px dashed #f0e2c8;border-radius:16px;
+    padding:11px 13px;font-size:15px;line-height:1.75;color:#8a6a2e;margin-bottom:14px;}
+  .summary b{color:#c07d14;}
+
+  /* ===== 论文详解块（页面最下面，默认只露两三行）===== */
+  .deeplb{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:800;color:#fff;
+    background:linear-gradient(135deg,#6d8ef0,#8f7ae6);border-radius:8px;padding:3px 9px;margin:2px 0 5px 2px;}
+  .deeplb.clickable{cursor:pointer;-webkit-tap-highlight-color:transparent;}
+  .deep{background:#f5f8ff;border:2px solid #dde6ff;border-left:5px solid #6d8ef0;border-radius:13px;
+    padding:10px 12px;margin-bottom:10px;font-size:13.5px;line-height:1.78;color:#3f4761;}
+  .deep.collapsed{max-height:74px;overflow:hidden;position:relative;cursor:pointer;}
+  .deep.collapsed::after{content:"";position:absolute;left:0;right:0;bottom:0;height:34px;
+    background:linear-gradient(180deg,rgba(245,248,255,0),#f5f8ff 85%);pointer-events:none;}
+  .deep .lead{white-space:pre-wrap;word-break:break-word;color:#404a6b;}
+  .deep .lead b{color:#4a5f9e;}
+  /* 论文名片：谁写的 / 出处 / 类型 / 测了什么 */
+  .deep .dmeta{margin-top:9px;border-top:1.5px dashed #dde6ff;padding-top:8px;display:grid;gap:3px;}
+  .deep .dm{display:flex;gap:7px;font-size:12.8px;line-height:1.72;align-items:flex-start;}
+  .deep .dk{flex:none;width:4.6em;color:#7b88b8;font-weight:800;}
+  .deep .dv{flex:1;color:#3f4761;word-break:break-word;}
+  .deep .dv b{color:#4a5f9e;}
+  .deep .dblk{margin-top:10px;border-top:1.5px dashed #dde6ff;padding-top:8px;}
+  .deep .dh{font-size:12.5px;font-weight:800;color:#4a5f9e;margin-bottom:4px;}
+  .deep .dp{white-space:pre-wrap;word-break:break-word;}
+  .deep .dp b{color:#4a5f9e;}
+  .deep .dc{background:#fffdf8;border:1.5px dashed #cfdcff;border-radius:10px;padding:9px 10px;margin:6px 0 0;
+    color:#334;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;line-height:1.75;
+    white-space:pre-wrap;word-break:break-word;overflow-x:auto;}
+
+  /* ===== 内容可选中复制 + 「复制全文」按钮 ===== */
+  .deep,.deep .lead,.deep .dm,.deep .dv,.deep .dp,.deep .dh,.deep .dc,
+  .tx,.summary{-webkit-user-select:text;user-select:text;}
+  .dhead{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:2px 0 5px;}
+  .dhead .deeplb{margin:0;}
+  .cpbtn{flex:none;font-family:inherit;font-size:11px;font-weight:800;line-height:1.7;padding:2px 9px;
+    border:0;border-radius:8px;cursor:pointer;color:#4a5f9e;background:rgba(109,142,240,.16);opacity:.8;}
+  .cpbtn:hover{opacity:1;background:rgba(109,142,240,.3);}
+
+  .navrow{display:flex;gap:10px;margin-top:14px;}
+  .navrow a{flex:1;text-align:center;text-decoration:none;font-weight:800;font-size:15.5px;padding:13px;border-radius:18px;}
+  .navrow a.g{background:#fff;border:2.5px solid #eadff0;color:var(--ink-soft);}
+  .navrow a.m{background:linear-gradient(135deg,#ff9dbb,#c79cff);color:#fff;box-shadow:0 7px 0 #d9b8e6;}
+</style>
+</head>
+<body>
+
+<div class="deco" style="left:5%;top:12%">☁️</div>
+<div class="deco" style="right:6%;top:6%;animation-delay:1.2s">✨</div>
+
+<header>
+  <div class="mascot" id="emoji">📄</div>
+  <h1 id="title">论文</h1>
+  <p class="en" id="en"></p>
+  <p class="claim" id="claim"></p>
+</header>
+
+<div class="wrap">
+  <div id="body"></div>
+  <div id="deep"></div>
+  <div class="navrow" id="nav"></div>
+</div>
+
+<script src="papersdata.js"></script>
+<script src="papersdata2.js"></script>
+<script src="papersdata3.js"></script>
+<script src="papersdata4.js"></script>
+<script src="papersdata5.js"></script>
+<script src="papersdata6.js"></script>
+<script src="papersdata7.js"></script>
+<script src="papersdata8.js"></script>
+<script src="papersdata9.js"></script>
+<script src="papersdata10.js"></script>
+<script src="papersdata11.js"></script>
+<script src="papersdata12.js"></script>
+<script src="paperdeep1.js"></script>
+<script src="paperdeep2.js"></script>
+<script src="paperdeep3.js"></script>
+<script src="paperdeep4.js"></script>
+<script src="paperdeep5.js"></script>
+<script src="paperdeep6.js"></script>
+<script src="paperdeep7.js"></script>
+<script src="paperdeep8.js"></script>
+<script src="paperdeep9.js"></script>
+<script src="paperdeep10.js"></script>
+<script src="paperdeep11.js"></script>
+<script src="paperdeep12.js"></script>
+<script>
+const params = new URLSearchParams(location.search);
+const id = parseInt(params.get('id') || '1', 10);
+const p = PAPERS.find(x => x.id === id) || PAPERS[0];
+
+const NAMES = ['数据','特征 / 表示','模型','目标与损失','训练与优化','评估','部署'];
+const TAG = { core:'核心创新', minor:'配套创新', none:'沿用' };
+
+document.title = p.title + ' · 创新分布';
+document.getElementById('title').textContent = p.title;
+document.getElementById('en').textContent = p.en + '  ·  ' + p.year + '  ·  ' + p.from;
+document.getElementById('claim').textContent = p.claim;
+
+const coreList = p.stages.filter(s => s.tag === 'core').map(s => NAMES[s.n-1]);
+const minorList = p.stages.filter(s => s.tag === 'minor').map(s => NAMES[s.n-1]);
+
+const summary = '<div class="summary"><b>一句话定位：</b>核心创新在 <b>' +
+  (coreList.length ? coreList.join('、') : '（无）') + '</b>' +
+  (minorList.length ? '；配套创新在 ' + minorList.join('、') : '') +
+  '；其余环节基本沿用现有做法。</div>';
+
+document.getElementById('body').innerHTML = summary + p.stages.map(s => (
+  '<div class="panel ' + s.tag + '">' +
+    '<div class="ph"><div class="n">' + s.n + '</div>' +
+      '<div class="t">' + NAMES[s.n-1] + '</div>' +
+      '<div class="badge ' + s.tag + '">' + TAG[s.tag] + '</div></div>' +
+    '<div class="tx">' + s.txt + '</div>' +
+  '</div>'
+)).join('');
+
+/* ===== 论文详解：页面最下面那块，默认折成两三行，点标签或框体展开 ===== */
+(function renderDeep() {
+  const host = document.getElementById('deep');
+  const d = window.PAPER_DEEP && window.PAPER_DEEP[p.id];
+  if (!d) { host.innerHTML = ''; return; }
+
+  const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  // 正文里允许用 **粗体** 标重点，其余一律转义
+  const fmt = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+
+  const headOf = folded => '📖 论文详解 · ' + d.t + (folded ? '（点一下展开）' : '（点一下收起）');
+  // 论文名片：最前面那几行基础情况（谁写的、什么类型、测了什么）
+  const meta = d.meta && d.meta.length
+    ? '<div class="dmeta">' + d.meta.map(x =>
+        '<div class="dm"><span class="dk">' + esc(x.k) + '</span><span class="dv">' + fmt(x.v) + '</span></div>'
+      ).join('') + '</div>'
+    : '';
+  const body = d.blocks.map(b => (
+    '<div class="dblk">' +
+      '<div class="dh">' + esc(b.h) + '</div>' +
+      (b.p ? '<div class="dp">' + fmt(b.p) + '</div>' : '') +
+      (b.code ? '<div class="dc">' + esc(b.code) + '</div>' : '') +
+    '</div>'
+  )).join('');
+
+  host.innerHTML =
+    '<div class="dhead">' +
+      '<div class="deeplb clickable" data-title="' + esc(d.t) + '">' + esc(headOf(true)) + '</div>' +
+      '<button type="button" class="cpbtn">⧉ 复制全文</button>' +
+    '</div>' +
+    '<div class="deep collapsed"><div class="lead">' + fmt(d.lead) + '</div>' + meta + body + '</div>';
+
+  /* 复制：把整块详解的纯文本复制走（折叠状态下也能复制到全文） */
+  function flashBtn(btn, ok) {
+    if (!btn.getAttribute('data-label')) btn.setAttribute('data-label', btn.textContent);
+    btn.textContent = ok ? '已复制 ✓' : '复制失败';
+    setTimeout(function () { btn.textContent = btn.getAttribute('data-label'); }, 1200);
+  }
+  function fallbackCopy(txt, btn) {
+    const ta = document.createElement('textarea');
+    ta.value = txt;
+    ta.style.position = 'fixed'; ta.style.top = '-1000px';
+    document.body.appendChild(ta);
+    ta.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (err) {}
+    document.body.removeChild(ta);
+    flashBtn(btn, ok);
+  }
+  function copyDeep(btn) {
+    const box = host.querySelector('.deep');
+    const txt = box.textContent.replace(/\n{3,}/g, '\n\n').trim();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(function () { flashBtn(btn, true); },
+                                              function () { fallbackCopy(txt, btn); });
+    } else {
+      fallbackCopy(txt, btn);
+    }
+  }
+
+  host.addEventListener('click', function (e) {
+    // ⓪ 点复制按钮：只复制，不折叠
+    const cp = e.target.closest('.cpbtn');
+    if (cp) { copyDeep(cp); return; }
+
+    // ⓪ 刚拖选过文字：不要折叠，否则一松手内容就收起来
+    const sel = window.getSelection ? String(window.getSelection()) : '';
+    if (sel && sel.trim()) return;
+
+    const lb = e.target.closest('.deeplb.clickable');
+    const inBox = e.target.closest('.deep');
+    if (!lb && !inBox) return;
+    const box = host.querySelector('.deep');
+    if (!box) return;
+    const folded = box.classList.toggle('collapsed');
+    host.querySelector('.deeplb').textContent = headOf(folded);
+  });
+})();
+
+const grp = p.id <= 100 ? 0 : ((p.id >= 121 && p.id <= 138) ? 2 : 1);
+const groupOf = x => (x.id <= 100 ? 0 : ((x.id >= 121 && x.id <= 138) ? 2 : 1));
+const group = PAPERS.filter(x => groupOf(x) === grp);
+const back = grp === 0 ? 'papers.html' : 'newpapers.html';   // 原第 3 组指向 deepseek.html（不存在），改为回到列表
+const idx = group.findIndex(x => x.id === p.id);
+const prev = group[idx-1], next = group[idx+1];
+document.getElementById('nav').innerHTML =
+  (prev ? '<a class="g" href="paper.html?id=' + prev.id + '">← ' + prev.title + '</a>'
+        : '<a class="g" href="' + back + '">← 论文列表</a>') +
+  (next ? '<a class="m" href="paper.html?id=' + next.id + '">' + next.title + ' →</a>'
+        : '<a class="m" href="' + back + '">回到列表</a>');
+</script>
+
+</body>
+</html>

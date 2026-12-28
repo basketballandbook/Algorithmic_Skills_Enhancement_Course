@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>C++ 闯关 · 第一册</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<script src="../_开场动画/intro.js" data-course="N2 C++闯关" data-auto="0"></script>
+
+<!-- 背景卡通场景（每一关会换成不同的场景） -->
+<div id="bg"></div>
+
+<!-- 顶栏 -->
+<div id="hud">
+  <div class="lv" id="hudLv">C++ 闯关</div>
+  <div class="bar"><i id="hudBar"></i></div>
+  <div class="stars" id="hudStars">⭐ 0</div>
+  <button class="btn-sound" id="btnSound">🔊 声音开</button>
+</div>
+
+<!-- 舞台 -->
+<div id="stage"><div class="card" id="card"></div></div>
+
+<!-- 题目模式：左下角一直挂着的「跳过」按钮 -->
+<div id="skipDock">
+  <button id="jumpNow">跳过</button>
+</div>
+
+<!-- 机械小伙伴 -->
+<div id="palWrap">
+  <div id="bubble">加油！</div>
+  <div id="pal"></div>
+</div>
+
+<!-- 关卡数据：一关一个文件，加课就再加一行 -->
+<script src="js/data/lesson01.js"></script>
+<script src="js/data/lesson02.js"></script>
+<script src="js/data/lesson03.js"></script>
+<script src="js/data/lesson04.js"></script>
+<script src="js/data/lesson05.js"></script>
+<script src="js/data/lesson06.js"></script>
+<script src="js/data/lesson07.js"></script>
+<script src="js/data/lesson08.js"></script>
+<script src="js/data/lesson09.js"></script>
+<script src="js/data/lesson10.js"></script>
+<script src="js/data/lesson11.js"></script>
+<script src="js/data/lesson12.js"></script>
+<script src="js/data/lesson13.js"></script>
+<script src="js/data/lesson14.js"></script>
+<script src="js/data/lesson15.js"></script>
+<script src="js/data/lesson16.js"></script>
+<script src="js/data/lesson17.js"></script>
+
+<!-- 题目（拆解式题解） -->
+<script src="js/data/problem_j007.js"></script>
+<script src="js/data/problems_b1.js"></script>
+<script src="js/data/problems_b2.js"></script>
+<script src="js/data/problems_b3.js"></script>
+<script src="js/data/problems_b4.js"></script>
+<script src="js/data/problems_b5.js"></script>
+<script src="js/data/problems_b6.js"></script>
+<script src="js/data/problems_b7.js"></script>
+<script src="js/data/problems_b8.js"></script>
+<script src="js/data/problems_b9.js"></script>
+<script src="js/data/problems_b10.js"></script>
+<script src="js/data/problem_j035.js"></script>
+<script src="js/data/problems_b11.js"></script>
+<script src="js/data/problems_b12.js"></script>
+<script src="js/data/problems_b13.js"></script>
+<script src="js/data/problems_b14.js"></script>
+<script src="js/data/problems_b15.js"></script>
+<script src="js/data/problems_b16.js"></script>
+<script src="js/data/problems_b17.js"></script>
+<script src="js/data/problems_b18.js"></script>
+<script src="js/data/problems_b19.js"></script>
+<script src="js/data/problems_b20.js"></script>
+<script src="js/data/problems_b21.js"></script>
+<script src="js/data/problems_b22.js"></script>
+<script src="js/data/problems_b23.js"></script>
+<script src="js/data/problems_b24.js"></script>
+<script src="js/data/problems_b25.js"></script>
+<script src="js/data/problems_b26.js"></script>
+<script src="js/data/problems_b27.js"></script>
+<script src="js/data/problems_b28.js"></script>
+<script src="js/data/problems_b29.js"></script>
+<script src="js/data/problems_b30.js"></script>
+<script src="js/data/problems_b31.js"></script>
+<script src="js/data/problems_b32.js"></script>
+<script src="js/data/problems_b33.js"></script>
+<script src="js/data/problems_b34.js"></script>
+<script src="js/data/problems_b35.js"></script>
+<script src="js/data/problems_b36.js"></script>
+<script src="js/data/problems_b37.js"></script>
+<script src="js/data/problems_b38.js"></script>
+<script src="js/data/problems_b39.js"></script>
+<script src="js/data/problems_b40.js"></script>
+
+<!-- 程序演示：第 2–17 课，分四批 -->
+<script src="js/data/programs_b1.js"></script>
+<script src="js/data/programs_b2.js"></script>
+<script src="js/data/programs_b3.js"></script>
+<script src="js/data/programs_b4.js"></script>
+
+<!-- 手写的「代码填空」练习（按题目意思写的理解 / 逻辑错法，优先于自动出的语法题） -->
+<script src="js/data/quiz_bank_1.js"></script>
+<script src="js/data/quiz_bank_2.js"></script>
+<script src="js/data/quiz_bank_3.js"></script>
+<script src="js/data/quiz_bank_4.js"></script>
+<script src="js/data/quiz_bank_5.js"></script>
+<script src="js/data/quiz_bank_6.js"></script>
+<script src="js/data/quiz_bank_7.js"></script>
+<script src="js/data/quiz_bank_8.js"></script>
+<script src="js/data/quiz_bank_9.js"></script>
+<script src="js/data/quiz_bank_10.js"></script>
+<script src="js/data/quiz_bank_11.js"></script>
+<script src="js/data/quiz_bank_12.js"></script>
+<script src="js/data/quiz_bank_13.js"></script>
+<script src="js/data/quiz_bank_14.js"></script>
+<script src="js/data/quiz_bank_15.js"></script>
+<script src="js/data/quiz_bank_16.js"></script>
+<script src="js/data/quiz_bank_17.js"></script>
+<script src="js/data/quiz_bank_18.js"></script>
+<script src="js/data/quiz_bank_19.js"></script>
+<script src="js/data/quiz_bank_20.js"></script>
+<script src="js/data/quiz_bank_21.js"></script>
+<script src="js/data/quiz_bank_22.js"></script>
+<script src="js/data/quiz_bank_23.js"></script>
+<script src="js/data/quiz_bank_24.js"></script>
+<script src="js/data/quiz_bank_25.js"></script>
+<script src="js/data/quiz_bank_26.js"></script>
+<script src="js/data/quiz_bank_27.js"></script>
+<script src="js/data/quiz_bank_28.js"></script>
+<script src="js/data/quiz_bank_29.js"></script>
+<script src="js/data/quiz_bank_30.js"></script>
+<script src="js/data/quiz_bank_31.js"></script>
+<script src="js/data/quiz_bank_32.js"></script>
+<script src="js/data/quiz_bank_33.js"></script>
+<script src="js/data/quiz_bank_34.js"></script>
+<script src="js/data/quiz_bank_35.js"></script>
+<script src="js/data/quiz_bank_36.js"></script>
+<script src="js/data/quiz_bank_37.js"></script>
+<script src="js/data/quiz_bank_38.js"></script>
+<script src="js/data/quiz_bank_39.js"></script>
+<script src="js/data/quiz_bank_40.js"></script>
+<script src="js/data/quiz_bank_41.js"></script>
+<script src="js/data/quiz_bank_42.js"></script>
+<script src="js/data/quiz_bank_43.js"></script>
+<script src="js/data/quiz_bank_44.js"></script>
+<script src="js/data/quiz_bank_45.js"></script>
+<script src="js/data/quiz_bank_46.js"></script>
+<script src="js/data/quiz_bank_47.js"></script>
+<script src="js/data/quiz_bank_48.js"></script>
+<script src="js/data/quiz_bank_49.js"></script>
+<script src="js/data/quiz_bank_50.js"></script>
+<script src="js/data/quiz_bank_51.js"></script>
+
+<script src="js/scenes.js"></script>
+<script src="js/scenes_extra1.js"></script>
+<script src="js/scenes_extra2.js"></script>
+<script src="js/cpp.js"></script>
+<script src="js/problems.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

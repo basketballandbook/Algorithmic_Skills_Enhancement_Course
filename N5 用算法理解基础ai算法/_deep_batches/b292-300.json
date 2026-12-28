@@ -1,0 +1,407 @@
+[
+ {
+  "id": 292,
+  "title": "WizardLM",
+  "en": "WizardLM: Empowering LLMs to Follow Complex Instructions",
+  "year": 2023,
+  "from": "Microsoft",
+  "claim": "让模型把简单指令改写得越来越复杂，指令数据自己就升级了。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：Evol-Instruct——用模型把指令逐轮演化得更复杂（加约束、加深主题、加推理步）。"
+   },
+   {
+    "n": 2,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 3,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 4,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：数据演化替代人工标注，难度阶梯自动生成。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：演化-过滤-微调的流程。"
+   },
+   {
+    "n": 6,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：提出“指令难度”作为评估维度。"
+   },
+   {
+    "n": 7,
+    "tag": "core",
+    "txt": "<b>落地在这一环</b>：低成本造出高质量指令数据，被大量开源模型采用。"
+   }
+  ]
+ },
+ {
+  "id": 293,
+  "title": "RoPE",
+  "en": "RoFormer: Enhanced Transformer with Rotary Position Embedding",
+  "year": 2021,
+  "from": "Zhihu / 追一科技",
+  "claim": "用旋转的方式编码位置，长文本外推能力大幅提升。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：位置信息通过旋转矩阵融入注意力，而不是加在输入上。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：相对位置天然编码进注意力内积，无需额外参数。"
+   },
+   {
+    "n": 4,
+    "tag": "none",
+    "txt": "语言模型目标。"
+   },
+   {
+    "n": 5,
+    "tag": "minor",
+    "txt": "训练稳定，可扩展上下文。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "长文本任务表现更好。"
+   },
+   {
+    "n": 7,
+    "tag": "core",
+    "txt": "<b>影响极大</b>：几乎所有主流大模型都用它做位置编码。"
+   }
+  ]
+ },
+ {
+  "id": 294,
+  "title": "ALiBi",
+  "en": "Train Short, Test Long: Attention with Linear Biases",
+  "year": 2021,
+  "from": "Meta AI",
+  "claim": "不学位置编码，直接给注意力加一个与距离成正比的惩罚。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "none",
+    "txt": "长文本数据。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：位置信息用线性偏置注入注意力分数，距离越远惩罚越大。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：无需可学习参数，结构极简。"
+   },
+   {
+    "n": 4,
+    "tag": "none",
+    "txt": "语言模型目标。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：用短序列训练，长序列直接外推，效果几乎不掉。"
+   },
+   {
+    "n": 6,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：以“训练长度之外的性能”作为核心评估。"
+   },
+   {
+    "n": 7,
+    "tag": "none",
+    "txt": "论文不涉及。"
+   }
+  ]
+ },
+ {
+  "id": 295,
+  "title": "Gopher",
+  "en": "Scaling Language Models: Methods, Analysis & Insights",
+  "year": 2021,
+  "from": "DeepMind",
+  "claim": "系统地研究“规模到底带来什么”，并给出了评估范式。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：大规模高质量语料，并详细公开了数据过滤和质量分类流程。"
+   },
+   {
+    "n": 2,
+    "tag": "none",
+    "txt": "SentencePiece。"
+   },
+   {
+    "n": 3,
+    "tag": "minor",
+    "txt": "稠密 Transformer，2800 亿参数。"
+   },
+   {
+    "n": 4,
+    "tag": "none",
+    "txt": "下一词预测。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：不同规模的模型全套训练，系统分析规模带来的变化。"
+   },
+   {
+    "n": 6,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：152 个任务的统一评估，还专门分析了偏见与毒性。"
+   },
+   {
+    "n": 7,
+    "tag": "none",
+    "txt": "论文不涉及。"
+   }
+  ]
+ },
+ {
+  "id": 296,
+  "title": "RETRO",
+  "en": "Improving Language Models by Retrieving from Trillions of Tokens",
+  "year": 2021,
+  "from": "DeepMind",
+  "claim": "模型不用记住所有知识，缺什么就去两万亿 token 的库里查。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：两万亿 token 的检索库，模型可以随时查。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：把检索到的片段编码进上下文，用交叉注意力融合。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：检索增强的语言模型，参数效率远超纯参数模型。"
+   },
+   {
+    "n": 4,
+    "tag": "none",
+    "txt": "语言模型目标。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：检索器冻结，只训融合部分，成本低。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "困惑度与事实性。"
+   },
+   {
+    "n": 7,
+    "tag": "minor",
+    "txt": "是 RAG 思想的重要先行者。"
+   }
+  ]
+ },
+ {
+  "id": 297,
+  "title": "REALM",
+  "en": "REALM: Retrieval-Augmented Language Model Pre-Training",
+  "year": 2020,
+  "from": "Google",
+  "claim": "预训练阶段就接上检索器，让模型边学边查。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：用维基百科当外部知识库，训练时检索。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：检索到的文档被编码进输入，成为表示的一部分。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：检索器 + 语言模型端到端训练。"
+   },
+   {
+    "n": 4,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：把检索当隐变量，用边缘似然优化。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：异步刷新索引，让训练可扩展。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "开放域问答准确率。"
+   },
+   {
+    "n": 7,
+    "tag": "none",
+    "txt": "论文不涉及。"
+   }
+  ]
+ },
+ {
+  "id": 298,
+  "title": "FiD",
+  "en": "Leveraging Passage Retrieval with Generative Models",
+  "year": 2020,
+  "from": "Facebook AI",
+  "claim": "检索出一堆段落，各编各的，最后融合起来再生成。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：检索结果按段落分别处理，不强行拼进上下文。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：每个段落独立编码，在解码器里融合。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：融合-在-解码器架构，可扩展的检索增强生成。"
+   },
+   {
+    "n": 4,
+    "tag": "none",
+    "txt": "生成损失。"
+   },
+   {
+    "n": 5,
+    "tag": "minor",
+    "txt": "可以加更多段落而不爆显存。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "开放域问答与事实核查。"
+   },
+   {
+    "n": 7,
+    "tag": "none",
+    "txt": "论文不涉及。"
+   }
+  ]
+ },
+ {
+  "id": 299,
+  "title": "ColBERT",
+  "en": "ColBERT: Efficient and Effective Passage Search via Contextualized Late Interaction",
+  "year": 2020,
+  "from": "Stanford",
+  "claim": "每个词单独算相似度，最后取最大值累加——又快又准。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "none",
+    "txt": "检索语料。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：查询和文档的每个 token 各保留一个向量，做“延迟交互”。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：双塔 + 延迟交互，兼顾精度和速度。"
+   },
+   {
+    "n": 4,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：MaxSim 相似度 + 交叉熵排序损失。"
+   },
+   {
+    "n": 5,
+    "tag": "minor",
+    "txt": "离线预计算文档向量。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "MRR@10 / Recall 指标。"
+   },
+   {
+    "n": 7,
+    "tag": "core",
+    "txt": "<b>实用性在这一环</b>：比单向量检索准得多，且能大规模部署。"
+   }
+  ]
+ },
+ {
+  "id": 300,
+  "title": "Genie 之前的世界模型谱系",
+  "en": "Dreamer 系列与方法谱系",
+  "year": 2023,
+  "from": "DeepMind",
+  "claim": "把“世界模型”这条线单独梳理一遍——它正在成为大模型的下一个前沿。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "none",
+    "txt": "大量无标注交互视频。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>共同思路</b>：世界被压成一个低维隐状态或 token 序列。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>共同思路</b>：用生成模型预测“下一帧/下一状态”，再用它做规划。"
+   },
+   {
+    "n": 4,
+    "tag": "core",
+    "txt": "<b>共同思路</b>：预测误差是主要训练信号，不需要任务奖励。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "<b>共同思路</b>：可以在模型内部“想象”训练，减少真实交互。"
+   },
+   {
+    "n": 6,
+    "tag": "core",
+    "txt": "<b>共同思路</b>：看重“生成的环境能不能被正确控制”，而不是画面好不好看。"
+   },
+   {
+    "n": 7,
+    "tag": "core",
+    "txt": "<b>走向</b>：从研究玩具走向可交互产品，Sora、Genie 是这条路的分叉。"
+   }
+  ]
+ }
+]

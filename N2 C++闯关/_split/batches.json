@@ -1,0 +1,165 @@
+[
+  {
+    "batch": "001",
+    "file": "in/batch_001.json",
+    "problems": [
+      "J057",
+      "J064",
+      "J065",
+      "J066"
+    ],
+    "size": 15109
+  },
+  {
+    "batch": "002",
+    "file": "in/batch_002.json",
+    "problems": [
+      "J068",
+      "J077",
+      "J081",
+      "J083"
+    ],
+    "size": 14280
+  },
+  {
+    "batch": "003",
+    "file": "in/batch_003.json",
+    "problems": [
+      "J084",
+      "J085",
+      "J086",
+      "J091"
+    ],
+    "size": 13644
+  },
+  {
+    "batch": "004",
+    "file": "in/batch_004.json",
+    "problems": [
+      "J092",
+      "J094",
+      "J095",
+      "J096"
+    ],
+    "size": 11301
+  },
+  {
+    "batch": "005",
+    "file": "in/batch_005.json",
+    "problems": [
+      "J103",
+      "J105",
+      "J106",
+      "J118"
+    ],
+    "size": 12028
+  },
+  {
+    "batch": "006",
+    "file": "in/batch_006.json",
+    "problems": [
+      "J120",
+      "J122",
+      "J126",
+      "J132"
+    ],
+    "size": 15571
+  },
+  {
+    "batch": "007",
+    "file": "in/batch_007.json",
+    "problems": [
+      "J133",
+      "J136",
+      "J138",
+      "J141"
+    ],
+    "size": 14642
+  },
+  {
+    "batch": "008",
+    "file": "in/batch_008.json",
+    "problems": [
+      "J142",
+      "J151",
+      "J157",
+      "J158"
+    ],
+    "size": 16255
+  },
+  {
+    "batch": "009",
+    "file": "in/batch_009.json",
+    "problems": [
+      "J161",
+      "J163",
+      "J167",
+      "J168"
+    ],
+    "size": 14179
+  },
+  {
+    "batch": "010",
+    "file": "in/batch_010.json",
+    "problems": [
+      "J170",
+      "J171",
+      "J172",
+      "J173"
+    ],
+    "size": 15123
+  },
+  {
+    "batch": "011",
+    "file": "in/batch_011.json",
+    "problems": [
+      "J174",
+      "J175",
+      "J180",
+      "J181"
+    ],
+    "size": 15034
+  },
+  {
+    "batch": "012",
+    "file": "in/batch_012.json",
+    "problems": [
+      "J184",
+      "J189",
+      "J190",
+      "J195"
+    ],
+    "size": 16738
+  },
+  {
+    "batch": "013",
+    "file": "in/batch_013.json",
+    "problems": [
+      "J196",
+      "J200",
+      "J201",
+      "J202"
+    ],
+    "size": 15075
+  },
+  {
+    "batch": "014",
+    "file": "in/batch_014.json",
+    "problems": [
+      "J205",
+      "J206",
+      "J235",
+      "J239"
+    ],
+    "size": 13931
+  },
+  {
+    "batch": "015",
+    "file": "in/batch_015.json",
+    "problems": [
+      "J263",
+      "J266"
+    ],
+    "size": 5599
+  }
+]

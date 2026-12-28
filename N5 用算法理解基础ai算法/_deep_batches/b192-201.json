@@ -1,0 +1,452 @@
+[
+ {
+  "id": 192,
+  "title": "GAT",
+  "en": "Graph Attention Networks",
+  "year": 2018,
+  "from": "University of Cambridge",
+  "claim": "给图的每条边加上注意力权重，谁更重要让模型自己学。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "none",
+    "txt": "引文网络等图数据。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：邻居的贡献不再固定，而是用注意力算权重。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：多头注意力用在图上，不需要预先知道整张图的邻接矩阵。"
+   },
+   {
+    "n": 4,
+    "tag": "none",
+    "txt": "节点分类交叉熵。"
+   },
+   {
+    "n": 5,
+    "tag": "minor",
+    "txt": "可以归纳（inductive）学习，见不到的新节点也能处理。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "节点分类准确率。"
+   },
+   {
+    "n": 7,
+    "tag": "none",
+    "txt": "论文不涉及。"
+   }
+  ]
+ },
+ {
+  "id": 193,
+  "title": "GraphSAGE",
+  "en": "Inductive Representation Learning on Large Graphs",
+  "year": 2017,
+  "from": "Stanford",
+  "claim": "不再为每个节点学一个向量，而是学“怎么聚合邻居”的函数。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：采样固定数量的邻居，让大图也能训。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：归纳式表示——学到的是聚合函数，没见过的新节点也能算出向量。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：邻居聚合（Mean/LSTM/Pooling）+ 拼接自身，结构通用。"
+   },
+   {
+    "n": 4,
+    "tag": "none",
+    "txt": "节点分类损失。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：邻居采样让训练可以按 batch 进行，工程上可扩展。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "在 Reddit / PPI 等大图上验证。"
+   },
+   {
+    "n": 7,
+    "tag": "minor",
+    "txt": "成了工业界图模型的主力方案。"
+   }
+  ]
+ },
+ {
+  "id": 194,
+  "title": "MPNN",
+  "en": "Neural Message Passing for Quantum Chemistry",
+  "year": 2017,
+  "from": "Google Brain",
+  "claim": "把各种图网络统一成“传消息、更新状态”一个框架。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：分子被表示成原子为点、化学键为边的图，直接喂给网络。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：统一点表示和边表示，消息沿着边传递。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：消息传递框架——把 GCN、GAT 等方法都归为它的特例。"
+   },
+   {
+    "n": 4,
+    "tag": "none",
+    "txt": "回归损失。"
+   },
+   {
+    "n": 5,
+    "tag": "minor",
+    "txt": "多轮消息传递，视野随轮数扩大。"
+   },
+   {
+    "n": 6,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：用 QM9 等量子化学数据集做基准，确立了“分子性质预测”这个评测场景。"
+   },
+   {
+    "n": 7,
+    "tag": "minor",
+    "txt": "成了分子机器学习的事实框架。"
+   }
+  ]
+ },
+ {
+  "id": 195,
+  "title": "对抗样本",
+  "en": "Intriguing properties of neural networks",
+  "year": 2013,
+  "from": "Google / NYU",
+  "claim": "给图片加一点人眼看不出的扰动，模型就会认错——深度学习的安全隐患曝光。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "none",
+    "txt": "常规图像数据集。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：找到“对抗方向”——输入空间里让模型置信度剧变的方向。"
+   },
+   {
+    "n": 3,
+    "tag": "none",
+    "txt": "不改变模型。"
+   },
+   {
+    "n": 4,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：用梯度构造扰动，让损失最大化，而不是最小化。"
+   },
+   {
+    "n": 5,
+    "tag": "none",
+    "txt": "不涉及训练。"
+   },
+   {
+    "n": 6,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：以“人眼看不出但模型错了”作为评估，定义了对抗鲁棒性这个研究方向。"
+   },
+   {
+    "n": 7,
+    "tag": "core",
+    "txt": "<b>影响在这一环</b>：直接催生了对抗训练、鲁棒性评测、AI 安全这一整条线。"
+   }
+  ]
+ },
+ {
+  "id": 196,
+  "title": "FGSM",
+  "en": "Explaining and Harnessing Adversarial Examples",
+  "year": 2014,
+  "from": "Google",
+  "claim": "对抗样本不需要复杂优化，沿梯度符号走一步就够了。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "none",
+    "txt": "ImageNet 等。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：扰动 = ε × 梯度的符号，一步就能造出对抗样本。"
+   },
+   {
+    "n": 3,
+    "tag": "none",
+    "txt": "不改变模型。"
+   },
+   {
+    "n": 4,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：既然一步扰动就能攻破，说明问题出在“线性”而不是“非线性”。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：反向利用——把对抗样本混进训练集做“对抗训练”，鲁棒性提升。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "在多种模型上验证攻击与防御。"
+   },
+   {
+    "n": 7,
+    "tag": "minor",
+    "txt": "成了对抗攻防研究的标准基线。"
+   }
+  ]
+ },
+ {
+  "id": 197,
+  "title": "Grad-CAM",
+  "en": "Grad-CAM: Visual Explanations from Deep Networks",
+  "year": 2017,
+  "from": "Georgia Tech",
+  "claim": "不用改模型，靠梯度就能画出“模型在看哪儿”。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "none",
+    "txt": "图像数据。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：用最后一层特征的梯度当权重，得到一张热力图表示关注区域。"
+   },
+   {
+    "n": 3,
+    "tag": "none",
+    "txt": "不需要修改或重训模型，适用于任意 CNN。"
+   },
+   {
+    "n": 4,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 5,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 6,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：以“定位准确度”和人工评估来衡量解释是否可信。"
+   },
+   {
+    "n": 7,
+    "tag": "core",
+    "txt": "<b>实用价值在这一环</b>：它让“模型为什么这么判”变成可以展示给医生的东西。"
+   }
+  ]
+ },
+ {
+  "id": 198,
+  "title": "SHAP",
+  "en": "A Unified Approach to Interpreting Model Predictions",
+  "year": 2017,
+  "from": "University of Washington",
+  "claim": "用博弈论的 Shapley 值，给每个特征算一份“贡献”且可加。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 2,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 3,
+    "tag": "none",
+    "txt": "模型无关，任何黑盒都能解释。"
+   },
+   {
+    "n": 4,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：把预测拆成“基准值 + 每个特征的贡献”，且贡献之和正好等于预测值。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：给出核 SHAP 的求解方法，让计算可行。"
+   },
+   {
+    "n": 6,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：理论性质（一致性、局部准确性）可以证明。"
+   },
+   {
+    "n": 7,
+    "tag": "core",
+    "txt": "<b>落地在这一环</b>：成了金融、医疗解释模型的通用工具。"
+   }
+  ]
+ },
+ {
+  "id": 199,
+  "title": "LIME",
+  "en": "Why Should I Trust You? Explaining the Predictions of Any Classifier",
+  "year": 2016,
+  "from": "University of Washington",
+  "claim": "在样本附近用一个简单模型模仿黑盒，看它到底靠什么做决定。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：在待解释样本附近随机扰动，造出一批“邻居样本”。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：用可解释的简单模型（如线性模型）局部拟合黑盒。"
+   },
+   {
+    "n": 3,
+    "tag": "none",
+    "txt": "模型无关。"
+   },
+   {
+    "n": 4,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：局部保真度 + 稀疏性——既要像，又要少而好懂。"
+   },
+   {
+    "n": 5,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 6,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：让人类判断“这个解释可信吗”，把可解释性研究推向实证。"
+   },
+   {
+    "n": 7,
+    "tag": "minor",
+    "txt": "广泛用于文本和表格模型的解释。"
+   }
+  ]
+ },
+ {
+  "id": 200,
+  "title": "成员推断攻击",
+  "en": "Membership Inference Attacks Against Machine Learning Models",
+  "year": 2017,
+  "from": "Cornell",
+  "claim": "只给你模型输出，就能判断某个样本是不是在训练集里。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "none",
+    "txt": "训练数据本身是攻击目标。"
+   },
+   {
+    "n": 2,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 3,
+    "tag": "none",
+    "txt": "模型是被攻击对象。"
+   },
+   {
+    "n": 4,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：利用“训练样本置信度更高”这个现象当攻击信号。"
+   },
+   {
+    "n": 5,
+    "tag": "minor",
+    "txt": "用影子模型模拟目标模型的行为。"
+   },
+   {
+    "n": 6,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：以“攻击准确率”量化隐私泄露程度，把隐私变成了可测指标。"
+   },
+   {
+    "n": 7,
+    "tag": "core",
+    "txt": "<b>影响在这一环</b>：直接推动了差分隐私、机器遗忘等隐私保护方向。"
+   }
+  ]
+ },
+ {
+  "id": 201,
+  "title": "t-SNE",
+  "en": "Visualizing Data using t-SNE",
+  "year": 2008,
+  "from": "University of Toronto",
+  "claim": "把高维数据摊到二维，相似的还挨在一起。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "none",
+    "txt": "高维数据。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：用概率分布表示“点之间的相似度”，而不是距离本身。"
+   },
+   {
+    "n": 3,
+    "tag": "none",
+    "txt": "不是模型，是可视化算法。"
+   },
+   {
+    "n": 4,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：最小化高维和低维两个分布的 KL 散度。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：t 分布的重尾特性解决了“拥挤问题”，让簇能分开。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "以可视化的簇结构是否清晰来评判。"
+   },
+   {
+    "n": 7,
+    "tag": "core",
+    "txt": "<b>影响在这一环</b>：成了高维数据可视化的默认工具，几乎每篇 embedding 论文都会画一张。"
+   }
+  ]
+ }
+]

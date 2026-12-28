@@ -1,0 +1,452 @@
+[
+ {
+  "id": 52,
+  "title": "SSD",
+  "en": "Single Shot MultiBox Detector",
+  "year": 2016,
+  "from": "UNC Chapel Hill",
+  "claim": "在多个尺度上同时预测框，一次前向就能出结果，又快又准。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "none",
+    "txt": "VOC / COCO。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：在多个不同尺度的特征图上各放一组默认框，小物体用浅层、大物体用深层。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：单次前向的多尺度检测头，彻底去掉候选框阶段。"
+   },
+   {
+    "n": 4,
+    "tag": "minor",
+    "txt": "分类 + 定位的加权损失，正负样本按 3:1 配比。"
+   },
+   {
+    "n": 5,
+    "tag": "none",
+    "txt": "常规训练。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "mAP + 帧率，主打速度和精度的平衡。"
+   },
+   {
+    "n": 7,
+    "tag": "core",
+    "txt": "<b>这一环是它的主场</b>：速度接近实时、精度接近两阶段方法，成了嵌入式检测的常用方案。"
+   }
+  ]
+ },
+ {
+  "id": 53,
+  "title": "Mask R-CNN",
+  "en": "Mask R-CNN",
+  "year": 2017,
+  "from": "Facebook AI",
+  "claim": "在检测的基础上加一个分支，就把实例分割也一起做了。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "none",
+    "txt": "COCO。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：用 RoIAlign 替代 RoI Pooling——双线性插值对齐，解决了特征错位问题，这正是掩码能画准的关键。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：在 Faster R-CNN 上加一条并行的掩码分支，分类和分割解耦，互不干扰。"
+   },
+   {
+    "n": 4,
+    "tag": "minor",
+    "txt": "分类 + 框回归 + 掩码三部分损失。"
+   },
+   {
+    "n": 5,
+    "tag": "none",
+    "txt": "常规多任务训练。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "mAP（检测）与掩码 AP（分割）。"
+   },
+   {
+    "n": 7,
+    "tag": "none",
+    "txt": "论文不涉及。"
+   }
+  ]
+ },
+ {
+  "id": 54,
+  "title": "Swin Transformer",
+  "en": "Swin Transformer: Hierarchical Vision Transformer",
+  "year": 2021,
+  "from": "Microsoft Asia",
+  "claim": "把注意力限制在窗口里，再让窗口错位滑动，视觉 Transformer 终于能省算力。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "none",
+    "txt": "ImageNet / COCO / ADE20K。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：用“窗口内的 token”当表示，把全局注意力换成局部注意力，计算量从平方级降到线性级。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：移动窗口（shifted window）让相邻窗口能交换信息；同时保留层次结构，能直接接检测和分割头。"
+   },
+   {
+    "n": 4,
+    "tag": "none",
+    "txt": "交叉熵。"
+   },
+   {
+    "n": 5,
+    "tag": "minor",
+    "txt": "相对位置偏置，让窗口注意力学到位置关系。"
+   },
+   {
+    "n": 6,
+    "tag": "none",
+    "txt": "常规指标。"
+   },
+   {
+    "n": 7,
+    "tag": "none",
+    "txt": "论文不涉及。"
+   }
+  ]
+ },
+ {
+  "id": 55,
+  "title": "Stable Diffusion",
+  "en": "High-Resolution Image Synthesis with Latent Diffusion Models (开源版)",
+  "year": 2022,
+  "from": "Stability AI / LMU",
+  "claim": "把潜空间扩散开源出来，让每个人都能在自己电脑上跑。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "core",
+    "txt": "<b>关键一步</b>：LAION-5B 这种超大规模图文数据，把“数据规模”变成了产品竞争力。"
+   },
+   {
+    "n": 2,
+    "tag": "none",
+    "txt": "潜空间思想来自 LDM，不是本文新提的。"
+   },
+   {
+    "n": 3,
+    "tag": "minor",
+    "txt": "U-Net + cross-attention，沿用 LDM。"
+   },
+   {
+    "n": 4,
+    "tag": "none",
+    "txt": "去噪目标，沿用。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：用 CLIP ViT-L 的文本编码器替换原来的文本塔，条件质量明显提升。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "FID / CLIP score 对比。"
+   },
+   {
+    "n": 7,
+    "tag": "core",
+    "txt": "<b>真正的创新在这一环</b>：把权重开源 + 社区生态，让扩散模型从实验室走进了每个人的电脑。"
+   }
+  ]
+ },
+ {
+  "id": 56,
+  "title": "DALL·E 2",
+  "en": "Hierarchical Text-Conditional Image Generation with CLIP Latents",
+  "year": 2022,
+  "from": "OpenAI",
+  "claim": "先用 CLIP 把图文对齐，再拿对齐后的表示去引导扩散，生成质量上了一个台阶。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "minor",
+    "txt": "大规模图文对。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：中间表示是 CLIP 的图像嵌入——先由文本生成这个嵌入，再由嵌入生成图像，把“理解”和“生成”解耦成两步。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：prior（文本→CLIP 嵌入）+ decoder（嵌入→图像）的两级结构。"
+   },
+   {
+    "n": 4,
+    "tag": "none",
+    "txt": "扩散目标，沿用。"
+   },
+   {
+    "n": 5,
+    "tag": "none",
+    "txt": "常规训练。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "人工偏好对比 + CLIP score。"
+   },
+   {
+    "n": 7,
+    "tag": "none",
+    "txt": "论文不涉及。"
+   }
+  ]
+ },
+ {
+  "id": 57,
+  "title": "DDIM",
+  "en": "Denoising Diffusion Implicit Models",
+  "year": 2020,
+  "from": "Stanford",
+  "claim": "不去掉随机性，但把采样路径变确定，步数一下子少了一个数量级。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "none",
+    "txt": "CIFAR / CelebA。"
+   },
+   {
+    "n": 2,
+    "tag": "none",
+    "txt": "直接在像素空间。"
+   },
+   {
+    "n": 3,
+    "tag": "none",
+    "txt": "网络结构沿用 DDPM 的 U-Net。"
+   },
+   {
+    "n": 4,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：重新推导出一个非马尔可夫的扩散过程，训练目标和 DDPM 完全一样，但采样路可以走得更直。"
+   },
+   {
+    "n": 5,
+    "tag": "minor",
+    "txt": "不需要重新训练，直接用 DDPM 训好的权重就能加速采样。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "同样质量下步数从几百降到几十。"
+   },
+   {
+    "n": 7,
+    "tag": "core",
+    "txt": "<b>这一环的意义最大</b>：采样步数大幅减少，是扩散模型能上产品的前提之一。"
+   }
+  ]
+ },
+ {
+  "id": 58,
+  "title": "Score-based 生成模型",
+  "en": "Generative Modeling by Estimating Gradients of the Data Distribution",
+  "year": 2019,
+  "from": "Stanford",
+  "claim": "不学概率密度，只学“往哪儿走能让数据更真实”。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "none",
+    "txt": "常规图像数据。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：用“分数函数”（对数密度的梯度）当表示，比密度本身好估得多。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：在多个噪声尺度上训练去噪分数网络，拼成一条能覆盖整个分布的路径。"
+   },
+   {
+    "n": 4,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：去噪分数匹配——把“估梯度”变成“去噪”，训练目标极其干净。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "<b>关键技巧</b>：退火 Langevin 采样，从高噪声一步步走到低噪声。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "样本质量和似然。"
+   },
+   {
+    "n": 7,
+    "tag": "none",
+    "txt": "论文不涉及。"
+   }
+  ]
+ },
+ {
+  "id": 59,
+  "title": "CycleGAN",
+  "en": "Unpaired Image-to-Image Translation using Cycle-Consistent Adversarial Networks",
+  "year": 2017,
+  "from": "UC Berkeley",
+  "claim": "不需要成对训练数据，就能把马变成斑马。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：不需要成对数据——两张域的图片各收集一批就行，这是它最大的门槛降低。"
+   },
+   {
+    "n": 2,
+    "tag": "none",
+    "txt": "直接图像到图像。"
+   },
+   {
+    "n": 3,
+    "tag": "minor",
+    "txt": "两个生成器 + 两个判别器。"
+   },
+   {
+    "n": 4,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：循环一致性损失——A→B→A 要能变回来，逼模型保留内容只改风格。"
+   },
+   {
+    "n": 5,
+    "tag": "minor",
+    "txt": "对抗损失 + 循环损失的加权组合。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "人工评估 + FCN score。"
+   },
+   {
+    "n": 7,
+    "tag": "none",
+    "txt": "论文不涉及。"
+   }
+  ]
+ },
+ {
+  "id": 60,
+  "title": "pix2pix",
+  "en": "Image-to-Image Translation with Conditional Adversarial Networks",
+  "year": 2017,
+  "from": "UC Berkeley",
+  "claim": "有了成对数据，条件 GAN 就能一口气干完所有图像转换任务。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "minor",
+    "txt": "需要成对数据（这是它的局限）。"
+   },
+   {
+    "n": 2,
+    "tag": "none",
+    "txt": "像素到像素。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：U-Net 生成器 + PatchGAN 判别器——只判别局部小块，而不是整张图，细节更锐利。"
+   },
+   {
+    "n": 4,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：条件对抗损失 + L1 重构损失的组合，一个管真实感，一个管贴合度。"
+   },
+   {
+    "n": 5,
+    "tag": "none",
+    "txt": "常规训练。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "人工评估为主。"
+   },
+   {
+    "n": 7,
+    "tag": "none",
+    "txt": "论文不涉及。"
+   }
+  ]
+ },
+ {
+  "id": 61,
+  "title": "MAE",
+  "en": "Masked Autoencoders Are Scalable Vision Learners",
+  "year": 2021,
+  "from": "Facebook AI",
+  "claim": "遮住 75% 的图块让模型补全，自监督在视觉上第一次这么好用。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：遮住 75% 的 patch——遮得够狠，任务才够难，模型才必须理解结构。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：不对称的编码器/解码器——编码器只看没被遮的部分，解码器才恢复全图，算力大幅节省。"
+   },
+   {
+    "n": 3,
+    "tag": "minor",
+    "txt": "ViT 主干，沿用。"
+   },
+   {
+    "n": 4,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：在像素空间重建——不像 BERT 猜 token，它直接回归像素值。"
+   },
+   {
+    "n": 5,
+    "tag": "minor",
+    "txt": "正则化目标 + 大规模预训练。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "微调后超过有监督预训练。"
+   },
+   {
+    "n": 7,
+    "tag": "none",
+    "txt": "论文不涉及。"
+   }
+  ]
+ }
+]

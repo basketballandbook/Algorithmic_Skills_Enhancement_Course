@@ -1,0 +1,452 @@
+[
+ {
+  "id": 262,
+  "title": "BLEU",
+  "en": "BLEU: a Method for Automatic Evaluation of Machine Translation",
+  "year": 2002,
+  "from": "IBM",
+  "claim": "用 n-gram 重合度给翻译打分，机器翻译终于能自动评测了。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "none",
+    "txt": "参考译文。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：把译文表示成 n-gram 集合，用重合度衡量质量。"
+   },
+   {
+    "n": 3,
+    "tag": "none",
+    "txt": "不涉及模型。"
+   },
+   {
+    "n": 4,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：n-gram 精确率几何平均 + 长度惩罚（防止“少翻多得分”）。"
+   },
+   {
+    "n": 5,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 6,
+    "tag": "core",
+    "txt": "<b>整篇在这一环</b>：第一个被广泛接受的自动评测指标。"
+   },
+   {
+    "n": 7,
+    "tag": "minor",
+    "txt": "争议一直存在（和人工判断相关性有限），但统治了翻译评测二十年。"
+   }
+  ]
+ },
+ {
+  "id": 263,
+  "title": "PEGASUS",
+  "en": "PEGASUS: Pre-training with Extracted Gap-sentences",
+  "year": 2020,
+  "from": "Google",
+  "claim": "预训练任务直接照着“摘要”来设计，效果立刻拔尖。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：从文档里挑出最重要的句子挖掉，让模型重建——任务本身就是摘要。"
+   },
+   {
+    "n": 2,
+    "tag": "minor",
+    "txt": "SentencePiece。"
+   },
+   {
+    "n": 3,
+    "tag": "minor",
+    "txt": "Transformer 编解码。"
+   },
+   {
+    "n": 4,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：GSG（gap-sentence generation）——监督信号和下游任务高度对齐。"
+   },
+   {
+    "n": 5,
+    "tag": "minor",
+    "txt": "不同数据集用不同挖句策略。"
+   },
+   {
+    "n": 6,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：在 12 个摘要数据集上全面领先，ROUGE 大幅提升。"
+   },
+   {
+    "n": 7,
+    "tag": "none",
+    "txt": "论文不涉及。"
+   }
+  ]
+ },
+ {
+  "id": 264,
+  "title": "CTRL",
+  "en": "CTRL: A Conditional Transformer for Controllable Generation",
+  "year": 2019,
+  "from": "Salesforce",
+  "claim": "在文本前面加“控制码”，想让它写什么风格就写什么风格。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：在训练数据前拼接来源/风格/领域等控制码。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：控制码成为表示的一部分，生成时可以指定。"
+   },
+   {
+    "n": 3,
+    "tag": "minor",
+    "txt": "Transformer，结构不新。"
+   },
+   {
+    "n": 4,
+    "tag": "none",
+    "txt": "下一词预测。"
+   },
+   {
+    "n": 5,
+    "tag": "minor",
+    "txt": "控制码在训练中自然学会。"
+   },
+   {
+    "n": 6,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：以“可控性”作为评估目标——能不能按指定风格生成。"
+   },
+   {
+    "n": 7,
+    "tag": "none",
+    "txt": "论文不涉及。"
+   }
+  ]
+ },
+ {
+  "id": 265,
+  "title": "Score SDE",
+  "en": "Score-Based Generative Modeling through SDEs",
+  "year": 2021,
+  "from": "Stanford",
+  "claim": "把扩散写成随机微分方程，不同扩散模型第一次统一进一个框架。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "none",
+    "txt": "图像数据。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：把加噪过程写成连续的 SDE，噪声强度随时间连续变化。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：一个网络学习时间相关的分数函数，覆盖所有噪声尺度。"
+   },
+   {
+    "n": 4,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：统一了 DDPM、NCSN 等方法——它们都是这个框架的特例。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：预测-校正采样器，质量和速度都更好。"
+   },
+   {
+    "n": 6,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：还能算精确似然，这在生成模型里很罕见。"
+   },
+   {
+    "n": 7,
+    "tag": "none",
+    "txt": "论文不涉及。"
+   }
+  ]
+ },
+ {
+  "id": 266,
+  "title": "Flow Matching",
+  "en": "Flow Matching for Generative Modeling",
+  "year": 2023,
+  "from": "Meta AI",
+  "claim": "不用解微分方程也能训练连续流模型，训练变得又稳又快。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "none",
+    "txt": "图像数据。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：用一个向量场把噪声连续变换成数据。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：直接回归“条件向量场”，不需要模拟整个扩散过程。"
+   },
+   {
+    "n": 4,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：避开了“必须仿真 SDE 才能训练”的难题，目标简单可算。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：训练无仿真（simulation-free），大幅提速。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "FID 对比扩散模型。"
+   },
+   {
+    "n": 7,
+    "tag": "minor",
+    "txt": "成了 SD3 等新一代生成模型的训练目标基础。"
+   }
+  ]
+ },
+ {
+  "id": 267,
+  "title": "Rectified Flow",
+  "en": "Flow Straight and Fast: Learning to Generate with Rectified Flow",
+  "year": 2022,
+  "from": "UT Austin",
+  "claim": "把生成路径“拉直”，几步就能从噪声走到图像。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "none",
+    "txt": "图像数据。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：让噪声到数据的路径尽量走直线。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：用“拉直”操作迭代修正流场。"
+   },
+   {
+    "n": 4,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：目标就是回归直线方向的向量场。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：路径直了，采样步数就能大幅减少。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "FID 与步数曲线。"
+   },
+   {
+    "n": 7,
+    "tag": "core",
+    "txt": "<b>落地价值</b>：SD3 用的就是整流流，一步生成变成可能。"
+   }
+  ]
+ },
+ {
+  "id": 268,
+  "title": "Diffusion Models Beat GANs",
+  "en": "Diffusion Models Beat GANs on Image Synthesis",
+  "year": 2021,
+  "from": "OpenAI",
+  "claim": "把架构细节调好再加分类器引导，扩散第一次全面超过 GAN。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "none",
+    "txt": "ImageNet。"
+   },
+   {
+    "n": 2,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：系统性的架构消融——注意力放哪几层、用多少组归一化，逐项试出来。"
+   },
+   {
+    "n": 4,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：分类器引导（classifier guidance），用分类器梯度把样本推向目标类别。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：发现了“质量 vs 多样性”的可调旋钮，这是 GAN 难以做到的。"
+   },
+   {
+    "n": 6,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：用 FID 与精度双指标全面对比 GAN。"
+   },
+   {
+    "n": 7,
+    "tag": "none",
+    "txt": "论文不涉及。"
+   }
+  ]
+ },
+ {
+  "id": 269,
+  "title": "LightGCN",
+  "en": "LightGCN: Simplifying and Powering Graph Convolution Network",
+  "year": 2020,
+  "from": "NUS",
+  "claim": "推荐里的图卷积，特征变换和非线性其实都是累赘。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "none",
+    "txt": "用户-物品交互图。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：只保留邻居聚合，去掉特征变换和非线性激活。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：极简的图卷积层，层与层之间加权平均。"
+   },
+   {
+    "n": 4,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：BPR 排序损失，直接优化推荐排序。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：参数量大幅减少，训练更快效果更好。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "在多个推荐数据集上对比。"
+   },
+   {
+    "n": 7,
+    "tag": "minor",
+    "txt": "成了图推荐的标准基线。"
+   }
+  ]
+ },
+ {
+  "id": 270,
+  "title": "SASRec",
+  "en": "Self-Attentive Sequential Recommendation",
+  "year": 2018,
+  "from": "UCSD",
+  "claim": "用自注意力读用户的行为序列，推荐从此进入“序列建模”时代。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "none",
+    "txt": "用户行为序列。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：把行为序列当输入，用位置编码保留顺序。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：自注意力做序列推荐，可并行且能捕捉长距离依赖。"
+   },
+   {
+    "n": 4,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：下一项预测目标 + 负采样。"
+   },
+   {
+    "n": 5,
+    "tag": "minor",
+    "txt": "训练比 RNN 快很多。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "HR@K / NDCG@K。"
+   },
+   {
+    "n": 7,
+    "tag": "minor",
+    "txt": "成了序列推荐的经典基线。"
+   }
+  ]
+ },
+ {
+  "id": 271,
+  "title": "node2vec",
+  "en": "node2vec: Scalable Feature Learning for Networks",
+  "year": 2016,
+  "from": "Stanford",
+  "claim": "让随机游走“可调”，在“看邻居”和“看结构角色”之间切换。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "none",
+    "txt": "图结构数据。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：调两个参数控制游走偏向 BFS 还是 DFS，得到不同的节点表示。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：带偏置的随机游走 + skip-gram。"
+   },
+   {
+    "n": 4,
+    "tag": "none",
+    "txt": "Word2Vec 的目标。"
+   },
+   {
+    "n": 5,
+    "tag": "minor",
+    "txt": "可扩展到百万级节点。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "节点分类与链接预测。"
+   },
+   {
+    "n": 7,
+    "tag": "minor",
+    "txt": "是 GNN 出现前的主流图表示方法。"
+   }
+  ]
+ }
+]

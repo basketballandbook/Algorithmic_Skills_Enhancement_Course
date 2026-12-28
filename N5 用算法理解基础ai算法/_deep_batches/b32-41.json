@@ -1,0 +1,452 @@
+[
+ {
+  "id": 32,
+  "title": "ELMo",
+  "en": "Deep contextualized word representations",
+  "year": 2018,
+  "from": "AI2 / UW",
+  "claim": "同一个词在不同句子里终于有不同的向量了。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "minor",
+    "txt": "大规模无标注语料，自监督预训练。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：把双向 LSTM 每一层的输出加权组合成词向量，第一次让“上下文相关的表示”普及开。"
+   },
+   {
+    "n": 3,
+    "tag": "minor",
+    "txt": "双向 LSTM 主干，结构不算新。"
+   },
+   {
+    "n": 4,
+    "tag": "none",
+    "txt": "语言模型目标（预测下一个词 / 上一个词）。"
+   },
+   {
+    "n": 5,
+    "tag": "minor",
+    "txt": "预训练好的表示冻结后接下游任务，权重可学习。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "在六个 NLP 任务上都有提升，验证了“预训练表示”的价值。"
+   },
+   {
+    "n": 7,
+    "tag": "none",
+    "txt": "论文不涉及。"
+   }
+  ]
+ },
+ {
+  "id": 33,
+  "title": "GPT-2",
+  "en": "Language Models are Unsupervised Multitask Learners",
+  "year": 2019,
+  "from": "OpenAI",
+  "claim": "不做任何微调，只靠“预测下一个词”就能干不少任务。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：WebText——按 Reddit 高赞外链筛出来的 40GB 网页文本，用“人觉得有价值”当质量信号。"
+   },
+   {
+    "n": 2,
+    "tag": "none",
+    "txt": "BPE，沿用。"
+   },
+   {
+    "n": 3,
+    "tag": "minor",
+    "txt": "结构同 GPT-1，只是放大了 10 倍（15 亿参数）。"
+   },
+   {
+    "n": 4,
+    "tag": "none",
+    "txt": "下一词预测。"
+   },
+   {
+    "n": 5,
+    "tag": "minor",
+    "txt": "常规大规模训练。"
+   },
+   {
+    "n": 6,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：zero-shot 评估——不微调，直接给提示让它完成任务。这套评估范式后来成了标配。"
+   },
+   {
+    "n": 7,
+    "tag": "minor",
+    "txt": "因为担心滥用而分阶段发布，引发了模型开源与安全的第一轮大讨论。"
+   }
+  ]
+ },
+ {
+  "id": 34,
+  "title": "T5",
+  "en": "Exploring the Limits of Transfer Learning with a Unified Text-to-Text Transformer",
+  "year": 2019,
+  "from": "Google",
+  "claim": "把所有 NLP 任务都写成“文本进、文本出”，然后系统地比一遍。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：C4 语料——把 Common Crawl 用一套清洗规则筛成干净文本，而且把清洗流程完整公开了。"
+   },
+   {
+    "n": 2,
+    "tag": "none",
+    "txt": "SentencePiece 分词，沿用。"
+   },
+   {
+    "n": 3,
+    "tag": "none",
+    "txt": "结构就是标准 Transformer，没改。"
+   },
+   {
+    "n": 4,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：统一格式——分类、翻译、摘要全变成“输入一段文本，输出一段文本”，任务差异靠前缀区分。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：一场大规摸消融实验，把架构、目标、数据、规模逐项比了一遍，给出可复现的配方。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "在多个基准上统一评估。"
+   },
+   {
+    "n": 7,
+    "tag": "none",
+    "txt": "论文不涉及。"
+   }
+  ]
+ },
+ {
+  "id": 35,
+  "title": "RoBERTa",
+  "en": "A Robustly Optimized BERT Pretraining Approach",
+  "year": 2019,
+  "from": "Facebook AI",
+  "claim": "什么都没改，只是把 BERT 训得更充分，效果就上去了。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：更大更多样的语料 + 动态掩码（每次看到的遮词位置都不同）。"
+   },
+   {
+    "n": 2,
+    "tag": "none",
+    "txt": "沿用 BPE。"
+   },
+   {
+    "n": 3,
+    "tag": "none",
+    "txt": "结构和 BERT 完全一样。"
+   },
+   {
+    "n": 4,
+    "tag": "minor",
+    "txt": "去掉 NSP，只保留 MLM——证明了 NSP 其实没用。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：系统性调超参（更大 batch、更长训练、更多数据），结论是“BERT 当时被严重欠训练”。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "在 GLUE 等基准上超过 BERT。"
+   },
+   {
+    "n": 7,
+    "tag": "none",
+    "txt": "论文不涉及。"
+   }
+  ]
+ },
+ {
+  "id": 36,
+  "title": "AdaBoost",
+  "en": "A Decision-Theoretic Generalization of On-Line Learning",
+  "year": 1995,
+  "from": "AT&amp;T Bell Labs",
+  "claim": "把一堆“比瞎猜强一点”的弱分类器加权组合成强分类器。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "minor",
+    "txt": "每一轮根据错误率给样本重新加权——数据侧在动态变化。"
+   },
+   {
+    "n": 2,
+    "tag": "none",
+    "txt": "不改变特征。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：串行训练一串弱分类器，每个按错误率分配话语权。"
+   },
+   {
+    "n": 4,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：本质上在优化指数损失函数，推导得很漂亮。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：重加权 → 训练 → 再重加权，这套序列化流程是集成学习的起点。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "给出了泛化误差上界，理论上有保证。"
+   },
+   {
+    "n": 7,
+    "tag": "minor",
+    "txt": "人脸检测里的 Viola-Jones 就是它的著名落地。"
+   }
+  ]
+ },
+ {
+  "id": 37,
+  "title": "XGBoost",
+  "en": "A Scalable Tree Boosting System",
+  "year": 2016,
+  "from": "University of Washington",
+  "claim": "把 GBDT 做成工业级工具，表格数据从此有了默认答案。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：稀疏感知的分裂查找，缺失值不用填充，算法自动学它该往哪边走。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：对损失做二阶泰勒展开，把“加一棵什么样的树”变成一个可解析求解的问题。"
+   },
+   {
+    "n": 4,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：目标函数里显式加了树的复杂度正则（叶子数与叶子权重）。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：工程优化——列采样、预排序缓存、并行分裂查找。"
+   },
+   {
+    "n": 6,
+    "tag": "none",
+    "txt": "常规指标。"
+   },
+   {
+    "n": 7,
+    "tag": "core",
+    "txt": "<b>真正的胜负手在这一环</b>：一个能直接上生产的库，让 GBDT 从论文走向了工业。"
+   }
+  ]
+ },
+ {
+  "id": 38,
+  "title": "LightGBM",
+  "en": "A Highly Efficient Gradient Boosting Decision Tree",
+  "year": 2017,
+  "from": "Microsoft",
+  "claim": "同样的树，换一种长法和采样法，速度快了一个数量级。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：直方图分桶——把连续特征离散成几百个桶，分裂查找从“扫所有值”变成“扫所有桶”。"
+   },
+   {
+    "n": 3,
+    "tag": "minor",
+    "txt": "leaf-wise 生长策略，每次挑增益最大的叶子分裂，同样叶子数下更准。"
+   },
+   {
+    "n": 4,
+    "tag": "none",
+    "txt": "沿用 GBDT 的目标。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：GOSS（按梯度大小采样）+ EFB（把互斥的稀疏特征捆在一起），训练速度大幅提升。"
+   },
+   {
+    "n": 6,
+    "tag": "none",
+    "txt": "常规指标。"
+   },
+   {
+    "n": 7,
+    "tag": "core",
+    "txt": "<b>这一环是它的主场</b>：训练快、内存省，成了业界处理大表格数据的首选。"
+   }
+  ]
+ },
+ {
+  "id": 39,
+  "title": "EM 算法",
+  "en": "Maximum Likelihood from Incomplete Data via the EM Algorithm",
+  "year": 1977,
+  "from": "Harvard / MIT",
+  "claim": "有隐变量算不出来？那就“先猜、再修正”，反复迭代。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "minor",
+    "txt": "处理的是“缺失数据 / 隐变量”这类不完整数据。"
+   },
+   {
+    "n": 2,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 3,
+    "tag": "none",
+    "txt": "不涉及具体模型，是一套通用框架。"
+   },
+   {
+    "n": 4,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：把难解的对数似然拆成“E 步求期望 + M 步最大化”两部分。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：交替迭代，并且能证明每一步似然都单调不减——这是它能用的根本保证。"
+   },
+   {
+    "n": 6,
+    "tag": "none",
+    "txt": "收敛性分析。"
+   },
+   {
+    "n": 7,
+    "tag": "none",
+    "txt": "论文不涉及。"
+   }
+  ]
+ },
+ {
+  "id": 40,
+  "title": "HMM",
+  "en": "A Tutorial on Hidden Markov Models",
+  "year": 1989,
+  "from": "IEEE",
+  "claim": "看不见状态，只看得见观测，用概率把两者连起来。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "none",
+    "txt": "语音、序列标注等时序数据。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：用“隐状态序列”解释观测序列，中间那层状态就是它的表示。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：马尔可夫链 + 观测模型，结构简单但表达力够用。"
+   },
+   {
+    "n": 4,
+    "tag": "minor",
+    "txt": "最大似然。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：Baum-Welch 算法——EM 的一个特例，用观测数据估参数。"
+   },
+   {
+    "n": 6,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：Viterbi 算法，用动态规划一次求出最可能的状态序列。"
+   },
+   {
+    "n": 7,
+    "tag": "core",
+    "txt": "语音识别和中文分词的经典方案，服役了很多年。"
+   }
+  ]
+ },
+ {
+  "id": 41,
+  "title": "k-means",
+  "en": "Some Methods for Classification and Analysis of Multivariate Observations",
+  "year": 1967,
+  "from": "UC Berkeley",
+  "claim": "谁离谁近就归一堆，来回挪质心直到不再动。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "none",
+    "txt": "无标签数据。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：用“簇中心”当每个簇的表示，一个簇就被压缩成一个点。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：无监督聚类本身，不需要任何标签。"
+   },
+   {
+    "n": 4,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：最小化簇内平方误差——目标极其简单，可直接求闭式解。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：Lloyd 迭代——分配样本、更新质心、反复，保证目标单调下降。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "肘部法、轮廓系数，用来选 k。"
+   },
+   {
+    "n": 7,
+    "tag": "minor",
+    "txt": "简单快速，至今仍是最常用的聚类基线。"
+   }
+  ]
+ }
+]

@@ -1,0 +1,452 @@
+[
+ {
+  "id": 2,
+  "title": "ResNet",
+  "en": "Deep Residual Learning for Image Recognition",
+  "year": 2015,
+  "from": "Microsoft Research",
+  "claim": "用一条“捷径”让上百层的网络训得动，从此深度不再是瓶颈。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "none",
+    "txt": "ImageNet，常规的随机裁剪 + 水平翻转增强。"
+   },
+   {
+    "n": 2,
+    "tag": "none",
+    "txt": "直接吃像素，没有额外的表示设计。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：残差连接——输出 = 变换(x) + x。梯度可以沿恒等路径直接回传，因此 152 层甚至上千层都能训。"
+   },
+   {
+    "n": 4,
+    "tag": "none",
+    "txt": "标准交叉熵。"
+   },
+   {
+    "n": 5,
+    "tag": "minor",
+    "txt": "把网络做深到极端（34 层 → 152 层），配合 BN、SGD+momentum 和学习率衰减才训得下来。这些是配套而不是创新。"
+   },
+   {
+    "n": 6,
+    "tag": "none",
+    "txt": "ImageNet top-1 / top-5 错误率。"
+   },
+   {
+    "n": 7,
+    "tag": "none",
+    "txt": "论文不涉及部署。但残差结构后来成了几乎所有主干网络的默认件。"
+   }
+  ]
+ },
+ {
+  "id": 3,
+  "title": "Transformer",
+  "en": "Attention Is All You Need",
+  "year": 2017,
+  "from": "Google Brain / Research",
+  "claim": "用注意力替掉循环，让序列模型第一次可以完全并行训练。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "none",
+    "txt": "WMT14 英德、英法翻译数据。"
+   },
+   {
+    "n": 2,
+    "tag": "minor",
+    "txt": "正弦位置编码：把“第几个词”变成一个可加的向量，让模型知道顺序。因为自注意力本身对顺序不敏感。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：完全用多头自注意力替代 RNN 和 CNN，任意两个位置可以直接交互，训练时能并行。"
+   },
+   {
+    "n": 4,
+    "tag": "minor",
+    "txt": "交叉熵 + 标签平滑。标签平滑是配套技巧，避免模型过度自信。"
+   },
+   {
+    "n": 5,
+    "tag": "minor",
+    "txt": "学习率 warmup + 逆平方根衰减，是让深模型稳定收敛的关键配方之一。"
+   },
+   {
+    "n": 6,
+    "tag": "none",
+    "txt": "BLEU。"
+   },
+   {
+    "n": 7,
+    "tag": "none",
+    "txt": "论文不涉及。但它带来的并行性，后来成了大模型能扩展的基础。"
+   }
+  ]
+ },
+ {
+  "id": 4,
+  "title": "BERT",
+  "en": "Pre-training of Deep Bidirectional Transformers",
+  "year": 2018,
+  "from": "Google AI",
+  "claim": "用“完形填空”在大规模无标注文本上预训练，然后一个底座微调所有任务。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "core",
+    "txt": "<b>创新在于“怎么造数据”</b>：用 BooksCorpus + 英文维基约 33 亿词，随机遮住 15% 的词，把无标注语料直接变成监督信号。"
+   },
+   {
+    "n": 2,
+    "tag": "none",
+    "txt": "WordPiece 子词分词，沿用。"
+   },
+   {
+    "n": 3,
+    "tag": "minor",
+    "txt": "双向 Transformer encoder——能同时看左和右的上下文，这是相对 GPT（只看左边）的关键差别。"
+   },
+   {
+    "n": 4,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：两个自监督目标——MLM（猜被遮住的词，逼模型学双向表示）+ NSP（判断下一句是不是真的下一句）。"
+   },
+   {
+    "n": 5,
+    "tag": "minor",
+    "txt": "“大规模预训练 + 下游微调”这个两阶段范式，被这篇论文固化成了行业标准。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "在 11 个 NLP 任务上刷 SOTA，用来证明“一个底座 + 少量微调”确实通用。"
+   },
+   {
+    "n": 7,
+    "tag": "none",
+    "txt": "论文不涉及。但微调成本低，让工业落地一下子变容易。"
+   }
+  ]
+ },
+ {
+  "id": 5,
+  "title": "CLIP",
+  "en": "Learning Transferable Visual Models From Natural Language Supervision",
+  "year": 2021,
+  "from": "OpenAI",
+  "claim": "用 4 亿图文对把图像和文本对齐到同一个空间，从此分类可以“零样本”。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "core",
+    "txt": "<b>创新在于规模与来源</b>：4 亿网络图文对，把“网页上的文字描述”当成免费标签，绕开了人工标注。"
+   },
+   {
+    "n": 2,
+    "tag": "minor",
+    "txt": "图像和文本各编码成一个向量，共享同一个向量空间——相似图文靠得近。"
+   },
+   {
+    "n": 3,
+    "tag": "minor",
+    "txt": "双塔结构本身不新，图像塔和文本塔各管一路。"
+   },
+   {
+    "n": 4,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：InfoNCE 对比损失。一个 batch 内的图文两两配对，正确那对相似度要高，其他组合要低。"
+   },
+   {
+    "n": 5,
+    "tag": "none",
+    "txt": "超大批量（32768）训练，其余是常规优化配置。"
+   },
+   {
+    "n": 6,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：zero-shot 迁移——不训练、直接把类别名写成提示词做分类，在很多数据集上追平有监督模型。"
+   },
+   {
+    "n": 7,
+    "tag": "none",
+    "txt": "论文不涉及。但它的 embedding 后来成了 RAG 检索和文生图条件的基础。"
+   }
+  ]
+ },
+ {
+  "id": 6,
+  "title": "AlphaFold 2",
+  "en": "Highly accurate protein structure prediction with AlphaFold",
+  "year": 2021,
+  "from": "DeepMind",
+  "claim": "从氨基酸序列直接预测三维结构，精度接近实验方法。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "minor",
+    "txt": "PDB 里的蛋白结构 + 多序列比对（MSA）。把“进化上保守的残基”当作输入信息，是这一行的关键数据来源。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>关键表示</b>：把 MSA 表示和残基对表示同时维护，两层信息互相更新——这是它区别于前代方法的地方。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：Evoformer（在 MSA 与残基对之间反复交换信息）+ 等变结构模块，直接输出三维坐标。"
+   },
+   {
+    "n": 4,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：FAPE 损失——在局部坐标系下对齐原子位置，误差不随整体旋转平移而变。另有辅助损失。"
+   },
+   {
+    "n": 5,
+    "tag": "minor",
+    "txt": "自蒸馏：用模型自己预测的高置信结构去扩充训练集。这是把数据规模做大的巧招。"
+   },
+   {
+    "n": 6,
+    "tag": "none",
+    "txt": "GDT / lDDT / RMSD 都是这一行既有的评价指标。"
+   },
+   {
+    "n": 7,
+    "tag": "none",
+    "txt": "论文不涉及。但团队后续开源了推理代码并公开了结构数据库。"
+   }
+  ]
+ },
+ {
+  "id": 7,
+  "title": "Word2Vec",
+  "en": "Efficient Estimation of Word Representations in Vector Space",
+  "year": 2013,
+  "from": "Google",
+  "claim": "把词变成稠密向量，语义变成了可以计算的几何关系。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "none",
+    "txt": "大规模无标注语料，不需要任何人工标签。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：每个词映射成一个低维稠密向量，“国王 − 男人 + 女人 ≈ 女王”这种语义关系第一次变成了向量运算。"
+   },
+   {
+    "n": 3,
+    "tag": "minor",
+    "txt": "网络极简（一个投影层 + 输出层），结构从来不是重点。"
+   },
+   {
+    "n": 4,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：负采样 + 层次 softmax，把“从几万个词里挑一个”化简成若干次二分类，训练快了一个量级。"
+   },
+   {
+    "n": 5,
+    "tag": "minor",
+    "txt": "大规模 SGD，支持在语料上增量更新。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "词相似度和词类比任务，用来说明“向量真的编码了语义”。"
+   },
+   {
+    "n": 7,
+    "tag": "minor",
+    "txt": "训练快、内存小、能单机跑，是当时最容易落地的表示方法。"
+   }
+  ]
+ },
+ {
+  "id": 8,
+  "title": "DDPM",
+  "en": "Denoising Diffusion Probabilistic Models",
+  "year": 2020,
+  "from": "UC Berkeley",
+  "claim": "把生成建模成“一步步去噪”，从此图像生成有了稳定可训的路线。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "none",
+    "txt": "CIFAR-10、LSUN 等常规图像数据集。"
+   },
+   {
+    "n": 2,
+    "tag": "none",
+    "txt": "直接在像素空间操作，没有额外的表示设计。"
+   },
+   {
+    "n": 3,
+    "tag": "minor",
+    "txt": "U-Net（带注意力）作为去噪网络，结构本身沿用。"
+   },
+   {
+    "n": 4,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：把生成过程写成“逐步加噪再逐步去噪”的马尔可夫链，并推导出一个简化损失——直接预测被加进去的噪声。"
+   },
+   {
+    "n": 5,
+    "tag": "minor",
+    "txt": "重参数化技巧让每一步加噪可以跳着采样，训练变得稳定。"
+   },
+   {
+    "n": 6,
+    "tag": "none",
+    "txt": "FID / IS。"
+   },
+   {
+    "n": 7,
+    "tag": "none",
+    "txt": "论文不涉及。但“采样要几百步”这一点，成了之后所有后续工作的优化目标。"
+   }
+  ]
+ },
+ {
+  "id": 9,
+  "title": "AlexNet",
+  "en": "ImageNet Classification with Deep Convolutional Neural Networks",
+  "year": 2012,
+  "from": "University of Toronto",
+  "claim": "深度学习在 ImageNet 上一战成名，手工特征的时代就此结束。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "minor",
+    "txt": "ImageNet 一百多万张、1000 类；用了随机裁剪、翻转、PCA 颜色扰动来扩数据。这也是“大数据 + 数据增强”第一次被证明是胜负手。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>把它做到极致的其实是“不做”</b>：不再手工设计 SIFT/HOG 之类特征，直接把像素喂进去让网络自己学。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：8 层卷积网络 + ReLU 激活（比 sigmoid 快得多），还用了双 GPU 拆分训练。"
+   },
+   {
+    "n": 4,
+    "tag": "none",
+    "txt": "标准 softmax 交叉熵。"
+   },
+   {
+    "n": 5,
+    "tag": "minor",
+    "txt": "配套创新：用 GPU 训练、Dropout 抑制过拟合、带动量的小批量 SGD。这些后来都成了标配。"
+   },
+   {
+    "n": 6,
+    "tag": "none",
+    "txt": "ImageNet top-1 / top-5 错误率，比第二名低了近 10 个点。"
+   },
+   {
+    "n": 7,
+    "tag": "none",
+    "txt": "论文不涉及部署。"
+   }
+  ]
+ },
+ {
+  "id": 10,
+  "title": "GAN",
+  "en": "Generative Adversarial Nets",
+  "year": 2014,
+  "from": "Université de Montréal",
+  "claim": "用“造假者 vs 鉴别者”的对抗，绕开了对概率分布的显式建模。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "none",
+    "txt": "MNIST、CIFAR 等常规数据集。"
+   },
+   {
+    "n": 2,
+    "tag": "none",
+    "txt": "没有特殊的表示设计，直接从噪声映射到数据。"
+   },
+   {
+    "n": 3,
+    "tag": "minor",
+    "txt": "实验里用的是普通多层感知机——结构从来不是这篇的重点。"
+   },
+   {
+    "n": 4,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：一个极小极大的对抗目标。生成器想骗过判别器，判别器想识破生成器，两者互相推着进步。"
+   },
+   {
+    "n": 5,
+    "tag": "minor",
+    "txt": "交替训练两个网络，稳定性问题从这篇开始就一直是老大难。"
+   },
+   {
+    "n": 6,
+    "tag": "none",
+    "txt": "当时主要靠人眼看生成质量，量化指标（IS/FID）是后来才有的。"
+   },
+   {
+    "n": 7,
+    "tag": "none",
+    "txt": "论文不涉及。"
+   }
+  ]
+ },
+ {
+  "id": 11,
+  "title": "VAE",
+  "en": "Auto-Encoding Variational Bayes",
+  "year": 2013,
+  "from": "Universiteit van Amsterdam",
+  "claim": "给自编码器加上概率，让潜空间变成一块可以随便走的地方。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "none",
+    "txt": "MNIST 等常规数据集。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：隐变量被建模成一个连续分布而不是一个点，于是潜空间连续、可插值、可采样。"
+   },
+   {
+    "n": 3,
+    "tag": "minor",
+    "txt": "编码器 + 解码器的结构本身不新。"
+   },
+   {
+    "n": 4,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：用变分下界（ELBO）当损失——重构项 + KL 正则项，把“还原得准”和“潜空间规整”写成一个可优化的目标。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：重参数化技巧——把“从分布里采样”改写成“均值 + 噪声×标准差”，梯度就能正常回传了。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "对数似然下界、重构误差，用来证明“这个目标确实在变好”。"
+   },
+   {
+    "n": 7,
+    "tag": "none",
+    "txt": "论文不涉及。"
+   }
+  ]
+ }
+]

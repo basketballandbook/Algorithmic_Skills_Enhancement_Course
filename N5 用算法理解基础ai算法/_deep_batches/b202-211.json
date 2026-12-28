@@ -1,0 +1,452 @@
+[
+ {
+  "id": 202,
+  "title": "Isolation Forest",
+  "en": "Isolation Forest",
+  "year": 2008,
+  "from": "Monash University",
+  "claim": "异常点更容易被“孤立”出来，那就随机切几刀看谁先被切出去。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "none",
+    "txt": "无标签数据（异常检测）。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：用“被孤立的路径长度”当异常分数。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：随机切分树——每个节点随机选特征、随机选阈值。"
+   },
+   {
+    "n": 4,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：不需要假设数据分布，也不需要标签。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：训练和预测都很快，复杂度接近线性。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "用 AUC 评估异常检出能力。"
+   },
+   {
+    "n": 7,
+    "tag": "minor",
+    "txt": "成了工业界异常检测的标准方案。"
+   }
+  ]
+ },
+ {
+  "id": 203,
+  "title": "FastText",
+  "en": "Enriching Word Vectors with Subword Information",
+  "year": 2016,
+  "from": "Facebook AI",
+  "claim": "把词拆成字符 n-gram，没见过的词也能拼出向量。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "none",
+    "txt": "大规模语料。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：用字符 n-gram 的和表示一个词，解决未登录词问题。"
+   },
+   {
+    "n": 3,
+    "tag": "minor",
+    "txt": "浅层结构，速度极快。"
+   },
+   {
+    "n": 4,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：子词级训练目标，相似拼写的词向量天然接近。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：训练速度比 Word2Vec 快，能处理十亿级语料。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "词类比与相似度任务。"
+   },
+   {
+    "n": 7,
+    "tag": "minor",
+    "txt": "轻量、快，成为文本分类的常用基线。"
+   }
+  ]
+ },
+ {
+  "id": 204,
+  "title": "Gradient Boosting",
+  "en": "Greedy Function Approximation: A Gradient Boosting Machine",
+  "year": 2001,
+  "from": "Stanford",
+  "claim": "每一棵新树都去拟合“当前模型还差多少”，一步步逼近正确答案。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "none",
+    "txt": "表格数据。"
+   },
+   {
+    "n": 2,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：加法模型——一堆弱学习器串行相加。"
+   },
+   {
+    "n": 4,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：把提升看成“在函数空间做梯度下降”，每棵树拟合负梯度。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：通用框架，换不同损失函数就得到不同算法（回归、分类、排序）。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "在多个回归/分类数据集上验证。"
+   },
+   {
+    "n": 7,
+    "tag": "minor",
+    "txt": "它是 XGBoost、LightGBM 的理论源头。"
+   }
+  ]
+ },
+ {
+  "id": 205,
+  "title": "XLNet",
+  "en": "XLNet: Generalized Autoregressive Pretraining",
+  "year": 2019,
+  "from": "Google / CMU",
+  "claim": "用“随机排列”做语言建模，同时拿到双向信息和生成能力。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "none",
+    "txt": "大规模文本。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：随机排列的分解顺序，让每个位置都能看到两侧信息。"
+   },
+   {
+    "n": 3,
+    "tag": "minor",
+    "txt": "Transformer-XL 主干。"
+   },
+   {
+    "n": 4,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：排列语言建模——预测目标不变，但看到上下文的顺序随机。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：双流注意力解决“预测时信息泄漏”的问题。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "18 个任务上超过 BERT。"
+   },
+   {
+    "n": 7,
+    "tag": "none",
+    "txt": "论文不涉及。"
+   }
+  ]
+ },
+ {
+  "id": 206,
+  "title": "ALBERT",
+  "en": "ALBERT: A Lite BERT",
+  "year": 2019,
+  "from": "Google",
+  "claim": "让所有层共享参数，BERT 瘦身一半还更好。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "none",
+    "txt": "大规模文本。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：词嵌入分解——大词表先降维，再升到隐藏维度，参数量大降。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：跨层参数共享——所有层用同一组权重。"
+   },
+   {
+    "n": 4,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：把 NSP 换成 SOP（句子顺序预测），任务更难更有用。"
+   },
+   {
+    "n": 5,
+    "tag": "minor",
+    "txt": "参数量减少但训练更稳。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "在 GLUE 上对比 BERT。"
+   },
+   {
+    "n": 7,
+    "tag": "minor",
+    "txt": "模型小，推理便宜，适合落地上线。"
+   }
+  ]
+ },
+ {
+  "id": 207,
+  "title": "Longformer",
+  "en": "Longformer: The Long-Document Transformer",
+  "year": 2020,
+  "from": "Allen AI",
+  "claim": "窗口内看邻居、少数 token 看全局，长文档的注意力成本降到线性。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "none",
+    "txt": "长文档数据集。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：混合注意力——局部窗口 + 少量全局 token，兼顾细节和全局。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：稀疏注意力模式，复杂度从平方降到线性。"
+   },
+   {
+    "n": 4,
+    "tag": "none",
+    "txt": "沿用掩码语言模型。"
+   },
+   {
+    "n": 5,
+    "tag": "minor",
+    "txt": "可以在长文档上直接训练。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "长文档问答、分类基准。"
+   },
+   {
+    "n": 7,
+    "tag": "none",
+    "txt": "论文不涉及。"
+   }
+  ]
+ },
+ {
+  "id": 208,
+  "title": "Perceiver",
+  "en": "Perceiver: General Perception with Iterative Attention",
+  "year": 2021,
+  "from": "DeepMind",
+  "claim": "不管输入是图像、音频还是点云，统统压进一个固定大小的潜数组里。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "none",
+    "txt": "任意模态输入。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：用固定大小的潜数组当统一表示，输入多长都不影响计算量。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：交叉注意力把任意模态压进潜空间，再用自注意力反复处理。"
+   },
+   {
+    "n": 4,
+    "tag": "none",
+    "txt": "任务损失。"
+   },
+   {
+    "n": 5,
+    "tag": "minor",
+    "txt": "计算量与输入大小解耦，这是它最实用的地方。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "在多模态基准上验证。"
+   },
+   {
+    "n": 7,
+    "tag": "none",
+    "txt": "论文不涉及。"
+   }
+  ]
+ },
+ {
+  "id": 209,
+  "title": "WaveNet",
+  "en": "WaveNet: A Generative Model for Raw Audio",
+  "year": 2016,
+  "from": "DeepMind",
+  "claim": "一个采样点一个采样点地生成波形，语音合成第一次听起来像人。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "minor",
+    "txt": "大量语音波形数据。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：直接在原始波形的采样点上建模，不需要手工声学特征。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：空洞因果卷积，感受野随层数指数增长。"
+   },
+   {
+    "n": 4,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：用 μ-law 量化 + 分类式的自回归目标。"
+   },
+   {
+    "n": 5,
+    "tag": "minor",
+    "txt": "训练慢但效果惊人。"
+   },
+   {
+    "n": 6,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：用主观评分（MOS）评估音质，把“听起来像不像人”量化了。"
+   },
+   {
+    "n": 7,
+    "tag": "core",
+    "txt": "<b>影响在这一环</b>：成为语音合成的里程碑，后续 TTS 全部建立在它之上。"
+   }
+  ]
+ },
+ {
+  "id": 210,
+  "title": "Tacotron 2",
+  "en": "Natural TTS Synthesis by Conditioning WaveNet",
+  "year": 2017,
+  "from": "Google",
+  "claim": "文字直接变频谱，再用 WaveNet 变声音，端到端 TTS 成型。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：用文本-音频配对数据直接训练，绕开复杂的音素对齐流程。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：中间表示换成梅尔频谱，而不是传统声学特征。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：seq2seq + 注意力生成频谱，再接 WaveNet 声码器。"
+   },
+   {
+    "n": 4,
+    "tag": "none",
+    "txt": "重构损失。"
+   },
+   {
+    "n": 5,
+    "tag": "minor",
+    "txt": "两阶段训练，各自优化。"
+   },
+   {
+    "n": 6,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：MOS 评分接近人类录音，评估标准被重新定义。"
+   },
+   {
+    "n": 7,
+    "tag": "minor",
+    "txt": "成了 TTS 系统的标准架构。"
+   }
+  ]
+ },
+ {
+  "id": 211,
+  "title": "wav2vec 2.0",
+  "en": "wav2vec 2.0: A Framework for Self-Supervised Learning of Speech",
+  "year": 2020,
+  "from": "Facebook AI",
+  "claim": "不用转写文本，光听声音就能学出好用的语音表示。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：大量无标注语音，完全不需要人工转写。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：把连续波形压成离散单元，作为自监督的目标。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：卷积特征编码器 + Transformer，对比学习。"
+   },
+   {
+    "n": 4,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：掩码 + 对比损失，让模型学会预测被遮住的声音片段。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：只用 10 分钟标注数据微调就能做语音识别。"
+   },
+   {
+    "n": 6,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：以“标注数据量 vs 错误率”曲线评估，突出数据效率。"
+   },
+   {
+    "n": 7,
+    "tag": "minor",
+    "txt": "成了低资源语音识别的标准方案。"
+   }
+  ]
+ }
+]

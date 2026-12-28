@@ -1,0 +1,452 @@
+[
+ {
+  "id": 182,
+  "title": "MMLU",
+  "en": "Measuring Massive Multitask Language Understanding",
+  "year": 2020,
+  "from": "UC Berkeley",
+  "claim": "57 个学科的选择题，把“模型有多博学”变成了可量化的事。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：57 个学科、约 1.6 万道题，覆盖 STEM、人文、社科、法律、医学。"
+   },
+   {
+    "n": 2,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 3,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 4,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 5,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 6,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：用“人类考试题”评估模型知识面，成了大模型时代最常被引用的基准之一。"
+   },
+   {
+    "n": 7,
+    "tag": "none",
+    "txt": "论文不涉及。"
+   }
+  ]
+ },
+ {
+  "id": 183,
+  "title": "HELM",
+  "en": "Holistic Evaluation of Language Models",
+  "year": 2022,
+  "from": "Stanford CRFM",
+  "claim": "不只看准确率，而是把准确、校准、鲁棒、公平、效率一起评。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 2,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 3,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 4,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 5,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 6,
+    "tag": "core",
+    "txt": "<b>整体都在这一环</b>：提出七维评估框架（准确率、校准、鲁棒性、公平性、偏见、毒性、效率），并对几十个模型统一测试。"
+   },
+   {
+    "n": 7,
+    "tag": "minor",
+    "txt": "暴露了“某方面强、某方面差”的取舍，推动了多维度评估的普及。"
+   }
+  ]
+ },
+ {
+  "id": 184,
+  "title": "TRPO",
+  "en": "Trust Region Policy Optimization",
+  "year": 2015,
+  "from": "UC Berkeley",
+  "claim": "每次更新策略都别走太远，稳定性就有了理论保证。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 2,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 3,
+    "tag": "minor",
+    "txt": "演员-评论家结构。"
+   },
+   {
+    "n": 4,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：用“信任域”约束策略更新幅度，并证明每一步都能单调提升。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：共轭梯度求解约束优化，让大模型也能更新得稳。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "在连续控制任务上验证。"
+   },
+   {
+    "n": 7,
+    "tag": "none",
+    "txt": "论文不涉及。"
+   }
+  ]
+ },
+ {
+  "id": 185,
+  "title": "TD3",
+  "en": "Addressing Function Approximation Error in Actor-Critic Methods",
+  "year": 2018,
+  "from": "McGill / Mila",
+  "claim": "修掉 Q 值高估的三个毛病，连续控制的效果立刻稳了。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 2,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：双评论家取最小值，抑制 Q 值系统性高估。"
+   },
+   {
+    "n": 4,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：目标策略平滑——给目标动作加噪声，避免过拟合到尖峰。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：延迟策略更新，让评论家先收敛再动演员。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "在 MuJoCo 连续控制上对比 DDPG。"
+   },
+   {
+    "n": 7,
+    "tag": "minor",
+    "txt": "成了连续控制的标准基线。"
+   }
+  ]
+ },
+ {
+  "id": 186,
+  "title": "Decision Transformer",
+  "en": "Decision Transformer: RL via Sequence Modeling",
+  "year": 2021,
+  "from": "UC Berkeley",
+  "claim": "把强化学习当成语言建模：输入“目标回报 + 历史”，直接输出动作。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：把轨迹重新组织成“回报-状态-动作”序列，强化学习变成了序列预测问题。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：用“期望回报”作为条件输入，想要多好的成绩就指定多大的回报。"
+   },
+   {
+    "n": 3,
+    "tag": "minor",
+    "txt": "GPT 式 Transformer，结构不新。"
+   },
+   {
+    "n": 4,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：直接用监督学习（预测动作）替代策略梯度，不再需要估计价值函数。"
+   },
+   {
+    "n": 5,
+    "tag": "minor",
+    "txt": "离线训练，不需要在线交互。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "在 Atari / D4RL 上对比传统 RL。"
+   },
+   {
+    "n": 7,
+    "tag": "none",
+    "txt": "论文不涉及。"
+   }
+  ]
+ },
+ {
+  "id": 187,
+  "title": "Dreamer",
+  "en": "Dream to Control: Learning Behaviors by Latent Imagination",
+  "year": 2019,
+  "from": "Google / DeepMind",
+  "claim": "先在“梦里”把世界模型学会，再在想象里练策略，省掉大量真实交互。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：从经验中学习一个压缩的世界模型，后续训练全在模型内部进行。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：用隐状态表示世界，想象出来的轨迹不需要还原成像素。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：世界模型 + 演员评论家，两者在同一个隐空间里耦合。"
+   },
+   {
+    "n": 4,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：在想象轨迹上优化回报，等价于用模型当“模拟器”。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：样本效率极高，几十万步就能学会控制任务。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "在 20 多个控制任务上评测。"
+   },
+   {
+    "n": 7,
+    "tag": "none",
+    "txt": "论文不涉及。"
+   }
+  ]
+ },
+ {
+  "id": 188,
+  "title": "Gato",
+  "en": "A Generalist Agent",
+  "year": 2022,
+  "from": "DeepMind",
+  "claim": "一个 Transformer、一套权重，干 604 种任务，从打游戏到控制机械臂。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：把文本、图像、机器人动作全部序列化成 token，用同一份数据训练。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：万物皆 token——不同模态统一成离散序列，表示层面彻底打通。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：单个自回归 Transformer，不分任务换头。"
+   },
+   {
+    "n": 4,
+    "tag": "none",
+    "txt": "下一 token 预测。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：多任务混合训练，用任务提示区分任务。"
+   },
+   {
+    "n": 6,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：在 604 个任务上统一评估，展示了“通才”的可能性。"
+   },
+   {
+    "n": 7,
+    "tag": "none",
+    "txt": "论文不涉及。"
+   }
+  ]
+ },
+ {
+  "id": 189,
+  "title": "RT-1",
+  "en": "RT-1: Robotics Transformer for Real-World Control",
+  "year": 2022,
+  "from": "Google",
+  "claim": "13 万条机器人演示数据训一个 Transformer，能听懂指令去抓东西。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：13 万条真实机器人演示（700+ 任务），是当时规模最大的机器人数据集之一。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：图像 + 文本指令 → 动作 token，动作也被离散化建模。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：用 Transformer 做机器人策略，替代传统的专用控制网络。"
+   },
+   {
+    "n": 4,
+    "tag": "none",
+    "txt": "模仿学习（行为克隆）。"
+   },
+   {
+    "n": 5,
+    "tag": "minor",
+    "txt": "大规模数据 + 通用架构，泛化到新指令。"
+   },
+   {
+    "n": 6,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：用“未见过的新任务成功率”评估泛化，而不是只测训练分布。"
+   },
+   {
+    "n": 7,
+    "tag": "minor",
+    "txt": "证明了机器人也能走“大数据 + 大模型”路线。"
+   }
+  ]
+ },
+ {
+  "id": 190,
+  "title": "RT-2",
+  "en": "RT-2: Vision-Language-Action Models",
+  "year": 2023,
+  "from": "Google DeepMind",
+  "claim": "把网页上学到的知识搬到机器人上，没见过的任务也能做。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：把机器人数据和网页图文数据混训（co-fine-tuning），让语言知识迁移到动作。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：动作被编码成文本 token，机器人和语言模型共用同一套表示。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：VLA（视觉-语言-动作）模型——直接用视觉语言模型输出动作。"
+   },
+   {
+    "n": 4,
+    "tag": "none",
+    "txt": "下一 token 预测。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：联合微调的比例很关键，决定了“保留知识”和“学会动作”的平衡。"
+   },
+   {
+    "n": 6,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：专门测“训练里没有的任务”，证明知识迁移真实存在。"
+   },
+   {
+    "n": 7,
+    "tag": "none",
+    "txt": "论文不涉及。"
+   }
+  ]
+ },
+ {
+  "id": 191,
+  "title": "OpenVLA",
+  "en": "OpenVLA: An Open-Source Vision-Language-Action Model",
+  "year": 2024,
+  "from": "Stanford / 其他",
+  "claim": "把 VLA 开源出来，70 亿参数，普通实验室也能做机器人研究。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：97 万条真实机器人 episode，来自多个开源机器人数据集，做了统一格式。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：视觉特征直接映射到离散动作 token，接在开源 VLM 上。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：基于开源 VLM 微调，不闭源、可复现。"
+   },
+   {
+    "n": 4,
+    "tag": "none",
+    "txt": "行为克隆。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：参数高效微调 + 数据混合策略，让 7B 模型能在单卡上训。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "在多平台任务上对比闭源 VLA。"
+   },
+   {
+    "n": 7,
+    "tag": "core",
+    "txt": "<b>价值在这一环</b>：开源权重 + 代码，把机器人基础模型研究门槛降下来。"
+   }
+  ]
+ }
+]

@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>🧭 AI 笔记 · 算法与论文</title>
+<style>
+  :root{ --ink:#4a3b52; --ink-soft:#7a6a85; --paper:#fffdf8; }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft Yahei",system-ui,sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(circle at 12% 6%, #ffe3ec 0%, transparent 45%),
+      radial-gradient(circle at 88% 10%, #dff3ff 0%, transparent 42%),
+      radial-gradient(circle at 50% 100%, #e6fff5 0%, transparent 55%),
+      #fdf7f2;
+    min-height:100vh; padding:16px 13px 52px; overflow-x:hidden;
+  }
+  .deco{position:fixed;pointer-events:none;user-select:none;opacity:.5;font-size:26px;animation:float 7s ease-in-out infinite;z-index:0;}
+  @keyframes float{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-14px) rotate(4deg)}}
+
+  header{text-align:center;margin:4px 0 14px;position:relative;z-index:2;}
+  .mascot{font-size:46px;line-height:1;display:inline-block;animation:hop 1.9s ease-in-out infinite;filter:drop-shadow(0 5px 0 rgba(0,0,0,.05));}
+  @keyframes hop{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-9px) rotate(6deg)}}
+  h1{font-size:21px;margin:8px 0 6px;letter-spacing:.4px;font-weight:800;
+     background:linear-gradient(90deg,#ff7fa8,#a37cff,#39c6b0);-webkit-background-clip:text;background-clip:text;color:transparent;}
+  .sub{font-size:14.5px;color:var(--ink-soft);margin:0;line-height:1.7;}
+
+  .wrap{max-width:560px;margin:0 auto;position:relative;z-index:2;}
+
+  /* 上面那条主线 */
+  .flow{background:var(--paper);border:3px solid #fff;border-radius:22px;padding:13px 15px;margin-bottom:6px;
+    box-shadow:0 8px 20px rgba(190,160,180,.18);font-size:14.5px;line-height:1.95;color:#5f5269;}
+  .flow b{color:#7b52c9;font-weight:800;}
+  .flow .hint{display:block;margin-top:4px;font-size:13.5px;color:var(--ink-soft);}
+
+  /* 四个数字 */
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0 4px;}
+  .stat{background:var(--paper);border:3px solid #fff;border-radius:18px;padding:9px 6px 8px;text-align:center;
+    box-shadow:0 6px 14px rgba(190,160,180,.16);}
+  .stat .v{font-size:17.5px;font-weight:800;line-height:1.2;
+    background:linear-gradient(90deg,#ff7fa8,#a37cff);-webkit-background-clip:text;background-clip:text;color:transparent;}
+  .stat .k{font-size:11px;color:var(--ink-soft);font-weight:700;margin-top:2px;}
+
+  /* 分组标题 */
+  .sec{display:flex;align-items:center;gap:9px;margin:20px 0 11px;position:relative;z-index:2;}
+  .sec .e{font-size:22px;}
+  .sec .t{font-size:16.5px;font-weight:800;color:#6b5a79;}
+  .sec .line{flex:1;height:3px;border-radius:3px;background:linear-gradient(90deg,#ffd9e6,#e5d6ff,transparent);}
+
+  /* 入口卡 */
+  a.card{display:block;text-decoration:none;color:var(--ink);background:var(--paper);
+    border:3px solid #fff;border-radius:22px;padding:13px 15px 14px;margin-bottom:11px;
+    box-shadow:0 8px 20px rgba(190,160,180,.18);transition:.14s;position:relative;overflow:hidden;}
+  a.card:active{transform:scale(.986);}
+  a.card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:7px;background:linear-gradient(180deg,#8fc6ff,#5f9ff0);}
+  a.card.c2::before{background:linear-gradient(180deg,#ff9ec0,#c79cff);}
+  a.card.c3::before{background:linear-gradient(180deg,#7fd8bd,#46bfa0);}
+  a.card.c4::before{background:linear-gradient(180deg,#ffd07a,#f7ae4e);}
+  a.card.c5::before{background:linear-gradient(180deg,#b9a7ff,#8f7ae6);}
+
+  .top{display:flex;align-items:center;gap:10px;margin-bottom:5px;}
+  .ico{font-size:22px;line-height:1;flex:none;}
+  .name{font-size:16.5px;font-weight:800;line-height:1.35;}
+  .name small{display:block;font-size:12.5px;font-weight:600;color:var(--ink-soft);margin-top:2px;}
+  .cnt{margin-left:auto;font-size:12px;font-weight:800;color:#fff;background:#b9a7ff;
+    border-radius:8px;padding:3px 8px;flex:none;white-space:nowrap;}
+  .cnt.g{background:#46bfa0;}
+  .cnt.o{background:#f0a12e;}
+  .desc{font-size:14px;line-height:1.72;color:#5f5269;padding-left:32px;}
+
+  .msg{background:linear-gradient(160deg,#fffdf5,#fff7ee);border:2px dashed #f0e2c8;border-radius:16px;
+    padding:10px 13px;font-size:13.5px;line-height:1.85;color:#8a6a2e;margin-top:16px;}
+  .msg b{color:#c07d14;}
+  .msg code{background:#fdf1dd;border-radius:5px;padding:1px 5px;font-size:12.5px;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;}
+
+  .navrow{display:flex;gap:10px;margin-top:16px;}
+  .navrow a{flex:1;text-align:center;text-decoration:none;font-weight:800;font-size:15.5px;padding:13px;border-radius:18px;}
+  .navrow a.g{background:#fff;border:2.5px solid #eadff0;color:var(--ink-soft);}
+  .navrow a.m{background:linear-gradient(135deg,#ff9dbb,#c79cff);color:#fff;
+    box-shadow:0 7px 0 #d9b8e6, 0 10px 20px rgba(200,150,200,.28);}
+  .navrow a:active{transform:translateY(2px);}
+
+  .foot{text-align:center;font-size:13.5px;color:#8f8099;line-height:1.85;margin:18px auto 0;max-width:520px;}
+</style>
+</head>
+<body>
+
+<div class="deco" style="left:5%;top:12%">☁️</div>
+<div class="deco" style="right:6%;top:6%;animation-delay:1.2s">✨</div>
+<div class="deco" style="left:7%;bottom:10%;animation-delay:2s">🌸</div>
+<div class="deco" style="right:6%;bottom:18%;animation-delay:.7s">🍬</div>
+
+<header>
+  <div class="mascot">🧭</div>
+  <h1>AI 笔记 · 算法与论文</h1>
+  <p class="sub">七个环节的工程技巧 · 三百篇论文的拆解</p>
+</header>
+
+<div class="wrap">
+
+  <div class="flow">
+    <b>数据</b> → <b>特征/表示</b> → <b>模型</b> → <b>目标与损失</b> → <b>训练与优化</b> → <b>评估</b> → <b>部署</b>
+    <span class="hint">算法部分按这条流水线组织；论文部分把每篇拆到同样七个环节上，看它到底创新在哪一环。</span>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="v">700</div><div class="k">个技巧</div></div>
+    <div class="stat"><div class="v">688</div><div class="k">道算法题</div></div>
+    <div class="stat"><div class="v">300</div><div class="k">篇论文</div></div>
+    <div class="stat"><div class="v">300</div><div class="k">篇详解</div></div>
+  </div>
+
+  <div class="sec"><div class="e">🧮</div><div class="t">一、AI 算法：七个环节</div><div class="line"></div></div>
+
+  <a class="card" href="ai.html">
+    <div class="top">
+      <div class="ico">🤖</div>
+      <div class="name">七环节总览<small>数据 → 特征 → 模型 → 目标 → 训练 → 评估 → 部署</small></div>
+      <div class="cnt">7 环</div>
+    </div>
+    <div class="desc">先看全局：每一环在流水线里干什么、产出交给谁，以及"出问题该往哪一环查"。</div>
+  </a>
+
+  <a class="card c2" href="stage.html?n=1">
+    <div class="top">
+      <div class="ico">🧩</div>
+      <div class="name">环节详情<small>每环 100 个技巧，一张卡讲透一个</small></div>
+      <div class="cnt g">含算法题</div>
+    </div>
+    <div class="desc">每张技巧卡默认只显示「编号 + 标题」，点一下展开整张卡：伪代码 → 🐍 逐行注释的 Python → 🧩 配套算法题 → 优点 / 缺点 / 用在哪。展开后 Python 与算法题仍是折两三行，再点一下看全文。</div>
+  </a>
+
+  <div class="sec"><div class="e">📄</div><div class="t">二、AI 论文：精读与详解</div><div class="line"></div></div>
+
+  <a class="card c3" href="papers.html">
+    <div class="top">
+      <div class="ico">📚</div>
+      <div class="name">论文列表<small>按期浏览，每篇标出创新落在哪一环</small></div>
+      <div class="cnt">300 篇</div>
+    </div>
+    <div class="desc">先看"这篇在七个环节里的创新分布"，再决定要不要深读——比按年份硬啃省时间。</div>
+  </a>
+
+  <a class="card c5" href="newpapers.html">
+    <div class="top">
+      <div class="ico">🆕</div>
+      <div class="name">新论文速览<small>近期工作整理</small></div>
+      <div class="cnt">速览</div>
+    </div>
+    <div class="desc">按同一套七环节口径整理的新工作，方便和经典论文对照着看。</div>
+  </a>
+
+  <div class="msg">
+    <b>怎么用：</b>全部是静态页面，无外部依赖。<br>
+    ① 直接双击 <code>index.html</code> 就能看；<br>
+    ② 或者在本目录执行 <code>node server.js</code>，再访问 <code>http://127.0.0.1:3456</code>（推荐，链接跳转更顺）。
+  </div>
+
+  <div class="navrow">
+    <a class="g" href="papers.html">先看论文 →</a>
+    <a class="m" href="ai.html">从第一环开始 →</a>
+  </div>
+
+  <p class="foot">
+    技巧标签：伪代码 → Python → 算法题 → 优缺点 · 论文标签：七环节创新分布 → 详解<br>
+    所有折叠块都是「点标签或框体」展开／收起；正文、代码、题目都可以拖选复制。
+  </p>
+
+</div>
+
+<script>
+/* 在卡片上拖选文字时不要误触发跳转（让内容可以放心选中、复制） */
+document.addEventListener('click', function (e) {
+  var s = window.getSelection ? String(window.getSelection()) : '';
+  if (s && s.trim()) {
+    var a = e.target.closest && e.target.closest('a');
+    if (a) { e.preventDefault(); e.stopPropagation(); }
+  }
+}, true);
+</script>
+
+</body>
+</html>

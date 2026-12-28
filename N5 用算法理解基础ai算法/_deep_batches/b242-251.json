@@ -1,0 +1,452 @@
+[
+ {
+  "id": 242,
+  "title": "BIG-bench",
+  "en": "Beyond the Imitation Game Benchmark",
+  "year": 2022,
+  "from": "Google / 450+ 作者",
+  "claim": "204 个任务，专门用来找“模型什么时候突然会了新东西”。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "core",
+    "txt": "<b>整篇在这一环</b>：204 个任务，涵盖数学、逻辑、社会偏见、代码等，很多是“人做得来但模型不该会”的题。"
+   },
+   {
+    "n": 2,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 3,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 4,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 5,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 6,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：研究“涌现能力”——某些能力在小模型上几乎没有、到大模型突然出现。"
+   },
+   {
+    "n": 7,
+    "tag": "none",
+    "txt": "论文不涉及。"
+   }
+  ]
+ },
+ {
+  "id": 243,
+  "title": "Chatbot Arena",
+  "en": "Chatbot Arena: An Open Platform for Evaluating LLMs",
+  "year": 2024,
+  "from": "LMSYS / UC Berkeley",
+  "claim": "让人两两盲比投票，用 Elo 分数排座次——比刷题库更接近真实体验。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "none",
+    "txt": "不涉及训练数据。"
+   },
+   {
+    "n": 2,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 3,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 4,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 5,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 6,
+    "tag": "core",
+    "txt": "<b>整篇在这一环</b>：真人对战投票 + Elo 评分，绕开了“题库泄漏”和“指标作弊”。"
+   },
+   {
+    "n": 7,
+    "tag": "minor",
+    "txt": "公开榜单影响了大量模型发布时的对外宣传。"
+   }
+  ]
+ },
+ {
+  "id": 244,
+  "title": "Codex",
+  "en": "Evaluating Large Language Models Trained on Code",
+  "year": 2021,
+  "from": "OpenAI",
+  "claim": "用代码微调 GPT，它就能把自然语言直接变成程序。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：从 GitHub 收集大量代码，按文档质量筛选训练数据。"
+   },
+   {
+    "n": 2,
+    "tag": "none",
+    "txt": "沿用 GPT 的分词。"
+   },
+   {
+    "n": 3,
+    "tag": "minor",
+    "txt": "GPT 架构微调，结构不变。"
+   },
+   {
+    "n": 4,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：用“函数签名 + 文档 → 函数体”的方式构造训练目标。"
+   },
+   {
+    "n": 5,
+    "tag": "minor",
+    "txt": "在代码上继续预训练。"
+   },
+   {
+    "n": 6,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：提出 HumanEval 基准——用单元测试自动判定代码对不对。"
+   },
+   {
+    "n": 7,
+    "tag": "core",
+    "txt": "<b>影响在这一环</b>：直接催生了 GitHub Copilot 和整个 AI 编程赛道。"
+   }
+  ]
+ },
+ {
+  "id": 245,
+  "title": "AlphaCode",
+  "en": "Competition-Level Code Generation with AlphaCode",
+  "year": 2022,
+  "from": "DeepMind",
+  "claim": "让模型一次生成上百万份候选，再筛选出真正能跑通的那几份。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：从 GitHub 收集海量代码，并按“竞赛风格”筛选和去重。"
+   },
+   {
+    "n": 2,
+    "tag": "minor",
+    "txt": "用标签/难度信息做条件。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：编码器-解码器 Transformer，专门优化“理解题目 → 写代码”。"
+   },
+   {
+    "n": 4,
+    "tag": "none",
+    "txt": "交叉熵。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：大规模采样 + 过滤 + 聚类，把百万候选收窄到 10 份提交。"
+   },
+   {
+    "n": 6,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：在真实编程竞赛平台上评估，和人类选手同场排名。"
+   },
+   {
+    "n": 7,
+    "tag": "none",
+    "txt": "论文不涉及。"
+   }
+  ]
+ },
+ {
+  "id": 246,
+  "title": "WebGPT",
+  "en": "WebGPT: Browser-assisted Question-answering",
+  "year": 2021,
+  "from": "OpenAI",
+  "claim": "让模型自己上网查资料、引用来源，再回答问题。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：人类示范“怎么用浏览器查资料”，作为模仿学习数据。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：模型输出的是“搜索-点击-摘录”的动作序列，而不只是文字。"
+   },
+   {
+    "n": 3,
+    "tag": "none",
+    "txt": "模型结构不变。"
+   },
+   {
+    "n": 4,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：用人类偏好训练一个奖励模型，再用 RL 优化长答案质量。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：模仿学习 + 人类反馈强化学习的两段式训练。"
+   },
+   {
+    "n": 6,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：以“带引用的回答质量”让人类投票评估。"
+   },
+   {
+    "n": 7,
+    "tag": "minor",
+    "txt": "是今天“带搜索的 AI 助手”的直接前身。"
+   }
+  ]
+ },
+ {
+  "id": 247,
+  "title": "SWE-bench",
+  "en": "SWE-bench: Can Language Models Resolve Real-World GitHub Issues?",
+  "year": 2023,
+  "from": "Princeton",
+  "claim": "拿真实 GitHub issue 当考题，能不能改对代码并跑通测试。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "core",
+    "txt": "<b>整篇在这一环</b>：从 12 个知名 Python 项目里收集 2294 个真实 issue 和对应的修复提交。"
+   },
+   {
+    "n": 2,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 3,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 4,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 5,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 6,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：用项目自带的测试来判断修复是否成功——客观、无法作弊。"
+   },
+   {
+    "n": 7,
+    "tag": "minor",
+    "txt": "成了 AI 编程能力的“高考”，分数从个位数一路涨到今天。"
+   }
+  ]
+ },
+ {
+  "id": 248,
+  "title": "Code Llama",
+  "en": "Code Llama: Open Foundation Models for Code",
+  "year": 2023,
+  "from": "Meta AI",
+  "claim": "把代码模型开源出来，还带填空补全和指令版本。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：5000 亿代码 token，并做了仓库级去重和依赖分析。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：填空训练（FIM），让模型能在代码中间“接着补”。"
+   },
+   {
+    "n": 3,
+    "tag": "minor",
+    "txt": "基于 Llama 2，加了长上下文支持。"
+   },
+   {
+    "n": 4,
+    "tag": "minor",
+    "txt": "下一词预测 + 填空任务。"
+   },
+   {
+    "n": 5,
+    "tag": "minor",
+    "txt": "长上下文微调（16K）。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "HumanEval / MBPP 等基准。"
+   },
+   {
+    "n": 7,
+    "tag": "core",
+    "txt": "<b>价值在这一环</b>：开源权重，成了本地代码助手的首选底座。"
+   }
+  ]
+ },
+ {
+  "id": 249,
+  "title": "Qwen-VL",
+  "en": "Qwen-VL: A Versatile Vision-Language Model",
+  "year": 2023,
+  "from": "Alibaba",
+  "claim": "中文场景的多模态模型，能做定位、能读文档。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：大规模中英图文数据 + 文档/表格数据，补上中文多模态的短板。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：视觉编码器输出带位置信息的 token，能做框定位（grounding）。"
+   },
+   {
+    "n": 3,
+    "tag": "minor",
+    "txt": "ViT + 连接层 + 语言模型，结构常规。"
+   },
+   {
+    "n": 4,
+    "tag": "none",
+    "txt": "下一词预测。"
+   },
+   {
+    "n": 5,
+    "tag": "minor",
+    "txt": "多阶段训练（对齐 → 预训练 → 指令微调）。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "在中文多模态基准上评测。"
+   },
+   {
+    "n": 7,
+    "tag": "core",
+    "txt": "<b>影响在这一环</b>：开源后成了中文多模态场景的常用底座。"
+   }
+  ]
+ },
+ {
+  "id": 250,
+  "title": "CogVLM",
+  "en": "CogVLM: Visual Expert for Pretrained Language Models",
+  "year": 2023,
+  "from": "清华 / 智谱",
+  "claim": "给视觉单独配一套“专家参数”，语言和视觉各用各的还能交互。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "minor",
+    "txt": "图文数据。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：视觉和语言共享注意力但各有独立参数，避免互相挤压。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：视觉专家模块——专门为视觉 token 增加一套前馈层。"
+   },
+   {
+    "n": 4,
+    "tag": "none",
+    "txt": "下一词预测。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：只训练视觉专家，语言模型冻结，成本低。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "在视觉问答基准上对比。"
+   },
+   {
+    "n": 7,
+    "tag": "minor",
+    "txt": "开源，是中文多模态的重要分支。"
+   }
+  ]
+ },
+ {
+  "id": 251,
+  "title": "Chameleon",
+  "en": "Chameleon: Mixed-Modal Early-Fusion Foundation Models",
+  "year": 2024,
+  "from": "Meta AI",
+  "claim": "文本和图像一开始就用同一套 token，从头就是“一个模态”。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：图文交错数据，训练时从一开始就混合。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：早期融合——图像和文本都离散成 token，共用一张词表。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：单一 Transformer，没有独立的视觉编码器。"
+   },
+   {
+    "n": 4,
+    "tag": "none",
+    "txt": "下一 token 预测。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：解决混合模态训练的稳定性问题（不同模态的 logits 尺度差异）。"
+   },
+   {
+    "n": 6,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：同时评估理解与生成，而多数模型只做其中一个。"
+   },
+   {
+    "n": 7,
+    "tag": "none",
+    "txt": "论文不涉及。"
+   }
+  ]
+ }
+]

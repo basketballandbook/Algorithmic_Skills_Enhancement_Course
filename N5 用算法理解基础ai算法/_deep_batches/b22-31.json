@@ -1,0 +1,452 @@
+[
+ {
+  "id": 22,
+  "title": "VGG",
+  "en": "Very Deep Convolutional Networks for Large-Scale Image Recognition",
+  "year": 2014,
+  "from": "Oxford VGG",
+  "claim": "全部用 3×3 小卷积堆到 19 层，证明了“深度”本身就是能力。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "none",
+    "txt": "ImageNet，常规的裁剪与翻转增强。"
+   },
+   {
+    "n": 2,
+    "tag": "none",
+    "txt": "直接吃像素。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：把卷积核统一成 3×3，靠加深层数获得更大感受野——结构极其规整。"
+   },
+   {
+    "n": 4,
+    "tag": "none",
+    "txt": "标准交叉熵。"
+   },
+   {
+    "n": 5,
+    "tag": "minor",
+    "txt": "先用浅网络训练、再初始化深网络的权重，绕过深层难收敛的问题。"
+   },
+   {
+    "n": 6,
+    "tag": "none",
+    "txt": "ImageNet top-5 错误率。"
+   },
+   {
+    "n": 7,
+    "tag": "minor",
+    "txt": "结构简单、易复现，成了此后很多任务的默认 backbone。"
+   }
+  ]
+ },
+ {
+  "id": 23,
+  "title": "GoogLeNet / Inception",
+  "en": "Going Deeper with Convolutions",
+  "year": 2014,
+  "from": "Google",
+  "claim": "同一个位置并行用多种尺度的卷积，22 层却比 VGG 轻得多。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "none",
+    "txt": "ImageNet。"
+   },
+   {
+    "n": 2,
+    "tag": "none",
+    "txt": "直接吃像素。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：Inception 模块——同一层里并行做 1×1、3×3、5×5 卷积和池化，再把结果拼起来；用 1×1 卷积先降维省算力。"
+   },
+   {
+    "n": 4,
+    "tag": "minor",
+    "txt": "交叉熵 + 两个辅助分类器（在中间层也加监督）。"
+   },
+   {
+    "n": 5,
+    "tag": "minor",
+    "txt": "辅助损失帮梯度传到浅层，让 22 层训得动。"
+   },
+   {
+    "n": 6,
+    "tag": "none",
+    "txt": "ImageNet。"
+   },
+   {
+    "n": 7,
+    "tag": "minor",
+    "txt": "参数量只有 VGG 的几十分之一，工程上更友好。"
+   }
+  ]
+ },
+ {
+  "id": 24,
+  "title": "U-Net",
+  "en": "Convolutional Networks for Biomedical Image Segmentation",
+  "year": 2015,
+  "from": "University of Freiburg",
+  "claim": "编码再解码，中间用跳跃连接把细节接回来，成了分割任务的标准形。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "minor",
+    "txt": "医学影像，样本很少，靠弹性形变做重度增强来补偿。"
+   },
+   {
+    "n": 2,
+    "tag": "none",
+    "txt": "直接吃像素。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：U 形结构 + 跳跃连接——下采样提取语义，上采样恢复分辨率，跳跃连接把浅层的细节直接送到对应层。"
+   },
+   {
+    "n": 4,
+    "tag": "none",
+    "txt": "像素级交叉熵。"
+   },
+   {
+    "n": 5,
+    "tag": "minor",
+    "txt": "重度数据增强是它能用少量样本训起来的关键。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "IoU（交并比）之类的分割指标。"
+   },
+   {
+    "n": 7,
+    "tag": "none",
+    "txt": "论文不涉及。"
+   }
+  ]
+ },
+ {
+  "id": 25,
+  "title": "Faster R-CNN",
+  "en": "Towards Real-Time Object Detection with Region Proposal Networks",
+  "year": 2015,
+  "from": "Microsoft Research",
+  "claim": "把“找候选框”这件事也交给神经网络，检测第一次端到端。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "none",
+    "txt": "VOC / COCO。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新落在这一环</b>：用 RPN 直接从特征图上产生候选框，替掉了之前的 selective search——候选区域的表示方式变了。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：RPN 与检测头共享卷积特征，形成端到端的单模型。"
+   },
+   {
+    "n": 4,
+    "tag": "minor",
+    "txt": "多任务损失：分类 + 框回归 + RPN 的目标性。"
+   },
+   {
+    "n": 5,
+    "tag": "minor",
+    "txt": "交替训练 / 近似联合训练，工程上折腾了好一阵。"
+   },
+   {
+    "n": 6,
+    "tag": "none",
+    "txt": "mAP。"
+   },
+   {
+    "n": 7,
+    "tag": "none",
+    "txt": "论文不涉及。"
+   }
+  ]
+ },
+ {
+  "id": 26,
+  "title": "YOLO",
+  "en": "You Only Look Once: Unified, Real-Time Object Detection",
+  "year": 2015,
+  "from": "University of Washington",
+  "claim": "把检测变成一次回归，速度从“能跑”变成“能实时”。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "none",
+    "txt": "VOC / COCO。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：把图像切成网格，每个格子直接回归框和类别——彻底取消了“候选框”这个中间表示。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：单个网络一次前向就出全部结果，结构极简。"
+   },
+   {
+    "n": 4,
+    "tag": "minor",
+    "txt": "位置、置信度、类别三部分加权平方和。"
+   },
+   {
+    "n": 5,
+    "tag": "none",
+    "txt": "常规训练。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "mAP 和帧率的对比，速度是它的主打。"
+   },
+   {
+    "n": 7,
+    "tag": "core",
+    "txt": "<b>这一环才是它的胜负手</b>：能跑在视频流上，直接开启了很多实时应用。"
+   }
+  ]
+ },
+ {
+  "id": 27,
+  "title": "DCGAN",
+  "en": "Unsupervised Representation Learning with Deep Convolutional GANs",
+  "year": 2015,
+  "from": "Indico Research",
+  "claim": "给 GAN 定下一套能稳定训练的卷积架构约定。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "none",
+    "txt": "LSUN、ImageNet 等。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "副产品创新：证明了 GAN 学出的潜空间是有语义的，可以做向量运算（“戴眼镜的男人 − 男人 + 女人”）。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：一套架构规则——用步长卷积代替池化、加 BatchNorm、去掉全连接层。"
+   },
+   {
+    "n": 4,
+    "tag": "none",
+    "txt": "GAN 原始目标，没改。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "这批规则实际上就是“让 GAN 训得起来”的操作手册。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "拿学到的特征做分类，间接证明表示有效。"
+   },
+   {
+    "n": 7,
+    "tag": "none",
+    "txt": "论文不涉及。"
+   }
+  ]
+ },
+ {
+  "id": 28,
+  "title": "WGAN",
+  "en": "Wasserstein GAN",
+  "year": 2017,
+  "from": "NYU / Facebook AI",
+  "claim": "换一个距离度量，GAN 的训练终于和生成质量挂上了钩。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "none",
+    "txt": "常规图像数据集。"
+   },
+   {
+    "n": 2,
+    "tag": "none",
+    "txt": "—"
+   },
+   {
+    "n": 3,
+    "tag": "none",
+    "txt": "结构基本沿用 DCGAN。"
+   },
+   {
+    "n": 4,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：用 Wasserstein 距离替代 JS 散度，判别器改成满足 Lipschitz 约束的“评论家”。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：权重裁剪保证 Lipschitz 条件，训练稳定性大幅提升。"
+   },
+   {
+    "n": 6,
+    "tag": "core",
+    "txt": "<b>罕见的评估创新</b>：损失值第一次和质量正相关，训练时可以直接看 loss 判断好坏——GAN 一直缺这个。"
+   },
+   {
+    "n": 7,
+    "tag": "none",
+    "txt": "论文不涉及。"
+   }
+  ]
+ },
+ {
+  "id": 29,
+  "title": "Seq2Seq",
+  "en": "Sequence to Sequence Learning with Neural Networks",
+  "year": 2014,
+  "from": "Google",
+  "claim": "编码器把整句压成一个向量，解码器再展开——通用的“序列到序列”就此诞生。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "none",
+    "txt": "WMT 英法翻译。"
+   },
+   {
+    "n": 2,
+    "tag": "none",
+    "txt": "词嵌入，沿用。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：编码器-解码器框架，输入输出长度可以不同，从此一个架构通吃翻译、摘要、对话。"
+   },
+   {
+    "n": 4,
+    "tag": "none",
+    "txt": "交叉熵。"
+   },
+   {
+    "n": 5,
+    "tag": "minor",
+    "txt": "把源句倒序输入，能显著改善收敛——一个很实用的工程发现。"
+   },
+   {
+    "n": 6,
+    "tag": "none",
+    "txt": "BLEU。"
+   },
+   {
+    "n": 7,
+    "tag": "none",
+    "txt": "论文不涉及。"
+   }
+  ]
+ },
+ {
+  "id": 30,
+  "title": "Bahdanau Attention",
+  "en": "Neural Machine Translation by Jointly Learning to Align and Translate",
+  "year": 2014,
+  "from": "Université de Montréal",
+  "claim": "不再把整句塞进一个定长向量，解码时每一步自己去“看”该看哪儿。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "none",
+    "txt": "WMT 英法翻译。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：表示从“一个定长句向量”变成“每个时刻一组加权后的上下文向量”——信息瓶颈被打开了。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：加性注意力机制第一次出现，后来成了 Transformer 的思想源头。"
+   },
+   {
+    "n": 4,
+    "tag": "none",
+    "txt": "交叉熵。"
+   },
+   {
+    "n": 5,
+    "tag": "none",
+    "txt": "常规训练。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "BLEU，长句上提升尤其明显——正好证明它解决了瓶颈。"
+   },
+   {
+    "n": 7,
+    "tag": "none",
+    "txt": "论文不涉及。"
+   }
+  ]
+ },
+ {
+  "id": 31,
+  "title": "GloVe",
+  "en": "Global Vectors for Word Representation",
+  "year": 2014,
+  "from": "Stanford",
+  "claim": "用全局共现统计来学词向量，和 Word2Vec 的局部窗口互补。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：用整个语料的共现矩阵当数据，而不是一个个局部窗口。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：词向量由“共现概率的比值”决定，把全局统计和局部上下文统一起来。"
+   },
+   {
+    "n": 3,
+    "tag": "none",
+    "txt": "没有神经网络结构，本质是矩阵分解。"
+   },
+   {
+    "n": 4,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：加权最小二乘目标，直接在共现次数上拟合。"
+   },
+   {
+    "n": 5,
+    "tag": "minor",
+    "txt": "用 AdaGrad 做优化，训练很快。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "词类比、相似度任务。"
+   },
+   {
+    "n": 7,
+    "tag": "none",
+    "txt": "论文不涉及。"
+   }
+  ]
+ }
+]

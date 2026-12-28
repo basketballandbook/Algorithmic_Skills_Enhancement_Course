@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>N0 · 智能的本质</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#0b1b16;}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft Yahei",system-ui,sans-serif;}
+</style>
+</head>
+<body>
+
+<script src="cast.js"></script>
+<script src="props.js"></script>
+<script src="scene.js"></script>
+<script src="anim/engine.js"></script>
+
+<script>
+(function () {
+  /* ---------------- 素材池 ---------------- */
+  var BGS = ['day3', 'dusk3', 'night3', 'forest3', 'sea3', 'snow3', 'space3', 'meadow3'];
+  var DARK = { night3: 1, space3: 1 };
+  var MUSICS = ['bounce', 'cheerful', 'groove', 'sparkle', 'march'];
+  var ENTERS = ['walk', 'run', 'drop', 'pop', 'flip'];
+  var EXITS = ['walk', 'run', 'pop', 'flip'];
+
+  var QS = [
+    '智能是什么？', '怎么变聪明？', '怎么提高思维能力？', '怎么提高数学成绩？', '聪明人是怎么想的？',
+    '怎么学好数学？', '怎么让自己的脑子更好用？', '怎么把成绩提上去？', '怎么变得更会想？', '怎么才能学得快？',
+    '为什么有的人学什么都快？', '遇到难题怎么办？', '怎么才不算瞎忙？', '怎么把复杂的事做对？', '怎么让自己更专注？',
+    '怎么一想就想到点上？', '数学题看不懂怎么办？', '怎么复习才有效？', '怎么把知识记牢？', '怎么才能越学越轻松？',
+    '聪明是天生的吗？', '怎么练脑子？', '怎么做题不慌？', '怎么把大目标做小？', '怎么理清一团乱麻？',
+    '怎么从会做到会想？', '为什么学霸做题快？', '怎么找到题目的突破口？', '怎么不靠死记硬背？', '怎么少走弯路？'
+  ];
+  var Q4S = ['那……怎么分解问题？', '那到底怎么分解问题？', '那怎么分解问题呢？', '那具体怎么分解？', '可是……怎么分解问题？', '那，怎么分解？'];
+  var PALS = [
+    { q: ['#123024', '#1b4a32', '#0f3a24', '#22543a'], a: ['#145c3b', '#1f7048', '#0f4d31', '#2a8055'] },
+    { q: ['#123a6b', '#1a4a86', '#0f2f5c', '#2258a0'], a: ['#14559e', '#1a68c0', '#0f4680', '#2a7ad6'] },
+    { q: ['#6b1230', '#8a1a3f', '#5a0f28', '#a02850'], a: ['#a01a45', '#c02a58', '#8a143a', '#d63a6b'] },
+    { q: ['#6b3a0f', '#8a4a14', '#5a2f0c', '#a05a1a'], a: ['#c2621d', '#d67428', '#a8521a', '#e88a3a'] },
+    { q: ['#3a1f6b', '#4a2886', '#2f195c', '#5a32a0'], a: ['#5a2fa0', '#6f3ac0', '#4a268a', '#8452d6'] },
+    { q: ['#0f4d4a', '#146a66', '#0a3a38', '#1a807a'], a: ['#12857f', '#17a09a', '#0f6f6a', '#1fbdb5'] },
+    { q: ['#5a0f0f', '#7a1414', '#450a0a', '#9a1a1a'], a: ['#b23a3a', '#c94a4a', '#8f2a2a', '#d95f5f'] },
+    { q: ['#254d0f', '#2f6312', '#1a3a0a', '#3a7a18'], a: ['#4f9e2f', '#5fb83a', '#3f8a24', '#6fd04a'] },
+    { q: ['#2a2a2a', '#3a3a3a', '#1a1a1a', '#4a4a4a'], a: ['#555555', '#666666', '#444444', '#777777'] },
+    { q: ['#6b1030', '#8a1440', '#5a0c26', '#a01a4c'], a: ['#c01a4c', '#d62a5c', '#a0143e', '#e83a70'] }
+  ];
+  var LIGHTTXT = {
+    q: ['#fff6c9', '#ffe9a8', '#fff9dd', '#ffe27a'],
+    a: ['#b6ffd8', '#8ef0b8', '#dcffe9', '#6fe0a4'],
+    stroke: '#07130c'
+  };
+
+  var CHARS = (window.N0_CAST || []).map(function (c) { return c.id; });
+  var PROPS = (window.N0_PROPS || []).map(function (p) { return p.id; });
+
+  function rnd(a) { return a[Math.floor(Math.random() * a.length)]; }
+  function pick(a, n) {
+    var copy = a.slice(), out = [];
+    while (out.length < n && copy.length) out.push(copy.splice(Math.floor(Math.random() * copy.length), 1)[0]);
+    return out;
+  }
+
+  /* ---------------- 作为课程开场（?intro=1）时向外发消息 ---------------- */
+  var INTRO = /(?:^|[?&])intro=1(?:&|$)/.test(location.search);
+  function tell(msg) {
+    try { if (INTRO && window.parent && window.parent !== window) window.parent.postMessage({ n0intro: msg }, '*'); } catch (e) { }
+  }
+
+  /* ---------------- 随机一集 ---------------- */
+  function makeCfg() {
+    var bg = rnd(BGS);
+    var n = Math.random() < 0.45 ? 2 : 3;
+    /* 2 问 2 答：整个题库当开场候选池（引擎随机抽 1 条），最后一条固定是收尾问句 */
+    var qs = QS.concat([rnd(Q4S)]);
+    return {
+      no: 'R', title: '随机一集', nav: false,
+      bg: bg,
+      variant: Math.floor(Math.random() * 3),
+      music: rnd(MUSICS),
+      enter: rnd(ENTERS),
+      exit: rnd(EXITS),
+      scale: 1.06 + Math.random() * 0.32,
+      chars: pick(CHARS, n),
+      props: pick(PROPS, n),
+      questions: qs,
+      text: DARK[bg] ? LIGHTTXT : rnd(PALS),
+      /* 播完通知外层遮罩收起（只有开场模式用得到） */
+      onDone: function () { tell('done'); }
+    };
+  }
+
+  /* ---------------- 播放 ---------------- */
+  function play() {
+    try {
+      window.N0Engine.start(makeCfg());
+    } catch (e) {
+      document.body.insertAdjacentHTML('beforeend', '<div style="position:fixed;left:12px;bottom:12px;color:#fff;font:12px sans-serif;background:#000a;padding:6px 10px;border-radius:8px">出错了：' + (e && e.message ? e.message : e) + '</div>');
+    }
+  }
+
+  /* 开场模式：点击任意处 / 按任意键 → 通知外层立刻收起（跳过） */
+  if (INTRO) {
+    var t0 = Date.now();
+    var bye = function () {
+      if (Date.now() - t0 < 600) return;
+      tell('skip');
+    };
+    ['pointerdown', 'keydown', 'touchstart'].forEach(function (ev) {
+      document.addEventListener(ev, bye, true);
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () { setTimeout(play, 40); });
+  } else {
+    setTimeout(play, 40);
+  }
+})();
+</script>
+</body>
+</html>

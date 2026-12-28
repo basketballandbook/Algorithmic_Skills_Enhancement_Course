@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>预览 · 某道题的「跑样例」屏</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<!--
+  临时预览页（可以删）：直接打开 index.html 也能看，这个只是少点几下。
+  _preview.html?no=J003           → 直接落到 J003 的「跑样例」屏（默认 J003）
+  _preview.html?no=J010&ph=run    还有 steps / combine / done 可以选
+-->
+<body>
+<div id="bg"></div>
+<div id="hud">
+  <div class="lv" id="hudLv">C++ 闯关</div>
+  <div class="bar"><i id="hudBar"></i></div>
+  <div class="stars" id="hudStars">⭐ 0</div>
+  <button class="btn-sound" id="btnSound">🔊 声音开</button>
+</div>
+<div id="stage"><div class="card" id="card"></div></div>
+<div id="skipDock"><button id="jumpNow">跳过</button></div>
+<div id="palWrap"><div id="bubble">加油！</div><div id="pal"></div></div>
+
+<script src="js/data/lesson01.js"></script>
+<script src="js/data/lesson02.js"></script>
+<script src="js/data/lesson03.js"></script>
+<script src="js/data/lesson04.js"></script>
+<script src="js/data/lesson05.js"></script>
+<script src="js/data/lesson06.js"></script>
+<script src="js/data/lesson07.js"></script>
+<script src="js/data/lesson08.js"></script>
+<script src="js/data/lesson09.js"></script>
+<script src="js/data/lesson10.js"></script>
+<script src="js/data/lesson11.js"></script>
+<script src="js/data/lesson12.js"></script>
+<script src="js/data/lesson13.js"></script>
+<script src="js/data/lesson14.js"></script>
+<script src="js/data/lesson15.js"></script>
+<script src="js/data/lesson16.js"></script>
+<script src="js/data/lesson17.js"></script>
+<script src="js/data/problem_j007.js"></script>
+<script src="js/data/problems_b1.js"></script>
+<script src="js/data/problems_b2.js"></script>
+<script src="js/data/problems_b3.js"></script>
+<script src="js/data/problems_b4.js"></script>
+<script src="js/data/problems_b5.js"></script>
+<script src="js/data/problems_b6.js"></script>
+<script src="js/data/problems_b7.js"></script>
+<script src="js/data/problems_b8.js"></script>
+<script src="js/data/problems_b9.js"></script>
+<script src="js/data/problems_b10.js"></script>
+<script src="js/data/problem_j035.js"></script>
+<script src="js/data/problems_b11.js"></script>
+<script src="js/data/problems_b12.js"></script>
+<script src="js/data/problems_b13.js"></script>
+<script src="js/data/problems_b14.js"></script>
+<script src="js/data/problems_b15.js"></script>
+<script src="js/data/problems_b16.js"></script>
+<script src="js/data/problems_b17.js"></script>
+<script src="js/data/problems_b18.js"></script>
+<script src="js/data/problems_b19.js"></script>
+<script src="js/data/problems_b20.js"></script>
+<script src="js/data/problems_b21.js"></script>
+<script src="js/data/problems_b22.js"></script>
+<script src="js/data/problems_b23.js"></script>
+<script src="js/data/problems_b24.js"></script>
+<script src="js/data/problems_b25.js"></script>
+<script src="js/data/problems_b26.js"></script>
+<script src="js/data/problems_b27.js"></script>
+<script src="js/data/problems_b28.js"></script>
+<script src="js/data/problems_b29.js"></script>
+<script src="js/data/problems_b30.js"></script>
+<script src="js/data/problems_b31.js"></script>
+<script src="js/data/problems_b32.js"></script>
+<script src="js/data/problems_b33.js"></script>
+<script src="js/data/problems_b34.js"></script>
+<script src="js/data/problems_b35.js"></script>
+<script src="js/data/problems_b36.js"></script>
+<script src="js/data/problems_b37.js"></script>
+<script src="js/data/problems_b38.js"></script>
+<script src="js/data/problems_b39.js"></script>
+<script src="js/data/problems_b40.js"></script>
+<script src="js/data/programs_b1.js"></script>
+<script src="js/data/programs_b2.js"></script>
+<script src="js/data/programs_b3.js"></script>
+<script src="js/data/programs_b4.js"></script>
+<script src="js/scenes.js"></script>
+<script src="js/scenes_extra1.js"></script>
+<script src="js/scenes_extra2.js"></script>
+<script src="js/cpp.js"></script>
+<script src="js/problems.js"></script>
+<script src="js/app.js"></script>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search);
+  var no = q.get('no') || 'J003';
+  var ph = q.get('ph') || 'run';
+  var i = PROBLEMS.findIndex(function (p) { return p.no === no; });
+  if (i < 0) { renderHome(); return; }
+  PROBLEM.start(i);
+  pGo(ph, 0);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,452 @@
+[
+ {
+  "id": 152,
+  "title": "YaRN",
+  "en": "YaRN: Efficient Context Window Extension of Large Language Models",
+  "year": 2023,
+  "from": "Nous Research",
+  "claim": "不改结构、少量微调，就把上下文从 4K 拉到 128K。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "minor",
+    "txt": "少量长文本数据用于微调。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：对旋转位置编码做“分频段缩放”——不同频率维度用不同的缩放系数。"
+   },
+   {
+    "n": 3,
+    "tag": "none",
+    "txt": "结构完全不动。"
+   },
+   {
+    "n": 4,
+    "tag": "none",
+    "txt": "沿用语言模型目标。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：只需要约千步的微调就能外推，成本极低。"
+   },
+   {
+    "n": 6,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：用“困惑度随位置的变化曲线”来评估外推质量，比单点指标更能反映问题。"
+   },
+   {
+    "n": 7,
+    "tag": "minor",
+    "txt": "成了长上下文外推的标准做法之一。"
+   }
+  ]
+ },
+ {
+  "id": 153,
+  "title": "InstructPix2Pix",
+  "en": "InstructPix2Pix: Learning to Follow Image Editing Instructions",
+  "year": 2023,
+  "from": "UC Berkeley",
+  "claim": "“把白天改成黄昏”，一句话就能改图，而且不用为每张图重训。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：用两个模型（一个看图改描述、一个按描述生成）自动合成 45 万对“改前/改后”训练数据——完全不用人工标注。"
+   },
+   {
+    "n": 2,
+    "tag": "none",
+    "txt": "图像到图像。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：条件扩散模型 + 文本条件，图像和指令同时作为输入。"
+   },
+   {
+    "n": 4,
+    "tag": "minor",
+    "txt": "扩散去噪目标 + 图像一致性约束。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：合成数据 + 前向过程增强，让模型学会“只改指令要求的部分”。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "人工评估为主，看“像不像按要求改的”。"
+   },
+   {
+    "n": 7,
+    "tag": "core",
+    "txt": "<b>影响在这一环</b>：开创了“指令式图像编辑”这个类别，后来成了修图产品的标配能力。"
+   }
+  ]
+ },
+ {
+  "id": 154,
+  "title": "RetinaNet",
+  "en": "Focal Loss for Dense Object Detection",
+  "year": 2017,
+  "from": "Facebook AI",
+  "claim": "一阶段检测器精度上不去的锅，不在结构，在损失函数。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "none",
+    "txt": "COCO。"
+   },
+   {
+    "n": 2,
+    "tag": "minor",
+    "txt": "用特征金字塔在多尺度上做密集预测。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：单阶段检测器 + 特征金字塔，结构上简单直接，靠损失函数解决正负样本失衡。"
+   },
+   {
+    "n": 4,
+    "tag": "core",
+    "txt": "<b>核心创新（本篇主角）</b>：Focal Loss——给易分样本降权，让训练聚焦在难样本上。"
+   },
+   {
+    "n": 5,
+    "tag": "minor",
+    "txt": "平衡采样 + 损失设计替代了难样本挖掘。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "mAP 对比两阶段方法。"
+   },
+   {
+    "n": 7,
+    "tag": "none",
+    "txt": "论文不涉及。"
+   }
+  ]
+ },
+ {
+  "id": 155,
+  "title": "DETR",
+  "en": "End-to-End Object Detection with Transformers",
+  "year": 2020,
+  "from": "Facebook AI",
+  "claim": "把检测当成“集合预测”，锚框和 NMS 全都不需要了。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "none",
+    "txt": "COCO。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：把检测输出定义成固定长度的“框集合”，不再依赖锚框这种手工表示。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：CNN 提特征 + Transformer 编码解码，直接输出所有框。"
+   },
+   {
+    "n": 4,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：用匈牙利算法做二分匹配，一个预测只对应一个真值，天然去掉了重复框。"
+   },
+   {
+    "n": 5,
+    "tag": "minor",
+    "txt": "端到端训练，不再需要 NMS 后处理。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "mAP + 收敛速度对比。"
+   },
+   {
+    "n": 7,
+    "tag": "minor",
+    "txt": "结构更简单，后续检测框架大量借鉴。"
+   }
+  ]
+ },
+ {
+  "id": 156,
+  "title": "Deformable DETR",
+  "en": "Deformable DETR: Deformable Transformers for End-to-End Object Detection",
+  "year": 2020,
+  "from": "SenseTime",
+  "claim": "让注意力只关注少数几个采样点，DETR 的训练时间从 500 轮降到 50 轮。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "none",
+    "txt": "COCO。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：每个查询只在附近采样少量点，而不是关注全图所有位置。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：可变形注意力——采样位置由内容动态决定，同时解决收敛慢和小目标问题。"
+   },
+   {
+    "n": 4,
+    "tag": "none",
+    "txt": "沿用匈牙利匹配的损失。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：多尺度可变形注意力，让训练轮数少了十倍。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "mAP + 收敛曲线。"
+   },
+   {
+    "n": 7,
+    "tag": "none",
+    "txt": "论文不涉及。"
+   }
+  ]
+ },
+ {
+  "id": 157,
+  "title": "EfficientDet",
+  "en": "EfficientDet: Scalable and Efficient Object Detection",
+  "year": 2019,
+  "from": "Google",
+  "claim": "检测模型也能按比例的放大，而且放大得比谁都高效。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "none",
+    "txt": "COCO。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：BiFPN——带权重的双向特征金字塔，让不同尺度的特征更有效地融合。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：把 EfficientNet 的复合缩放搬到检测上，主干、颈部、头部一起放大。"
+   },
+   {
+    "n": 4,
+    "tag": "none",
+    "txt": "沿用检测损失。"
+   },
+   {
+    "n": 5,
+    "tag": "minor",
+    "txt": "深度可分离卷积，参数量和算力都省。"
+   },
+   {
+    "n": 6,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：以“精度-算力”曲线对比同期所有检测器。"
+   },
+   {
+    "n": 7,
+    "tag": "minor",
+    "txt": "小模型能上端侧，是移动端检测的常用方案。"
+   }
+  ]
+ },
+ {
+  "id": 158,
+  "title": "DeepLab v3+",
+  "en": "Encoder-Decoder with Atrous Separable Convolution",
+  "year": 2018,
+  "from": "Google",
+  "claim": "空洞卷积 + 编码解码，把分割的边界磨细。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "none",
+    "txt": "PASCAL VOC / Cityscapes。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：用不同膨胀率的空洞卷积并行采样，得到多尺度的上下文表示（ASPP）。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：编码器-解码器结构，把浅层的细节接回来，边界更准。"
+   },
+   {
+    "n": 4,
+    "tag": "none",
+    "txt": "逐像素交叉熵。"
+   },
+   {
+    "n": 5,
+    "tag": "minor",
+    "txt": "把普通卷积换成深度可分离空洞卷积，算力大降。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "mIoU。"
+   },
+   {
+    "n": 7,
+    "tag": "minor",
+    "txt": "在移动端也能跑，成了分割的经典基线。"
+   }
+  ]
+ },
+ {
+  "id": 159,
+  "title": "BigGAN",
+  "en": "Large Scale GAN Training for High Fidelity Natural Image Synthesis",
+  "year": 2018,
+  "from": "DeepMind",
+  "claim": "把 batch 和参数一起放大，GAN 的生成质量出现跃迁。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "none",
+    "txt": "ImageNet。"
+   },
+   {
+    "n": 2,
+    "tag": "none",
+    "txt": "—"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：自注意力进生成器、谱归一化、共享类别嵌入——一系列让大模型稳得住的架构选择。"
+   },
+   {
+    "n": 4,
+    "tag": "none",
+    "txt": "对抗损失，沿用。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：超大批量训练（上千）+ 截断技巧，证明了 GAN 也吃“规模”。"
+   },
+   {
+    "n": 6,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：提出 IS / FID 的严谨对比方式，把“生成质量”量化得更可信。"
+   },
+   {
+    "n": 7,
+    "tag": "none",
+    "txt": "论文不涉及。"
+   }
+  ]
+ },
+ {
+  "id": 160,
+  "title": "StyleGAN3",
+  "en": "Alias-Free Generative Adversarial Networks",
+  "year": 2021,
+  "from": "NVIDIA",
+  "claim": "让网络对“平移和旋转”完全无感，生成质量的坐标系问题被彻底解决。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "none",
+    "txt": "FFHQ、AFHQ 等。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：重新设计信号处理——消除上采样带来的“位置泄露”，让特征对平移严格等变。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：无混叠的生成器结构，纹理不再“粘”在像素网格上。"
+   },
+   {
+    "n": 4,
+    "tag": "none",
+    "txt": "对抗损失，沿用。"
+   },
+   {
+    "n": 5,
+    "tag": "minor",
+    "txt": "训练更稳定，FID 更有优势。"
+   },
+   {
+    "n": 6,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：用 EQ-T / EQ-R 指标直接量化“等变性”，把以前靠肉眼判断的性质变成了可测指标。"
+   },
+   {
+    "n": 7,
+    "tag": "minor",
+    "txt": "质量提升明显，但训练成本仍然高。"
+   }
+  ]
+ },
+ {
+  "id": 161,
+  "title": "Imagen",
+  "en": "Photorealistic Text-to-Image Diffusion Models with Deep Language Understanding",
+  "year": 2022,
+  "from": "Google",
+  "claim": "不训练新的文本编码器，直接借大语言模型的本事来生成图。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：用大规模图文数据 + 强文本描述，还在评估时引入人工偏好排名。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：直接冻结一个预训练的大语言模型（T5）当文本编码器，不微调——文本理解能力直接借来。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：级联扩散——先出低分辨率再逐级放大，高分辨率靠小模型补细节。"
+   },
+   {
+    "n": 4,
+    "tag": "none",
+    "txt": "去噪目标。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：动态阈值采样，解决高分辨率下的数值不稳定。"
+   },
+   {
+    "n": 6,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：提出 DrawBench 基准 + 人工偏好评估，因为自动指标已经分不出好坏。"
+   },
+   {
+    "n": 7,
+    "tag": "none",
+    "txt": "论文不涉及。"
+   }
+  ]
+ }
+]

@@ -1,0 +1,452 @@
+[
+ {
+  "id": 252,
+  "title": "Video-LLaVA",
+  "en": "Video-LLaVA: Learning United Visual Representation",
+  "year": 2023,
+  "from": "北大 / 其他",
+  "claim": "图像和视频用同一套表示，学图片的同时就学会了视频。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：图像和视频数据联合训练，让两种视觉输入共享一个特征空间。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：统一的视觉表示——图像被当成“只有一帧的视频”。"
+   },
+   {
+    "n": 3,
+    "tag": "minor",
+    "txt": "视觉编码器 + 语言模型，结构常规。"
+   },
+   {
+    "n": 4,
+    "tag": "none",
+    "txt": "下一词预测。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：联合训练策略，避免图像和视频能力互相拖累。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "在图像和视频基准上同时评测。"
+   },
+   {
+    "n": 7,
+    "tag": "minor",
+    "txt": "开源，成了视频理解的常用基线。"
+   }
+  ]
+ },
+ {
+  "id": 253,
+  "title": "HuBERT",
+  "en": "HuBERT: Self-Supervised Speech Representation Learning",
+  "year": 2021,
+  "from": "Facebook AI",
+  "claim": "先用聚类造出“伪标签”，再像 BERT 一样做掩码预测。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：无标注语音，用聚类得到的离散单元当训练目标。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：语音被表示成隐单元序列，绕开“没有离散标签”的难题。"
+   },
+   {
+    "n": 3,
+    "tag": "minor",
+    "txt": "Transformer encoder。"
+   },
+   {
+    "n": 4,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：掩码预测 + 迭代式聚类（每轮重新聚一次，目标越来越准）。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：迭代训练流程，让伪标签质量逐步提升。"
+   },
+   {
+    "n": 6,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：以“微调后的识别错误率”评估表示质量。"
+   },
+   {
+    "n": 7,
+    "tag": "minor",
+    "txt": "成了语音自监督的经典方案。"
+   }
+  ]
+ },
+ {
+  "id": 254,
+  "title": "VALL-E",
+  "en": "Neural Codec Language Models are Zero-Shot TTS Synthesizers",
+  "year": 2023,
+  "from": "Microsoft",
+  "claim": "给三秒录音，就能用那个人的声音说任何话。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：6 万小时语音数据，规模远超传统 TTS 的几百小时。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：用神经音频编解码器把声音压成离散 token，语音变成“语言”。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：自回归语言模型做 TTS，把声学建模变成 token 预测。"
+   },
+   {
+    "n": 4,
+    "tag": "none",
+    "txt": "交叉熵。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：用“提示音频 + 文本”做上下文，实现零样本声音克隆。"
+   },
+   {
+    "n": 6,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：以“说话人相似度 + 自然度”双指标评估。"
+   },
+   {
+    "n": 7,
+    "tag": "core",
+    "txt": "<b>影响在这一环</b>：声音克隆的门槛骤降，也带来了伪造语音的安全争议。"
+   }
+  ]
+ },
+ {
+  "id": 255,
+  "title": "EnCodec",
+  "en": "High Fidelity Neural Audio Compression",
+  "year": 2022,
+  "from": "Meta AI",
+  "claim": "把音频压成几个离散码本，压缩率高到能当 token 用。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：大规模音频数据 + 多尺度对抗损失。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：残差向量量化（RVQ），把音频压成多层离散码本。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：编码器-解码器 + 量化器，端到端可微。"
+   },
+   {
+    "n": 4,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：重构损失 + 多尺度判别器，兼顾波形和感知质量。"
+   },
+   {
+    "n": 5,
+    "tag": "minor",
+    "txt": "支持可变码率（多码本叠加）。"
+   },
+   {
+    "n": 6,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：用主观音质评分 + 客观比特率曲线评估。"
+   },
+   {
+    "n": 7,
+    "tag": "core",
+    "txt": "<b>影响在这一环</b>：成了语音/音乐生成模型的“分词器”。"
+   }
+  ]
+ },
+ {
+  "id": 256,
+  "title": "GPTQ",
+  "en": "GPTQ: Accurate Post-Training Quantization for GPT",
+  "year": 2022,
+  "from": "IST Austria / 其他",
+  "claim": "不用重新训练，几百 GB 的模型几小时就能压到 3~4 位。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "minor",
+    "txt": "用少量校准数据估计误差。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：逐层做最优量化，用 Hessian 近似决定权重怎么舍入。"
+   },
+   {
+    "n": 3,
+    "tag": "none",
+    "txt": "模型结构不变。"
+   },
+   {
+    "n": 4,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：最小化量化前后的输出误差，而不是权重的绝对误差。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：训练后量化（PTQ），不需要重训，几小时完成。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "困惑度损失很小。"
+   },
+   {
+    "n": 7,
+    "tag": "core",
+    "txt": "<b>整篇的目标在这一环</b>：让大模型能在消费级显卡上跑起来。"
+   }
+  ]
+ },
+ {
+  "id": 257,
+  "title": "AWQ",
+  "en": "AWQ: Activation-aware Weight Quantization",
+  "year": 2023,
+  "from": "MIT",
+  "claim": "不是所有权重一样重要，只保护那 1% 的关键通道就够了。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "minor",
+    "txt": "用少量校准数据观察激活分布。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：按激活幅度识别“重要通道”，给它们更高的量化精度。"
+   },
+   {
+    "n": 3,
+    "tag": "none",
+    "txt": "结构不变。"
+   },
+   {
+    "n": 4,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：保护重要通道能显著降低量化误差。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：放缩 + 量化，不需要反向传播，速度快。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "困惑度对比。"
+   },
+   {
+    "n": 7,
+    "tag": "core",
+    "txt": "<b>价值在这一环</b>：4 位量化几乎不掉点，端侧部署常用。"
+   }
+  ]
+ },
+ {
+  "id": 258,
+  "title": "SmoothQuant",
+  "en": "SmoothQuant: Accurate and Efficient Post-Training Quantization",
+  "year": 2022,
+  "from": "MIT / NVIDIA",
+  "claim": "激活值有几个“刺头”特别大，把它们的一部分难度挪给权重。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "minor",
+    "txt": "校准数据。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：数学上做等价变换——把激活的离群值按比例转移到权重上。"
+   },
+   {
+    "n": 3,
+    "tag": "none",
+    "txt": "结构不变。"
+   },
+   {
+    "n": 4,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：平滑后的分布更适合 INT8 量化。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：训练后一次变换，不需要重训。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "精度损失极小。"
+   },
+   {
+    "n": 7,
+    "tag": "core",
+    "txt": "<b>目标在这一环</b>：让 INT8 推理真正可用。"
+   }
+  ]
+ },
+ {
+  "id": 259,
+  "title": "ULMFiT",
+  "en": "Universal Language Model Fine-tuning",
+  "year": 2018,
+  "from": "fast.ai",
+  "claim": "第一个证明“先预训练再微调”在 NLP 上通吃的系统方法。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：先在通用语料上预训练语言模型，再迁移到目标任务。"
+   },
+   {
+    "n": 2,
+    "tag": "none",
+    "txt": "不涉及。"
+   },
+   {
+    "n": 3,
+    "tag": "minor",
+    "txt": "AWD-LSTM 主干。"
+   },
+   {
+    "n": 4,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：预训练目标 + 目标任务微调，两阶段。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：判别式微调（不同层不同学习率）+ 渐进解冻，防止灾难性遗忘。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "在多个文本分类数据集上验证。"
+   },
+   {
+    "n": 7,
+    "tag": "minor",
+    "txt": "是 BERT 之前“预训练 + 微调”范式的先声。"
+   }
+  ]
+ },
+ {
+  "id": 260,
+  "title": "GraphCast",
+  "en": "Learning Skillful Medium-range Global Weather Forecasting",
+  "year": 2023,
+  "from": "DeepMind",
+  "claim": "用图神经网络几秒内算出十天天气，比超级计算机还准。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：把全球气象数据编码成多尺度网格图，历史再分析数据当训练样本。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：多尺度图表示，粗网格捕捉大尺度环流、细网格捕捉局地细节。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：图神经网络 + 自回归滚动预测，一次前向推进 6 小时。"
+   },
+   {
+    "n": 4,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：直接回归下一时刻的气象场，而不是求解物理方程。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：多步预测的课程学习，逐步拉长预测步数。"
+   },
+   {
+    "n": 6,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：与欧洲中期天气预报中心（ECMWF）的物理模型正面对比，在 90% 的指标上胜出。"
+   },
+   {
+    "n": 7,
+    "tag": "core",
+    "txt": "<b>冲击在这一环</b>：秒级完成、能耗极低，动摇了传统数值预报的地位。"
+   }
+  ]
+ },
+ {
+  "id": 261,
+  "title": "GNMT",
+  "en": "Google Neural Machine Translation System",
+  "year": 2016,
+  "from": "Google",
+  "claim": "把神经机器翻译做到能上线的水平，翻译质量的转折点。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：大规模平行语料 + 数据筛选，把翻译从“统计学”推向“神经式”。"
+   },
+   {
+    "n": 2,
+    "tag": "minor",
+    "txt": "子词切分处理未登录词。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：8 层 LSTM + 残差连接 + 注意力，深度第一次在翻译上起作用。"
+   },
+   {
+    "n": 4,
+    "tag": "none",
+    "txt": "交叉熵。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：低精度推理、模型并行、批量解码——一整套工程优化让它能真正服务。"
+   },
+   {
+    "n": 6,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：BLEU 大幅领先统计方法，还引入人工评估。"
+   },
+   {
+    "n": 7,
+    "tag": "core",
+    "txt": "<b>标志性事件</b>：直接部署到 Google 翻译，影响数亿用户。"
+   }
+  ]
+ }
+]

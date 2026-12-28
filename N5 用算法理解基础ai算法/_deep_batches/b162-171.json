@@ -1,0 +1,452 @@
+[
+ {
+  "id": 162,
+  "title": "VideoMAE",
+  "en": "VideoMAE: Masked Autoencoders are Data-Efficient Learners",
+  "year": 2022,
+  "from": "Tencent AI Lab",
+  "claim": "把 MAE 用到视频上，遮住 90% 的时空块，反而学得更好。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "minor",
+    "txt": "Kinetics 等视频数据集。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：视频的时空块非常冗余，所以遮得比图像更狠（90%+），逼模型学真正的运动结构。"
+   },
+   {
+    "n": 3,
+    "tag": "minor",
+    "txt": "ViT 主干，沿用。"
+   },
+   {
+    "n": 4,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：管道式掩码（tube masking）——同一位置在整段时间上一起遮，避免“抄邻居”。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：证明了自监督在视频上比有监督预训练更省数据。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "微调后的动作识别准确率。"
+   },
+   {
+    "n": 7,
+    "tag": "none",
+    "txt": "论文不涉及。"
+   }
+  ]
+ },
+ {
+  "id": 163,
+  "title": "Stable Video Diffusion",
+  "en": "Stable Video Diffusion: Scaling Latent Video Diffusion Models",
+  "year": 2023,
+  "from": "Stability AI",
+  "claim": "在图像模型基础上加少量视频训练，就能生成几秒连贯视频。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：大规模视频数据集 + 严格的筛选流程（清晰度、运动幅度、文本匹配都过滤）。"
+   },
+   {
+    "n": 2,
+    "tag": "none",
+    "txt": "沿用潜空间表示。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：在图像扩散模型上插入时序层，再做视频微调——复用图像先验，省了巨量算力。"
+   },
+   {
+    "n": 4,
+    "tag": "none",
+    "txt": "去噪目标。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：三阶段训练（图像预训练 → 视频预训练 → 高质量视频微调）。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "人工评估为主，因为视频质量很难自动衡量。"
+   },
+   {
+    "n": 7,
+    "tag": "core",
+    "txt": "<b>意义在这一环</b>：开源权重，让视频生成从论文走向可用。"
+   }
+  ]
+ },
+ {
+  "id": 164,
+  "title": "AudioCraft / MusicGen",
+  "en": "Simple and Controllable Music Generation",
+  "year": 2023,
+  "from": "Meta AI",
+  "claim": "把音频压成离散 token，用语言模型的方式写音乐。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：2 万小时授权音乐数据，并用文本描述标注。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：用音频编解码器把声音压成离散 token，音乐变成了“语言”。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：自回归 Transformer 逐 token 生成音乐，但用“延迟并行”让多码本同时出，速度提升数倍。"
+   },
+   {
+    "n": 4,
+    "tag": "none",
+    "txt": "交叉熵。"
+   },
+   {
+    "n": 5,
+    "tag": "minor",
+    "txt": "文本 + 旋律两种条件控制。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "FAD + 人工评估，考察音乐性和文本贴合度。"
+   },
+   {
+    "n": 7,
+    "tag": "core",
+    "txt": "开源模型 + 推理代码，成了音乐生成的常用基线。"
+   }
+  ]
+ },
+ {
+  "id": 165,
+  "title": "ALIGN",
+  "en": "Scaling Up Visual and Vision-Language Representation Learning with Noisy Text Supervision",
+  "year": 2021,
+  "from": "Google",
+  "claim": "不用清洗数据，靠 18 亿对“噪声图文”也能对齐得很好。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：18 亿对网络图文，几乎不做清洗——结论是“规模能消化噪声”。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：图像和文本共享一个归一化的向量空间。"
+   },
+   {
+    "n": 3,
+    "tag": "minor",
+    "txt": "双塔结构，沿用。"
+   },
+   {
+    "n": 4,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：对比损失 + 大批量，靠规模而不是清洗来获得质量。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：超大 batch + 大量 TPU，工程规模本身就是贡献。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "零样本分类 + 图文检索。"
+   },
+   {
+    "n": 7,
+    "tag": "none",
+    "txt": "论文不涉及。"
+   }
+  ]
+ },
+ {
+  "id": 166,
+  "title": "BLIP-2",
+  "en": "Bootstrapping Language-Image Pre-training with Frozen Image Encoders",
+  "year": 2023,
+  "from": "Salesforce",
+  "claim": "用一个轻量“翻译官”，把冻结的视觉模型和冻结的语言模型接起来。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：用冻结模型自动生成图文对（伪标注），绕开人工标注。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：Q-Former——一个小的查询 Transformer，负责把视觉特征“翻译”成语言模型能懂的 token。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：图像编码器和语言模型全部冻结，只训中间那一小段。"
+   },
+   {
+    "n": 4,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：两阶段目标——先做图文对比，再做生成式训练。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：只训 Q-Former 成本极低，效果却接近端到端训练。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "零样本视觉问答等基准。"
+   },
+   {
+    "n": 7,
+    "tag": "minor",
+    "txt": "成了多模态“拼装式”方案的模板。"
+   }
+  ]
+ },
+ {
+  "id": 167,
+  "title": "Flamingo",
+  "en": "Flamingo: a Visual Language Model for Few-Shot Learning",
+  "year": 2022,
+  "from": "DeepMind",
+  "claim": "给语言模型插上眼睛，看几个例子就能学会新任务。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：交错的图文网页数据（M3W），让模型学会“图文交替”的对话形式。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：视觉特征通过门控交叉注意力注入语言模型，图文可以任意交错。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：冻结语言模型，只训练视觉连接层和门控参数。"
+   },
+   {
+    "n": 4,
+    "tag": "none",
+    "txt": "语言建模目标。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：few-shot 训练策略，用交错的少样本格式训练。"
+   },
+   {
+    "n": 6,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：以“少样本”作为主要评估场景，而不是全量微调。"
+   },
+   {
+    "n": 7,
+    "tag": "none",
+    "txt": "论文不涉及。"
+   }
+  ]
+ },
+ {
+  "id": 168,
+  "title": "SigLIP",
+  "en": "Sigmoid Loss for Language Image Pre-Training",
+  "year": 2023,
+  "from": "Google",
+  "claim": "把对比学习的 softmax 换成一对一 sigmoid，小批量也能训得好。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "none",
+    "txt": "大规模图文对。"
+   },
+   {
+    "n": 2,
+    "tag": "none",
+    "txt": "共享嵌入空间，沿用。"
+   },
+   {
+    "n": 3,
+    "tag": "none",
+    "txt": "双塔，沿用。"
+   },
+   {
+    "n": 4,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：sigmoid 损失——每个图文对独立判断“配不配”，不再需要全局归一化。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：对 batch 大小不敏感，小 batch 也能训，工程上省很多。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "零样本分类与检索。"
+   },
+   {
+    "n": 7,
+    "tag": "minor",
+    "txt": "成了很多视觉语言模型的首选损失。"
+   }
+  ]
+ },
+ {
+  "id": 169,
+  "title": "BART",
+  "en": "BART: Denoising Sequence-to-Sequence Pre-training",
+  "year": 2019,
+  "from": "Facebook AI",
+  "claim": "把句子打乱、挖空，再让模型还原——预训练目标可以很暴力。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "none",
+    "txt": "大规模文本。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：任意噪声变换（删除、打乱、句子置换）作为去噪目标，比单纯掩码更自由。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：双向编码器 + 自回归解码器的 seq2seq 结构，兼顾理解和生成。"
+   },
+   {
+    "n": 4,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：去噪自编码目标——输入被破坏的文本，输出原文。"
+   },
+   {
+    "n": 5,
+    "tag": "minor",
+    "txt": "预训练 + 微调。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "摘要、生成类任务上优势明显。"
+   },
+   {
+    "n": 7,
+    "tag": "none",
+    "txt": "论文不涉及。"
+   }
+  ]
+ },
+ {
+  "id": 170,
+  "title": "ELECTRA",
+  "en": "Pre-training Text Encoders as Discriminators Rather Than Generators",
+  "year": 2020,
+  "from": "Google",
+  "claim": "不猜被遮的词，改成判断“每个词是不是被换过”，训练效率高得多。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "none",
+    "txt": "大规模文本。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：把任务从“生成”改成“判别”，每个位置都有监督信号，而不是只有 15%。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：生成器 + 判别器的小型对抗结构，生成器负责替换词。"
+   },
+   {
+    "n": 4,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：替换词检测（RTD）——二分类判断每个 token 是否被改过。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：同样算力下效果超过 BERT，训练效率是它的数倍。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "GLUE 基准。"
+   },
+   {
+    "n": 7,
+    "tag": "none",
+    "txt": "论文不涉及。"
+   }
+  ]
+ },
+ {
+  "id": 171,
+  "title": "DeBERTa",
+  "en": "DeBERTa: Decoding-enhanced BERT with Disentangled Attention",
+  "year": 2020,
+  "from": "Microsoft",
+  "claim": "把“内容”和“位置”拆开算注意力，再用相对位置增强解码。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "none",
+    "txt": "大规模文本。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：内容向量和位置向量解耦，注意力分别计算再加权。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：解耦注意力机制 + 增强的掩码解码器。"
+   },
+   {
+    "n": 4,
+    "tag": "none",
+    "txt": "掩码语言模型。"
+   },
+   {
+    "n": 5,
+    "tag": "minor",
+    "txt": "虚拟对抗训练提升泛化。"
+   },
+   {
+    "n": 6,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：在 SuperGLUE 上首次超过人类，评估标杆又抬了一档。"
+   },
+   {
+    "n": 7,
+    "tag": "none",
+    "txt": "论文不涉及。"
+   }
+  ]
+ }
+]

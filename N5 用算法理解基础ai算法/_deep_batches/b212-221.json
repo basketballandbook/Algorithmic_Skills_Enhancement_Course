@@ -1,0 +1,452 @@
+[
+ {
+  "id": 212,
+  "title": "Informer",
+  "en": "Informer: Beyond Efficient Transformer for Long Sequence Time-Series",
+  "year": 2021,
+  "from": "Beihang / 其他",
+  "claim": "长序列预测不用看全部历史，挑重要的几个就够了。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "none",
+    "txt": "长序列时序数据。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：ProbSparse 注意力——只保留查询里“最活跃”的那部分。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：稀疏注意力 + 蒸馏机制，复杂度从平方降到对数线性。"
+   },
+   {
+    "n": 4,
+    "tag": "none",
+    "txt": "预测损失。"
+   },
+   {
+    "n": 5,
+    "tag": "minor",
+    "txt": "生成式解码一次输出整段预测，不再逐步预测。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "在长序列预测基准上对比。"
+   },
+   {
+    "n": 7,
+    "tag": "minor",
+    "txt": "成了时序预测的常用模型。"
+   }
+  ]
+ },
+ {
+  "id": 213,
+  "title": "Wide &amp; Deep",
+  "en": "Wide &amp; Deep Learning for Recommender Systems",
+  "year": 2016,
+  "from": "Google",
+  "claim": "一条宽线记规则，一条深线学泛化，推荐系统两条腿走路。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：把“共现规则”直接做成特征交叉，稀疏但精准。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：宽（线性交叉）+ 深（嵌入 + 多层）两条路径，分别负责记忆和泛化。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：联合训练两个子网络，输出相加。"
+   },
+   {
+    "n": 4,
+    "tag": "none",
+    "txt": "交叉熵。"
+   },
+   {
+    "n": 5,
+    "tag": "minor",
+    "txt": "大规模稀疏特征训练。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "线上 CTR 提升。"
+   },
+   {
+    "n": 7,
+    "tag": "core",
+    "txt": "<b>影响在这一环</b>：奠定了现代推荐系统“宽+深”的基本范式。"
+   }
+  ]
+ },
+ {
+  "id": 214,
+  "title": "YouTube 深度推荐",
+  "en": "Deep Neural Networks for YouTube Recommendations",
+  "year": 2016,
+  "from": "Google",
+  "claim": "召回先粗筛几百个，排序再精挑，两段式推荐成为行业模板。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：用用户观看历史构造训练样本，把“预测下一个看什么”变成分类任务。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：用户和视频都学成向量，召回就是向量最近邻。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：召回 + 排序的双塔两阶段架构。"
+   },
+   {
+    "n": 4,
+    "tag": "minor",
+    "txt": "softmax 分类 + 加权逻辑回归（时长作为权重）。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：用负采样把百万级分类问题变成可训练的问题。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "离线指标 + 线上 A/B。"
+   },
+   {
+    "n": 7,
+    "tag": "core",
+    "txt": "<b>影响在这一环</b>：两段式架构被几乎所有推荐系统复制。"
+   }
+  ]
+ },
+ {
+  "id": 215,
+  "title": "DIN",
+  "en": "Deep Interest Network for Click-Through Rate Prediction",
+  "year": 2018,
+  "from": "Alibaba",
+  "claim": "用户兴趣不是固定的，要针对当前商品去“回想”相关的历史行为。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "none",
+    "txt": "电商行为数据。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：用户行为序列是变长的，用注意力根据候选商品动态加权。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：局部激活单元——只激活和当前商品相关的历史行为。"
+   },
+   {
+    "n": 4,
+    "tag": "none",
+    "txt": "CTR 交叉熵。"
+   },
+   {
+    "n": 5,
+    "tag": "minor",
+    "txt": "自适应正则，处理长尾商品。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "线上 CTR / 成交额提升。"
+   },
+   {
+    "n": 7,
+    "tag": "core",
+    "txt": "<b>影响在这一环</b>：开启了“用户行为序列建模”这条主线。"
+   }
+  ]
+ },
+ {
+  "id": 216,
+  "title": "NAS",
+  "en": "Neural Architecture Search with Reinforcement Learning",
+  "year": 2017,
+  "from": "Google Brain",
+  "claim": "让一个 RNN 去设计网络结构，用验证集效果当奖励。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "none",
+    "txt": "CIFAR-10 等。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：用“结构描述串”当搜索空间的表示。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：控制器（RNN）生成网络结构，子网络训练后回报准确率。"
+   },
+   {
+    "n": 4,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：把“架构设计”本身变成强化学习问题，奖励就是验证集准确率。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：用策略梯度训练控制器，搜索出的结构超过人工设计。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "在多个基准上对比人工架构。"
+   },
+   {
+    "n": 7,
+    "tag": "minor",
+    "txt": "代价是算力消耗巨大，后来被更高效的方法改进。"
+   }
+  ]
+ },
+ {
+  "id": 217,
+  "title": "DeepFM",
+  "en": "DeepFM: A Factorization-Machine based Neural Network",
+  "year": 2017,
+  "from": "Huawei",
+  "claim": "一阶、二阶交叉、高阶非线性，一个模型全包。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "none",
+    "txt": "CTR 数据。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：嵌入层共享，FM 部分和 DNN 部分共用同一份特征向量。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：FM（低阶交叉）+ DNN（高阶）并联，各自负责不同阶的交互。"
+   },
+   {
+    "n": 4,
+    "tag": "none",
+    "txt": "CTR 交叉熵。"
+   },
+   {
+    "n": 5,
+    "tag": "minor",
+    "txt": "端到端联合训练，不需要人工做特征交叉。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "在 Criteo 等基准上对比。"
+   },
+   {
+    "n": 7,
+    "tag": "minor",
+    "txt": "成了 CTR 预估的标准基座之一。"
+   }
+  ]
+ },
+ {
+  "id": 218,
+  "title": "MMoE",
+  "en": "Modeling Task Relationships in Multi-task Learning with Multi-gate MoE",
+  "year": 2018,
+  "from": "Google",
+  "claim": "多个任务共享一部分专家，但各自挑——任务冲突时不再互相拖累。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "none",
+    "txt": "多任务数据。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：底层专家共享，每个任务用自己的门控去加权组合。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：多门控混合专家，缓解任务之间的负迁移。"
+   },
+   {
+    "n": 4,
+    "tag": "none",
+    "txt": "多任务损失加权。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：门控网络让不同任务自动决定“该依赖哪些专家”。"
+   },
+   {
+    "n": 6,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：系统研究了任务相关性对多任务学习的影响。"
+   },
+   {
+    "n": 7,
+    "tag": "core",
+    "txt": "<b>落地在这一环</b>：YouTube 等大厂的多目标排序标配。"
+   }
+  ]
+ },
+ {
+  "id": 219,
+  "title": "DALL·E",
+  "en": "Zero-Shot Text-to-Image Generation",
+  "year": 2021,
+  "from": "OpenAI",
+  "claim": "把图文压成 token，用 GPT 的方式“画”出来。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：2.5 亿图文对，规模本身就是方法。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：用离散 VAE 把图像压成 1024 个 token，图像变成了“词”。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：自回归 Transformer 同时生成文本和图像 token。"
+   },
+   {
+    "n": 4,
+    "tag": "none",
+    "txt": "交叉熵。"
+   },
+   {
+    "n": 5,
+    "tag": "minor",
+    "txt": "超大规模训练。"
+   },
+   {
+    "n": 6,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：以零样本文生图能力评估，不再依赖特定数据集微调。"
+   },
+   {
+    "n": 7,
+    "tag": "none",
+    "txt": "论文不涉及。"
+   }
+  ]
+ },
+ {
+  "id": 220,
+  "title": "MobileNet",
+  "en": "MobileNets: Efficient Convolutional Neural Networks",
+  "year": 2017,
+  "from": "Google",
+  "claim": "把普通卷积拆成两步做，移动端终于跑得动深度模型。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "none",
+    "txt": "ImageNet 等。"
+   },
+   {
+    "n": 2,
+    "tag": "none",
+    "txt": "直接吃像素。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：深度可分离卷积——逐通道卷积 + 1×1 点卷积，算力降到约 1/8。"
+   },
+   {
+    "n": 4,
+    "tag": "none",
+    "txt": "交叉熵。"
+   },
+   {
+    "n": 5,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：两个超参数（宽度、分辨率）控制模型大小，按设备预算裁剪。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "以“精度 vs 算力”曲线对比。"
+   },
+   {
+    "n": 7,
+    "tag": "core",
+    "txt": "<b>整篇的目标在这一环</b>：让模型能跑在手机上，是端侧部署的开端。"
+   }
+  ]
+ },
+ {
+  "id": 221,
+  "title": "DenseNet",
+  "en": "Densely Connected Convolutional Networks",
+  "year": 2017,
+  "from": "Cornell / Tsinghua",
+  "claim": "每一层都连到后面所有层，特征反复复用，参数反而更少。",
+  "stages": [
+   {
+    "n": 1,
+    "tag": "none",
+    "txt": "ImageNet / CIFAR。"
+   },
+   {
+    "n": 2,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：每层输出拼到后面所有层，特征复用率极高。"
+   },
+   {
+    "n": 3,
+    "tag": "core",
+    "txt": "<b>核心创新</b>：密集连接块——用拼接代替相加，梯度通路更多。"
+   },
+   {
+    "n": 4,
+    "tag": "none",
+    "txt": "交叉熵。"
+   },
+   {
+    "n": 5,
+    "tag": "minor",
+    "txt": "同等精度下参数量比 ResNet 少很多。"
+   },
+   {
+    "n": 6,
+    "tag": "minor",
+    "txt": "ImageNet top-1。"
+   },
+   {
+    "n": 7,
+    "tag": "minor",
+    "txt": "在医学影像分割里被大量采用（很多 U-Net 变体是 Dense 版）。"
+   }
+  ]
+ }
+]
