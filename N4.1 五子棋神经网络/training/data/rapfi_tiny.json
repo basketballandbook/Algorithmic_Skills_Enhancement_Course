@@ -1,0 +1,9 @@
+{
+  "positions": 200,
+  "games": 10,
+  "workers": 1,
+  "turn_ms": 100,
+  "elapsed": 13.218529224395752,
+  "target": 200,
+  "seed": 5000
+}

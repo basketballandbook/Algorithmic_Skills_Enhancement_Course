@@ -1,0 +1,39 @@
+{
+  "teacher": "Rapfi 2025 (Gomocup, AVX2, 100ms/move)",
+  "data": {
+    "positions": 100000,
+    "games": 4671,
+    "workers": 8,
+    "turn_ms": 100,
+    "elapsed": 684.7528266906738,
+    "target": 100000,
+    "seed": 2026
+  },
+  "training": {
+    "epochs": 25,
+    "batch": 256,
+    "lr": 0.002,
+    "augment": 4,
+    "params": 93025,
+    "seconds": 292.9,
+    "final_loss": 1.5586731722367353,
+    "top1": 0.47788900767810283,
+    "top5": 0.8170862085722617
+  },
+  "eval_policy_only": {
+    "games": 200,
+    "old_wins": 42,
+    "new_wins": 157,
+    "draws": 1,
+    "new_elo": 227.6
+  },
+  "eval_mcts": {
+    "games": 20,
+    "simulations": 64,
+    "old_wins": 2,
+    "new_wins": 18,
+    "draws": 0,
+    "new_elo": 381.7,
+    "note": "20 games small sample"
+  }
+}

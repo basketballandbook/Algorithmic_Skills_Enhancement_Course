@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>五子棋网络 vs pip Alpha-Beta 引擎 · 10 局回放</title>
+<style>
+:root{--bg:#f4f0e6;--wood:#e7c88d;--line:#9e7b3f;--ink:#2c2418;--green:#2e7d32;--red:#c62828}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Microsoft YaHei",system-ui,sans-serif}
+main{max-width:1200px;margin:0 auto;padding:24px}
+h1{font-size:26px;margin:0 0 8px}
+.sub{color:#6a5b42;margin-bottom:18px}
+.summary{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0 24px}
+.card{background:#fffaf0;border:1px solid #d8c59f;border-radius:10px;padding:12px}
+.card b{display:block;font-size:24px;margin-top:4px}
+.game{background:#fffaf0;border:1px solid #d8c59f;border-radius:12px;padding:16px;margin:18px 0}
+.ghead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.ghead h2{margin:0;font-size:20px}
+.badge{padding:4px 10px;border-radius:999px;font-size:13px;font-weight:700}
+.win{background:#dff2df;color:#1b5e20}.loss{background:#fde0e0;color:#8e1b1b}.draw{background:#eee;color:#333}
+.layout{display:grid;grid-template-columns:420px 1fr;gap:20px;margin-top:14px}
+.board{display:grid;grid-template-columns:repeat(15,24px);grid-template-rows:repeat(15,24px);background:var(--wood);border:2px solid var(--line);width:max-content}
+.cell{width:24px;height:24px;position:relative;border:1px solid rgba(158,123,63,.35)}
+.cell::before,.cell::after{content:"";position:absolute;background:rgba(158,123,63,.55)}
+.cell::before{left:0;right:0;top:11px;height:1px}
+.cell::after{top:0;bottom:0;left:11px;width:1px}
+.stone{position:absolute;width:18px;height:18px;border-radius:50%;left:2px;top:2px;z-index:2;box-shadow:0 1px 2px rgba(0,0,0,.35)}
+.stone.x{background:#1b1b1b;border:2px solid #000}
+.stone.o{background:#f8f8f8;border:2px solid #555}
+.controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+button{padding:7px 12px;border:1px solid #b99a63;background:#fff;border-radius:8px;cursor:pointer}
+input[type=range]{width:100%}
+.status{font-weight:700;color:#5d4a2a}
+.moves{max-height:360px;overflow:auto;border:1px solid #e0d2b4;border-radius:8px;padding:8px;background:#fffdf7;font-size:13px;line-height:1.7}
+.moves span{display:inline-block;min-width:110px}
+.moves .cur{background:#fff1b8;border-radius:4px;padding:0 4px}
+.legend{font-size:12px;color:#6a5b42;margin-top:6px}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.summary{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<main>
+<h1>Rapfi 学生 + 旧价值网络 + MCTS vs Rapfi 2025</h1>
+<div class="sub">10 局 · 每步 64 次 MCTS · 随机中心 4 手开局 · 我方执 X / O 各 5 局<br>
+对方：Gomocup 官方 Rapfi 2025（Piskvork，AVX2，1 秒/步）；我方：<code>rapfi_policy.pt</code> + <code>value_net.pt</code> + MCTS 64 次/步。10 局随机中心 4 手开局。</div>
+<div class="summary">
+  <div class="card">战绩<b>1 胜 9 负</b></div>
+  <div class="card">胜率<b>10%</b></div>
+  <div class="card">估算 Elo 差<b>-381.7</b></div>
+  <div class="card">总耗时<b>58.4 秒</b></div>
+</div>
+<div id="games"></div>
+</main>
+<script>
+const GAMES = [{"game": 1, "my_color": "X", "result": 2, "moves": [{"no": 1, "player": "X", "r": 7, "c": 3}, {"no": 2, "player": "O", "r": 8, "c": 8}, {"no": 3, "player": "X", "r": 8, "c": 6}, {"no": 4, "player": "O", "r": 10, "c": 7}, {"no": 5, "player": "X", "r": 8, "c": 3}, {"no": 6, "player": "O", "r": 9, "c": 7}, {"no": 7, "player": "X", "r": 8, "c": 4}, {"no": 8, "player": "O", "r": 8, "c": 7}, {"no": 9, "player": "X", "r": 7, "c": 7}, {"no": 10, "player": "O", "r": 10, "c": 6}, {"no": 11, "player": "X", "r": 8, "c": 5}, {"no": 12, "player": "O", "r": 8, "c": 2}, {"no": 13, "player": "X", "r": 7, "c": 9}, {"no": 14, "player": "O", "r": 11, "c": 5}, {"no": 15, "player": "X", "r": 12, "c": 4}, {"no": 16, "player": "O", "r": 10, "c": 4}, {"no": 17, "player": "X", "r": 9, "c": 3}, {"no": 18, "player": "O", "r": 10, "c": 5}, {"no": 19, "player": "X", "r": 10, "c": 3}, {"no": 20, "player": "O", "r": 10, "c": 8}], "moves_count": 20, "winner": 2, "elapsed": 3.1817331314086914}, {"game": 2, "my_color": "O", "result": 2, "moves": [{"no": 1, "player": "X", "r": 5, "c": 7}, {"no": 2, "player": "O", "r": 7, "c": 10}, {"no": 3, "player": "X", "r": 8, "c": 7}, {"no": 4, "player": "O", "r": 7, "c": 3}, {"no": 5, "player": "X", "r": 6, "c": 7}, {"no": 6, "player": "O", "r": 7, "c": 7}, {"no": 7, "player": "X", "r": 5, "c": 8}, {"no": 8, "player": "O", "r": 7, "c": 8}, {"no": 9, "player": "X", "r": 7, "c": 6}, {"no": 10, "player": "O", "r": 8, "c": 5}, {"no": 11, "player": "X", "r": 7, "c": 9}, {"no": 12, "player": "O", "r": 6, "c": 8}, {"no": 13, "player": "X", "r": 5, "c": 9}, {"no": 14, "player": "O", "r": 5, "c": 10}, {"no": 15, "player": "X", "r": 4, "c": 9}, {"no": 16, "player": "O", "r": 3, "c": 10}, {"no": 17, "player": "X", "r": 6, "c": 9}, {"no": 18, "player": "O", "r": 3, "c": 9}, {"no": 19, "player": "X", "r": 8, "c": 9}], "moves_count": 19, "winner": 1, "elapsed": 6.055280923843384}, {"game": 3, "my_color": "X", "result": 2, "moves": [{"no": 1, "player": "X", "r": 3, "c": 7}, {"no": 2, "player": "O", "r": 11, "c": 6}, {"no": 3, "player": "X", "r": 9, "c": 9}, {"no": 4, "player": "O", "r": 4, "c": 10}, {"no": 5, "player": "X", "r": 10, "c": 9}, {"no": 6, "player": "O", "r": 8, "c": 9}, {"no": 7, "player": "X", "r": 9, "c": 8}, {"no": 8, "player": "O", "r": 9, "c": 7}, {"no": 9, "player": "X", "r": 10, "c": 10}, {"no": 10, "player": "O", "r": 8, "c": 7}, {"no": 11, "player": "X", "r": 8, "c": 8}, {"no": 12, "player": "O", "r": 7, "c": 7}, {"no": 13, "player": "X", "r": 10, "c": 7}, {"no": 14, "player": "O", "r": 10, "c": 8}, {"no": 15, "player": "X", "r": 9, "c": 10}, {"no": 16, "player": "O", "r": 6, "c": 8}, {"no": 17, "player": "X", "r": 5, "c": 9}, {"no": 18, "player": "O", "r": 6, "c": 7}, {"no": 19, "player": "X", "r": 5, "c": 7}, {"no": 20, "player": "O", "r": 6, "c": 5}, {"no": 21, "player": "X", "r": 6, "c": 6}, {"no": 22, "player": "O", "r": 7, "c": 5}, {"no": 23, "player": "X", "r": 11, "c": 9}, {"no": 24, "player": "O", "r": 8, "c": 6}, {"no": 25, "player": "X", "r": 6, "c": 4}, {"no": 26, "player": "O", "r": 9, "c": 5}, {"no": 27, "player": "X", "r": 10, "c": 4}, {"no": 28, "player": "O", "r": 8, "c": 5}, {"no": 29, "player": "X", "r": 10, "c": 5}, {"no": 30, "player": "O", "r": 5, "c": 5}], "moves_count": 30, "winner": 2, "elapsed": 13.745949506759644}, {"game": 4, "my_color": "O", "result": 2, "moves": [{"no": 1, "player": "X", "r": 8, "c": 10}, {"no": 2, "player": "O", "r": 4, "c": 10}, {"no": 3, "player": "X", "r": 4, "c": 7}, {"no": 4, "player": "O", "r": 8, "c": 11}, {"no": 5, "player": "X", "r": 5, "c": 7}, {"no": 6, "player": "O", "r": 6, "c": 8}, {"no": 7, "player": "X", "r": 6, "c": 7}, {"no": 8, "player": "O", "r": 7, "c": 7}, {"no": 9, "player": "X", "r": 5, "c": 9}, {"no": 10, "player": "O", "r": 3, "c": 7}, {"no": 11, "player": "X", "r": 5, "c": 8}, {"no": 12, "player": "O", "r": 5, "c": 6}, {"no": 13, "player": "X", "r": 4, "c": 9}, {"no": 14, "player": "O", "r": 3, "c": 10}, {"no": 15, "player": "X", "r": 6, "c": 9}, {"no": 16, "player": "O", "r": 7, "c": 10}, {"no": 17, "player": "X", "r": 3, "c": 9}, {"no": 18, "player": "O", "r": 7, "c": 9}, {"no": 19, "player": "X", "r": 2, "c": 9}], "moves_count": 19, "winner": 1, "elapsed": 17.38485288619995}, {"game": 5, "my_color": "X", "result": 2, "moves": [{"no": 1, "player": "X", "r": 4, "c": 3}, {"no": 2, "player": "O", "r": 8, "c": 5}, {"no": 3, "player": "X", "r": 8, "c": 6}, {"no": 4, "player": "O", "r": 10, "c": 9}, {"no": 5, "player": "X", "r": 7, "c": 6}, {"no": 6, "player": "O", "r": 6, "c": 6}, {"no": 7, "player": "X", "r": 6, "c": 5}, {"no": 8, "player": "O", "r": 5, "c": 4}, {"no": 9, "player": "X", "r": 7, "c": 7}, {"no": 10, "player": "O", "r": 6, "c": 8}, {"no": 11, "player": "X", "r": 7, "c": 5}, {"no": 12, "player": "O", "r": 7, "c": 4}, {"no": 13, "player": "X", "r": 9, "c": 7}, {"no": 14, "player": "O", "r": 6, "c": 4}, {"no": 15, "player": "X", "r": 4, "c": 4}, {"no": 16, "player": "O", "r": 9, "c": 6}, {"no": 17, "player": "X", "r": 10, "c": 7}, {"no": 18, "player": "O", "r": 8, "c": 7}, {"no": 19, "player": "X", "r": 4, "c": 5}, {"no": 20, "player": "O", "r": 4, "c": 6}, {"no": 21, "player": "X", "r": 5, "c": 2}, {"no": 22, "player": "O", "r": 5, "c": 5}, {"no": 23, "player": "X", "r": 7, "c": 3}, {"no": 24, "player": "O", "r": 5, "c": 7}, {"no": 25, "player": "X", "r": 7, "c": 9}, {"no": 26, "player": "O", "r": 7, "c": 8}, {"no": 27, "player": "X", "r": 4, "c": 2}, {"no": 28, "player": "O", "r": 4, "c": 1}, {"no": 29, "player": "X", "r": 10, "c": 8}, {"no": 30, "player": "O", "r": 11, "c": 9}, {"no": 31, "player": "X", "r": 5, "c": 3}, {"no": 32, "player": "O", "r": 10, "c": 5}, {"no": 33, "player": "X", "r": 11, "c": 4}, {"no": 34, "player": "O", "r": 6, "c": 9}], "moves_count": 34, "winner": 2, "elapsed": 28.292945623397827}, {"game": 6, "my_color": "O", "result": 2, "moves": [{"no": 1, "player": "X", "r": 7, "c": 5}, {"no": 2, "player": "O", "r": 5, "c": 6}, {"no": 3, "player": "X", "r": 3, "c": 11}, {"no": 4, "player": "O", "r": 3, "c": 7}, {"no": 5, "player": "X", "r": 4, "c": 7}, {"no": 6, "player": "O", "r": 3, "c": 6}, {"no": 7, "player": "X", "r": 4, "c": 6}, {"no": 8, "player": "O", "r": 4, "c": 5}, {"no": 9, "player": "X", "r": 3, "c": 4}, {"no": 10, "player": "O", "r": 4, "c": 8}, {"no": 11, "player": "X", "r": 3, "c": 8}, {"no": 12, "player": "O", "r": 5, "c": 9}, {"no": 13, "player": "X", "r": 6, "c": 10}, {"no": 14, "player": "O", "r": 5, "c": 7}, {"no": 15, "player": "X", "r": 5, "c": 8}, {"no": 16, "player": "O", "r": 2, "c": 7}, {"no": 17, "player": "X", "r": 5, "c": 4}, {"no": 18, "player": "O", "r": 2, "c": 6}, {"no": 19, "player": "X", "r": 1, "c": 5}, {"no": 20, "player": "O", "r": 2, "c": 9}, {"no": 21, "player": "X", "r": 2, "c": 10}, {"no": 22, "player": "O", "r": 1, "c": 8}, {"no": 23, "player": "X", "r": 0, "c": 9}, {"no": 24, "player": "O", "r": 3, "c": 10}, {"no": 25, "player": "X", "r": 4, "c": 11}, {"no": 26, "player": "O", "r": 5, "c": 11}, {"no": 27, "player": "X", "r": 2, "c": 5}, {"no": 28, "player": "O", "r": 3, "c": 9}, {"no": 29, "player": "X", "r": 1, "c": 9}, {"no": 30, "player": "O", "r": 4, "c": 12}, {"no": 31, "player": "X", "r": 4, "c": 4}, {"no": 32, "player": "O", "r": 6, "c": 4}, {"no": 33, "player": "X", "r": 1, "c": 4}, {"no": 34, "player": "O", "r": 2, "c": 4}, {"no": 35, "player": "X", "r": 1, "c": 6}, {"no": 36, "player": "O", "r": 1, "c": 3}, {"no": 37, "player": "X", "r": 4, "c": 3}, {"no": 38, "player": "O", "r": 0, "c": 7}, {"no": 39, "player": "X", "r": 5, "c": 2}], "moves_count": 39, "winner": 1, "elapsed": 43.72689914703369}, {"game": 7, "my_color": "X", "result": 2, "moves": [{"no": 1, "player": "X", "r": 3, "c": 10}, {"no": 2, "player": "O", "r": 11, "c": 8}, {"no": 3, "player": "X", "r": 11, "c": 5}, {"no": 4, "player": "O", "r": 11, "c": 9}, {"no": 5, "player": "X", "r": 11, "c": 7}, {"no": 6, "player": "O", "r": 10, "c": 9}, {"no": 7, "player": "X", "r": 9, "c": 9}, {"no": 8, "player": "O", "r": 10, "c": 8}, {"no": 9, "player": "X", "r": 10, "c": 10}, {"no": 10, "player": "O", "r": 11, "c": 11}, {"no": 11, "player": "X", "r": 11, "c": 10}, {"no": 12, "player": "O", "r": 12, "c": 10}, {"no": 13, "player": "X", "r": 13, "c": 11}, {"no": 14, "player": "O", "r": 12, "c": 9}, {"no": 15, "player": "X", "r": 12, "c": 8}, {"no": 16, "player": "O", "r": 13, "c": 9}, {"no": 17, "player": "X", "r": 14, "c": 9}, {"no": 18, "player": "O", "r": 10, "c": 12}, {"no": 19, "player": "X", "r": 9, "c": 13}, {"no": 20, "player": "O", "r": 14, "c": 8}], "moves_count": 20, "winner": 2, "elapsed": 47.165783643722534}, {"game": 8, "my_color": "O", "result": 2, "moves": [{"no": 1, "player": "X", "r": 6, "c": 8}, {"no": 2, "player": "O", "r": 11, "c": 3}, {"no": 3, "player": "X", "r": 3, "c": 10}, {"no": 4, "player": "O", "r": 7, "c": 8}, {"no": 5, "player": "X", "r": 5, "c": 9}, {"no": 6, "player": "O", "r": 7, "c": 7}, {"no": 7, "player": "X", "r": 6, "c": 10}, {"no": 8, "player": "O", "r": 7, "c": 9}, {"no": 9, "player": "X", "r": 7, "c": 10}, {"no": 10, "player": "O", "r": 5, "c": 10}, {"no": 11, "player": "X", "r": 6, "c": 9}, {"no": 12, "player": "O", "r": 6, "c": 7}, {"no": 13, "player": "X", "r": 7, "c": 11}, {"no": 14, "player": "O", "r": 4, "c": 8}, {"no": 15, "player": "X", "r": 8, "c": 11}, {"no": 16, "player": "O", "r": 5, "c": 8}, {"no": 17, "player": "X", "r": 6, "c": 11}, {"no": 18, "player": "O", "r": 6, "c": 12}, {"no": 19, "player": "X", "r": 5, "c": 11}, {"no": 20, "player": "O", "r": 4, "c": 11}, {"no": 21, "player": "X", "r": 9, "c": 11}], "moves_count": 21, "winner": 1, "elapsed": 51.496182441711426}, {"game": 9, "my_color": "X", "result": 1, "moves": [{"no": 1, "player": "X", "r": 4, "c": 5}, {"no": 2, "player": "O", "r": 9, "c": 10}, {"no": 3, "player": "X", "r": 4, "c": 3}, {"no": 4, "player": "O", "r": 4, "c": 9}, {"no": 5, "player": "X", "r": 4, "c": 4}, {"no": 6, "player": "O", "r": 4, "c": 6}, {"no": 7, "player": "X", "r": 4, "c": 2}, {"no": 8, "player": "O", "r": 4, "c": 1}, {"no": 9, "player": "X", "r": 3, "c": 5}, {"no": 10, "player": "O", "r": 4, "c": 8}, {"no": 11, "player": "X", "r": 5, "c": 5}, {"no": 12, "player": "O", "r": 4, "c": 10}, {"no": 13, "player": "X", "r": 4, "c": 7}, {"no": 14, "player": "O", "r": 6, "c": 5}, {"no": 15, "player": "X", "r": 3, "c": 3}, {"no": 16, "player": "O", "r": 4, "c": 11}, {"no": 17, "player": "X", "r": 4, "c": 12}, {"no": 18, "player": "O", "r": 6, "c": 6}, {"no": 19, "player": "X", "r": 1, "c": 5}, {"no": 20, "player": "O", "r": 2, "c": 5}, {"no": 21, "player": "X", "r": 2, "c": 4}, {"no": 22, "player": "O", "r": 5, "c": 1}, {"no": 23, "player": "X", "r": 0, "c": 6}], "moves_count": 23, "winner": 1, "elapsed": 54.95136785507202}, {"game": 10, "my_color": "O", "result": 2, "moves": [{"no": 1, "player": "X", "r": 10, "c": 8}, {"no": 2, "player": "O", "r": 10, "c": 9}, {"no": 3, "player": "X", "r": 8, "c": 8}, {"no": 4, "player": "O", "r": 3, "c": 4}, {"no": 5, "player": "X", "r": 9, "c": 7}, {"no": 6, "player": "O", "r": 9, "c": 8}, {"no": 7, "player": "X", "r": 8, "c": 7}, {"no": 8, "player": "O", "r": 8, "c": 6}, {"no": 9, "player": "X", "r": 7, "c": 9}, {"no": 10, "player": "O", "r": 10, "c": 6}, {"no": 11, "player": "X", "r": 7, "c": 7}, {"no": 12, "player": "O", "r": 6, "c": 7}, {"no": 13, "player": "X", "r": 9, "c": 9}, {"no": 14, "player": "O", "r": 6, "c": 6}, {"no": 15, "player": "X", "r": 11, "c": 7}, {"no": 16, "player": "O", "r": 10, "c": 7}, {"no": 17, "player": "X", "r": 12, "c": 6}, {"no": 18, "player": "O", "r": 13, "c": 5}, {"no": 19, "player": "X", "r": 8, "c": 10}], "moves_count": 19, "winner": 1, "elapsed": 58.38091230392456}];
+const all = document.getElementById('games');
+GAMES.forEach((g, gi) => {
+  const myWin = g.result === 1, myLoss = g.result === 2;
+  const resultText = myWin ? '我方胜' : (myLoss ? '我方负' : '和棋');
+  const cls = myWin ? 'win' : (myLoss ? 'loss' : 'draw');
+  const sec = document.createElement('section');
+  sec.className = 'game';
+  sec.innerHTML = `<div class="ghead"><h2>第 ${g.game} 局 · 我方执 ${g.my_color}</h2><span class="badge ${cls}">${resultText}</span></div>
+    <div class="layout">
+      <div>
+        <div class="board" id="board${gi}"></div>
+        <div class="controls">
+          <button id="prev${gi}">上一手</button>
+          <button id="next${gi}">下一手</button>
+          <button id="auto${gi}">自动回放</button>
+          <span class="status" id="status${gi}"></span>
+        </div>
+        <input type="range" id="range${gi}" min="0" max="${g.moves.length}" value="${g.moves.length}">
+        <div class="legend">黑色 = X，白色 = O。滑块可回到任意一手。</div>
+      </div>
+      <div>
+        <div class="moves" id="moves${gi}"></div>
+      </div>
+    </div>`;
+  all.appendChild(sec);
+  const boardEl = document.getElementById('board' + gi);
+  const cells = [];
+  for (let i = 0; i < 225; i++) {
+    const c = document.createElement('div');
+    c.className = 'cell';
+    boardEl.appendChild(c);
+    cells.push(c);
+  }
+  const status = document.getElementById('status' + gi);
+  const range = document.getElementById('range' + gi);
+  const movesEl = document.getElementById('moves' + gi);
+  let step = g.moves.length;
+  let timer = null;
+  function render(n) {
+    step = Math.max(0, Math.min(g.moves.length, n));
+    for (let i = 0; i < 225; i++) {
+      const old = cells[i].querySelector('.stone');
+      if (old) old.remove();
+    }
+    for (let i = 0; i < step; i++) {
+      const m = g.moves[i];
+      const d = document.createElement('div');
+      d.className = 'stone ' + (m.player === 'X' ? 'x' : 'o');
+      d.title = `第 ${m.no} 手 ${m.player} (${m.r},${m.c})`;
+      cells[m.r * 15 + m.c].appendChild(d);
+    }
+    status.textContent = step === 0 ? '开局前' : `第 ${step} 手：${g.moves[step-1].player} (${g.moves[step-1].r},${g.moves[step-1].c})`;
+    range.value = step;
+    movesEl.innerHTML = g.moves.map((m, i) => `<span class="${i < step ? 'cur' : ''}">${m.no}. ${m.player} (${m.r},${m.c})</span>`).join('');
+    const cur = movesEl.querySelector('.cur:last-child');
+    if (cur) cur.scrollIntoView({block:'nearest'});
+  }
+  range.oninput = () => { clearInterval(timer); timer = null; render(+range.value); };
+  document.getElementById('prev' + gi).onclick = () => { clearInterval(timer); timer = null; render(step - 1); };
+  document.getElementById('next' + gi).onclick = () => { clearInterval(timer); timer = null; render(step + 1); };
+  document.getElementById('auto' + gi).onclick = () => {
+    clearInterval(timer);
+    if (step >= g.moves.length) render(0);
+    timer = setInterval(() => {
+      if (step >= g.moves.length) { clearInterval(timer); timer = null; return; }
+      render(step + 1);
+    }, 500);
+  };
+  render(step);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,47 @@
+----- train -----
+loaded 1254 rows
+train=1003 test=251
+before training accuracy = 47.01%
+epoch   1  loss 0.7191  train_acc 67.60%  test_acc 68.13%
+epoch  10  loss 0.4017  train_acc 82.75%  test_acc 81.27%
+epoch  20  loss 0.3434  train_acc 88.93%  test_acc 82.87%
+epoch  30  loss 0.3089  train_acc 87.74%  test_acc 80.08%
+epoch  40  loss 0.2944  train_acc 90.53%  test_acc 82.87%
+epoch  50  loss 0.2981  train_acc 88.83%  test_acc 82.47%
+epoch  60  loss 0.2811  train_acc 90.03%  test_acc 84.86%
+epoch  70  loss 0.2753  train_acc 87.74%  test_acc 82.47%
+epoch  80  loss 0.2844  train_acc 91.53%  test_acc 82.07%
+after training accuracy = 82.07%
+improvement = +35.06%
+weights saved to data/weights.txt
+----- test -----
+
+A. before training (random weights)
+  sample 1: label=0  output=0.496  not best
+  sample 2: label=0  output=0.530  good move
+  sample 3: label=1  output=0.518  good move
+  sample 4: label=0  output=0.548  good move
+  sample 5: label=1  output=0.550  good move
+  accuracy = 47.0%
+
+B. after training
+  sample 1: label=0  output=0.611  good move
+  sample 2: label=0  output=0.672  good move
+  sample 3: label=1  output=0.856  good move
+  sample 4: label=0  output=0.000  not best
+  sample 5: label=1  output=0.630  good move
+  accuracy = 82.1%
+----- play -----
+20 games vs random: network wins 20, random wins 0, draw 0
+20 games: rule algorithm (black) wins 20, neural network (white) wins 0, draw 0
+----- net_pick -----
+candidate points = 40
+network picks (7,4), score = 0.870
+----- threat_diag -----
+X immediate winning points: 2
+  (7,4)
+  (7,9)
+O immediate winning points: 0
+Network (O) picks (7,4), score = 0.909
+X has two winning points: O can only block one.
+After O blocks one, X wins at the other.

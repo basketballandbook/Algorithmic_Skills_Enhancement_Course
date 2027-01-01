@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>🧭 AI 流水线 · 七个环节</title>
+<style>
+  :root{ --ink:#4a3b52; --ink-soft:#7a6a85; --paper:#fffdf8; }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft Yahei",system-ui,sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(circle at 12% 6%, #ffe3ec 0%, transparent 45%),
+      radial-gradient(circle at 88% 10%, #dff3ff 0%, transparent 42%),
+      radial-gradient(circle at 50% 100%, #e6fff5 0%, transparent 55%),
+      #fdf7f2;
+    min-height:100vh; padding:16px 13px 56px; overflow-x:hidden;
+  }
+  .deco{position:fixed;pointer-events:none;user-select:none;opacity:.5;font-size:26px;animation:float 7s ease-in-out infinite;z-index:0;}
+  @keyframes float{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-14px) rotate(4deg)}}
+
+  header{text-align:center;margin:4px 0 14px;position:relative;z-index:2;}
+  .mascot{font-size:46px;line-height:1;display:inline-block;animation:hop 1.9s ease-in-out infinite;filter:drop-shadow(0 5px 0 rgba(0,0,0,.05));}
+  @keyframes hop{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-9px) rotate(6deg)}}
+  h1{font-size:21px;margin:8px 0 6px;letter-spacing:.4px;font-weight:800;
+     background:linear-gradient(90deg,#ff7fa8,#a37cff,#39c6b0);-webkit-background-clip:text;background-clip:text;color:transparent;}
+  .sub{font-size:14.5px;color:var(--ink-soft);margin:0;line-height:1.7;}
+
+  .wrap{max-width:560px;margin:0 auto;position:relative;z-index:2;}
+
+  .tabs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:14px;}
+  .tabs a{font-size:13.5px;font-weight:800;padding:7px 11px;border-radius:999px;background:#fff;
+    border:2px solid #f0e6f2;color:#7a6a85;text-decoration:none;line-height:1.2;}
+  .tabs a.on{background:linear-gradient(135deg,#ff9dbb,#c79cff);color:#fff;border-color:#fff;
+    box-shadow:0 4px 10px rgba(200,150,210,.3);}
+  .tabs a.dim{opacity:.45;}
+
+  .panel{background:var(--paper);border:3px solid #fff;border-radius:26px;padding:15px 16px 16px;margin-bottom:14px;
+    box-shadow:0 10px 24px rgba(190,160,180,.20), 0 2px 0 #fff inset;}
+  .panel h2{font-size:17px;margin:0 0 11px;display:flex;align-items:center;gap:7px;}
+  .rule{display:flex;gap:9px;align-items:flex-start;margin-bottom:9px;font-size:15.5px;line-height:1.72;}
+  .rule:last-child{margin-bottom:0;}
+  .rule .q{flex:none;width:22px;height:22px;border-radius:9px;background:linear-gradient(150deg,#ffb0c6,#c79cff);
+    color:#fff;font-size:12.5px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-top:2px;}
+
+  .sec{display:flex;align-items:center;gap:9px;margin:22px 0 12px;position:relative;z-index:2;}
+  .sec .e{font-size:24px;}
+  .sec .t{font-size:17px;font-weight:800;color:#6b5a79;}
+  .sec .line{flex:1;height:3px;border-radius:3px;background:linear-gradient(90deg,#ffd9e6,#e5d6ff,transparent);}
+
+  .tech{background:var(--paper);border:3px solid #fff;border-radius:22px;padding:13px 14px 14px;margin-bottom:12px;
+    box-shadow:0 8px 20px rgba(190,160,180,.18);position:relative;overflow:hidden;}
+  .tech::before{content:'';position:absolute;left:0;top:0;bottom:0;width:7px;
+    background:linear-gradient(180deg,#ff9ec0,#c79cff);}
+  .tech:nth-child(3n)::before{background:linear-gradient(180deg,#7fd8bd,#46bfa0);}
+  .tech:nth-child(3n+2)::before{background:linear-gradient(180deg,#ffd07a,#f7ae4e);}
+
+  .th{display:flex;align-items:center;gap:8px;margin-bottom:9px;padding-left:4px;}
+  .th .n{flex:none;width:24px;height:24px;border-radius:9px;background:#2b2438;color:#fff;
+    font-size:13.5px;font-weight:800;display:flex;align-items:center;justify-content:center;}
+  .th .t{font-size:16.5px;font-weight:800;}
+  .th .hint{margin-left:auto;flex:none;font-size:11.5px;font-weight:800;color:#a292b3;white-space:nowrap;
+    background:#f6eefb;border-radius:8px;padding:2px 8px;}
+  /* 技巧卡默认只显示「编号 + 标题」，点一下展开整张卡 */
+  .tech .th{cursor:pointer;-webkit-tap-highlight-color:transparent;}
+  .tech.collapsed > *:not(.th){display:none;}
+  .tech.collapsed{padding-bottom:13px;margin-bottom:8px;cursor:pointer;}
+  .tech.collapsed::before{opacity:.55;}
+
+  .code{background:#2b2438;color:#dfe6f2;border-radius:13px;padding:11px 12px;margin-bottom:10px;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.85;
+    white-space:pre-wrap;word-break:break-word;overflow-x:auto;}
+  .code .c{color:#7fd6a4;}
+
+  .pylb{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:800;color:#fff;
+    background:linear-gradient(135deg,#39a86f,#2f9b7a);border-radius:8px;padding:3px 9px;margin:0 0 5px 2px;}
+  .py{background:#10241c;color:#d6f2e2;border-radius:13px;padding:11px 12px;margin-bottom:10px;
+    border-left:5px solid #39a86f;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.85;
+    white-space:pre-wrap;word-break:break-word;overflow-x:auto;}
+  .pylb.clickable{cursor:pointer;-webkit-tap-highlight-color:transparent;}
+  .py.collapsed{max-height:82px;overflow:hidden;position:relative;cursor:pointer;}
+  .py.collapsed::after{content:"";position:absolute;left:0;right:0;bottom:0;height:34px;
+    background:linear-gradient(180deg,rgba(16,36,28,0),#10241c 85%);pointer-events:none;}
+  .py .c{color:#7fd6a4;}
+  .py .k{color:#ffcf6b;}
+  /* ===== 内容可选中复制 + 代码块「复制」按钮 ===== */
+  .code,.py,.cpp,.cppnote,.pynote,.prob,.pcode,.pq,.pio,.pwhy,.tx,.line-row,.plainbox{-webkit-user-select:text;user-select:text;}
+  .code,.py,.cpp,.pcode{position:relative;}
+  .cpbtn{position:absolute;top:7px;right:8px;z-index:3;font-family:inherit;font-size:11px;font-weight:800;
+    line-height:1.7;padding:2px 8px;border:0;border-radius:8px;cursor:pointer;
+    color:#e9d7ff;background:rgba(255,255,255,.14);opacity:.6;}
+  .cpbtn:hover{opacity:1;background:rgba(255,255,255,.26);}
+  .pcode .cpbtn{color:#b8721c;background:rgba(240,161,46,.16);opacity:.75;}
+  .pcode .cpbtn:hover{background:rgba(240,161,46,.3);}
+  /* ===== 算法题块（Python 代码下面那块）===== */
+  .prolb{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:800;color:#fff;
+    background:linear-gradient(135deg,#f0a12e,#e2803a);border-radius:8px;padding:3px 9px;margin:2px 0 5px 2px;}
+  .prolb.clickable{cursor:pointer;-webkit-tap-highlight-color:transparent;}
+  .prob{background:#fff9ee;border:2px solid #ffe6c2;border-left:5px solid #f0a12e;border-radius:13px;
+    padding:10px 12px;margin-bottom:10px;font-size:13.5px;line-height:1.75;color:#5b4a33;}
+  .prob.collapsed{max-height:72px;overflow:hidden;position:relative;cursor:pointer;}
+  .prob.collapsed::after{content:"";position:absolute;left:0;right:0;bottom:0;height:32px;
+    background:linear-gradient(180deg,rgba(255,249,238,0),#fff9ee 85%);pointer-events:none;}
+  .prob .pq{white-space:pre-wrap;word-break:break-word;margin-bottom:8px;}
+  .prob .pio{white-space:pre-wrap;word-break:break-word;background:#fff3df;border-radius:10px;
+    padding:8px 10px;margin-bottom:8px;color:#6b5638;font-size:13px;}
+  .prob .pah{font-size:12px;font-weight:800;color:#b8721c;margin:2px 0 5px;}
+  .prob .pcode{background:#fffdf8;border:1.5px dashed #f0d3a8;border-radius:10px;padding:9px 10px;
+    margin-bottom:8px;color:#3f3327;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:12.5px;line-height:1.8;white-space:pre-wrap;word-break:break-word;overflow-x:auto;}
+  .prob .pcode .c{color:#0f8a5f;}
+  .prob .pwhy{white-space:pre-wrap;word-break:break-word;font-size:12.5px;color:#7a6448;
+    border-top:1.5px dashed #f0d3a8;padding-top:7px;}
+
+  /* ===== 通俗解释块（说人话版，默认折三行）===== */
+  .plainlb{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:800;color:#fff;
+    background:linear-gradient(135deg,#8a7bea,#5f8ff2);border-radius:8px;padding:3px 9px;margin:2px 0 5px 2px;}
+  .plainlb.clickable{cursor:pointer;-webkit-tap-highlight-color:transparent;}
+  .plainbox{background:#f5f2ff;border:2px solid #e3ddff;border-left:5px solid #8a7bea;border-radius:13px;
+    padding:10px 12px;margin-bottom:10px;font-size:13.5px;line-height:1.8;color:#4c4468;
+    word-break:break-word;}
+  .plainbox .pl-item{display:flex;gap:7px;align-items:flex-start;margin:3px 0;}
+  .plainbox .pl-item .pl-no{flex:none;width:19px;height:19px;border-radius:6px;background:#e3daff;
+    color:#6d5cc4;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-top:3px;}
+  .plainbox .pl-item .pl-tx{flex:1;}
+  .plainbox .pl-sub{margin:2px 0 2px 26px;color:#5b5380;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.75;}
+  .plainbox .pl-p{margin:3px 0;}
+  .plainbox .pl-gap{height:5px;}
+  .plainbox.collapsed{max-height:78px;overflow:hidden;position:relative;cursor:pointer;}
+  .plainbox.collapsed::after{content:"";position:absolute;left:0;right:0;bottom:0;height:32px;
+    background:linear-gradient(180deg,rgba(245,242,255,0),#f5f2ff 85%);pointer-events:none;}
+
+  /* ===== C++ 代码块（纯数组版，和 Python 块同款折叠）===== */
+  .cpplb{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:800;color:#fff;
+    background:linear-gradient(135deg,#4a90e2,#2f6fd0);border-radius:8px;padding:3px 9px;margin:0 0 5px 2px;}
+  .cpplb.clickable{cursor:pointer;-webkit-tap-highlight-color:transparent;}
+  .cpp{background:#101c2e;color:#dbe7f6;border-radius:13px;padding:11px 12px;margin-bottom:6px;
+    border-left:5px solid #4a90e2;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.85;
+    white-space:pre-wrap;word-break:break-word;overflow-x:auto;}
+  .cpp.collapsed{max-height:82px;overflow:hidden;position:relative;cursor:pointer;}
+  .cpp.collapsed::after{content:"";position:absolute;left:0;right:0;bottom:0;height:34px;
+    background:linear-gradient(180deg,rgba(16,28,46,0),#101c2e 85%);pointer-events:none;}
+  .cpp .c{color:#7fd6a4;}
+  .cpp .k{color:#ffcf6b;}
+  .cppnl{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:800;color:#fff;
+    background:linear-gradient(135deg,#7fa9e8,#5b8def);border-radius:8px;padding:3px 9px;margin:6px 0 5px 2px;}
+  .cppnl.clickable{cursor:pointer;-webkit-tap-highlight-color:transparent;}
+  .cppnote{background:#f2f7ff;border:2px solid #dbe7f9;border-left:5px solid #4a90e2;border-radius:13px;
+    padding:10px 12px;margin-bottom:10px;font-size:13.5px;line-height:1.8;color:#3f577a;
+    white-space:pre-wrap;word-break:break-word;}
+  .cppnote.collapsed{max-height:78px;overflow:hidden;position:relative;cursor:pointer;}
+  .cppnote.collapsed::after{content:"";position:absolute;left:0;right:0;bottom:0;height:32px;
+    background:linear-gradient(180deg,rgba(242,247,255,0),#f2f7ff 85%);pointer-events:none;}
+  /* ===== Python 答案的「写法说明」块（绿色系，和 C++ 说明块对称）===== */
+  .pynl{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:800;color:#fff;
+    background:linear-gradient(135deg,#5cc08f,#39a86f);border-radius:8px;padding:3px 9px;margin:6px 0 5px 2px;}
+  .pynl.clickable{cursor:pointer;-webkit-tap-highlight-color:transparent;}
+  .pynote{background:#f1fbf5;border:2px solid #d6f0e2;border-left:5px solid #39a86f;border-radius:13px;
+    padding:10px 12px;margin-bottom:10px;font-size:13.5px;line-height:1.8;color:#2f5a46;
+    white-space:pre-wrap;word-break:break-word;}
+  .pynote.collapsed{max-height:78px;overflow:hidden;position:relative;cursor:pointer;}
+  .pynote.collapsed::after{content:"";position:absolute;left:0;right:0;bottom:0;height:32px;
+    background:linear-gradient(180deg,rgba(241,251,245,0),#f1fbf5 85%);pointer-events:none;}
+  .prob .pah.cpp{color:#2f6fd0;}
+  .prob .pcode.cppc{background:#f7fbff;border-color:#cfe0f7;}
+  .prob .pcode.cppc .c{color:#0f7a8a;}
+
+  .line-row{display:flex;gap:8px;font-size:14.5px;line-height:1.7;margin-bottom:6px;align-items:flex-start;}
+  .line-row .lb{flex:none;font-size:11.5px;font-weight:800;color:#fff;border-radius:7px;padding:2px 7px;margin-top:2px;}
+  .pro .lb{background:#46bfa0;}
+  .con .lb{background:#ef7f7f;}
+  .used .lb{background:#6d8ef0;}
+  .line-row .tx{color:#5f5269;}
+  .used .tx{color:#4a5f8a;}
+
+  /* ===== AI 小练习：卡片后面的入口 + 弹出的整页小练习 ===== */
+  .aipromo{background:linear-gradient(160deg,#fffdf3,#fff4e0);border:3px solid #ffe3b8;border-radius:24px;
+    padding:14px 15px 15px;margin:4px 0 16px;box-shadow:0 8px 20px rgba(220,190,150,.22);}
+  .aipromo-t{font-size:15px;font-weight:800;color:#a86a1e;line-height:1.6;margin-bottom:7px;}
+  .aipromo-s{font-size:13px;color:#8a7350;line-height:1.7;margin-bottom:11px;}
+  .aibtn{width:100%;border:0;border-radius:18px;padding:13px;font-family:inherit;font-size:15.5px;font-weight:800;
+    color:#fff;background:linear-gradient(135deg,#ffb457,#f0a12e);cursor:pointer;
+    box-shadow:0 5px 0 #dda45f, 0 8px 18px rgba(220,170,110,.3);}
+  .aibtn:active{transform:translateY(3px);box-shadow:0 2px 0 #dda45f;}
+  .ai-overlay{position:fixed;inset:0;z-index:98;display:none;align-items:center;justify-content:center;
+    padding:14px;background:rgba(74,59,82,.55);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);}
+  .ai-overlay.show{display:flex;}
+  .ai-card{width:100%;max-width:560px;max-height:92vh;overflow:hidden;display:flex;flex-direction:column;
+    border-radius:30px;border:4px solid #fff;padding:16px 16px 12px;
+    background:linear-gradient(160deg,#fffdf6 0%,#fff6e8 60%,#fdf1e0 100%);
+    box-shadow:0 18px 44px rgba(90,60,110,.35);}
+  .ai-top{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex:none;}   /* 头部固定，✕ 一直挂在右上角 */
+  .ai-card #aiBody{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-right:3px;}
+  .ai-mode{font-size:15.5px;font-weight:800;color:#a86a1e;background:#fff;border-radius:999px;
+    padding:5px 13px;box-shadow:0 3px 0 #f3e1c6;}
+  .ai-x{margin-left:auto;border:0;width:34px;height:34px;border-radius:999px;cursor:pointer;
+    background:#fff;color:#c0a274;font-size:16px;font-weight:800;box-shadow:0 3px 0 #f3e1c6;font-family:inherit;}
+  .ai-x:active{transform:translateY(2px);}
+  .ai-card .aihead{font-size:15.5px;font-weight:800;color:#a86a1e;line-height:1.6;margin-bottom:10px;}
+
+  /* ===== AI 小练习（每 3 个知识点一个：真训练一个迷你神经网络）===== */
+  .aibox{background:linear-gradient(160deg,#fffdf3,#fff6e8);border:3px solid #ffe3b8;border-radius:24px;
+    padding:14px 15px 15px;margin:4px 0 16px;box-shadow:0 8px 20px rgba(220,190,150,.22);}
+  .aibox .aihead{font-size:15.5px;font-weight:800;color:#a86a1e;line-height:1.55;margin-bottom:9px;}
+  /* AI 小练习整块折叠：点标题展开，默认收起 */
+  .aibox .ailb{font-size:15px;font-weight:800;color:#a86a1e;line-height:1.6;cursor:pointer;
+    -webkit-tap-highlight-color:transparent;background:#fff;border-radius:16px;padding:11px 13px;
+    box-shadow:0 4px 12px rgba(220,190,150,.22);}
+  .aibox .aibody.collapsed > *{display:none;}
+  .aibox .aibody{padding-top:10px;}
+  .aibox .ailb2{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:800;color:#fff;
+    background:linear-gradient(135deg,#ffb457,#f0a12e);border-radius:8px;padding:3px 9px;margin:0 0 5px 2px;
+    cursor:pointer;-webkit-tap-highlight-color:transparent;}
+  .aibox .ainote{background:#fff;border:2px solid #ffe6c2;border-left:5px solid #f0a12e;border-radius:13px;
+    padding:10px 12px;margin-bottom:10px;font-size:13.5px;line-height:1.78;color:#5b4a33;
+    white-space:pre-wrap;word-break:break-word;}
+  .aibox .ainote.collapsed{max-height:78px;overflow:hidden;position:relative;cursor:pointer;}
+  .aibox .ainote.collapsed::after{content:"";position:absolute;left:0;right:0;bottom:0;height:32px;
+    background:linear-gradient(180deg,rgba(255,255,255,0),#fff 85%);pointer-events:none;}
+  .aibox .aibrief{background:#fff;border-radius:16px;padding:11px 12px;font-size:13.5px;line-height:1.78;
+    color:#5b4a33;white-space:pre-wrap;word-break:break-word;margin-bottom:9px;
+    box-shadow:0 4px 12px rgba(220,190,150,.18);}
+  .aibox .aiwatch{margin-top:10px;background:#fff8ec;border:2px dashed #f0d3a8;border-radius:14px;
+    padding:10px 12px;font-size:13px;line-height:1.78;color:#7a5b2e;white-space:pre-wrap;word-break:break-word;}
+
+  /* ===== 课后小练习：两个按钮 ===== */
+  .qzbtns{display:flex;gap:9px;margin:9px 0 4px;flex-wrap:wrap;}
+  .qzbtn{flex:1;min-width:132px;border:0;border-radius:16px;padding:11px 12px;cursor:pointer;
+    font-family:inherit;font-size:14.5px;font-weight:800;color:#fff;line-height:1.2;
+    box-shadow:0 5px 0 rgba(0,0,0,.10), 0 8px 16px rgba(190,160,200,.25);transition:.12s;}
+  .qzbtn span{font-size:11.5px;font-weight:800;opacity:.85;margin-left:4px;}
+  .qzbtn-tf{background:linear-gradient(135deg,#5ddc9b,#2fbf7a);}
+  .qzbtn-ab{background:linear-gradient(135deg,#7fb0ff,#5f7ef0);}
+  .qzbtn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.10);}
+
+  /* ===== 练习弹层（可爱卡通风）===== */
+  .qz-overlay{position:fixed;inset:0;z-index:99;display:none;align-items:center;justify-content:center;
+    padding:14px;background:rgba(74,59,82,.55);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);}
+  .qz-overlay.show{display:flex;}
+  .qz-card{width:100%;max-width:520px;max-height:92vh;overflow:hidden;display:flex;flex-direction:column;
+    position:relative;border-radius:30px;border:4px solid #fff;padding:16px 16px 12px;
+    background:linear-gradient(160deg,#fffdf6 0%,#ffeef7 45%,#eaf5ff 100%);
+    box-shadow:0 18px 44px rgba(90,60,110,.35);}
+  .qz-top{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex:none;}   /* 头部固定 */
+  .qz-card .qz-dots{flex:none;}
+  .qz-card #qzBody{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-right:3px;padding-bottom:6px;}
+  .qz-mode{font-size:15.5px;font-weight:800;color:#6b4fa8;background:#fff;border-radius:999px;
+    padding:5px 13px;box-shadow:0 3px 0 #e8dcf6;}
+  .qz-x{margin-left:auto;border:0;width:34px;height:34px;border-radius:999px;cursor:pointer;
+    background:#fff;color:#a48dbd;font-size:16px;font-weight:800;box-shadow:0 3px 0 #e8dcf6;font-family:inherit;}
+  .qz-x:active{transform:translateY(2px);}
+  .qz-dots{display:flex;gap:5px;justify-content:center;margin:2px 0 12px;flex-wrap:wrap;}
+  .qz-dot{width:9px;height:9px;border-radius:999px;background:#e6dbf5;}
+  .qz-dot.done{background:#7fd8bd;}
+  .qz-dot.now{background:#ff9ec0;transform:scale(1.35);}
+  .qz-mascot{text-align:center;font-size:46px;line-height:1;margin:2px 0 6px;}
+  .qz-mascot.big{font-size:64px;}
+  .qz-no{text-align:center;font-size:12.5px;font-weight:800;color:#b49fc4;margin-bottom:8px;}
+  .qz-q{background:#fff;border-radius:20px;padding:14px 15px;font-size:15px;line-height:1.75;color:#4a3b52;
+    box-shadow:0 6px 16px rgba(190,160,200,.22);margin-bottom:12px;}
+  .qz-opts{display:flex;flex-direction:column;gap:9px;}
+  .qz-opts.tf{flex-direction:row;}
+  .qz-opt{flex:1;display:flex;align-items:center;gap:9px;border:0;cursor:pointer;font-family:inherit;
+    border-radius:18px;padding:13px 14px;font-size:15px;font-weight:800;color:#5a4a6b;
+    background:#fff;box-shadow:0 5px 0 #ece2f7;transition:.12s;text-align:left;}
+  .qz-opts.tf .qz-opt{justify-content:center;font-size:17px;padding:16px 12px;}
+  .qz-opt .big{font-size:24px;}
+  .qz-opt .lbl{flex:none;width:26px;height:26px;border-radius:9px;background:linear-gradient(150deg,#ffb0c6,#c79cff);
+    color:#fff;font-size:13px;display:flex;align-items:center;justify-content:center;}
+  .qz-opt:active{transform:translateY(3px);box-shadow:0 2px 0 #ece2f7;}
+  .qz-opt.picked{background:#eef4ff;box-shadow:0 5px 0 #cfdcf7;color:#3f5fa8;}
+  .qz-opt.good{background:#e8fbf1;box-shadow:0 5px 0 #b6ecd0;color:#1e8b5e;}
+  .qz-opt.bad{background:#ffeef0;box-shadow:0 5px 0 #f7c9d0;color:#c34a5c;}
+  .qz-opt:disabled{cursor:default;}
+  .qz-confirm{margin-top:11px;width:100%;border:0;border-radius:18px;padding:13px;font-family:inherit;
+    font-size:15.5px;font-weight:800;color:#fff;background:linear-gradient(135deg,#ffa8c6,#c79cff);
+    box-shadow:0 5px 0 #d9b8e6;cursor:pointer;}
+  .qz-confirm:disabled{opacity:.45;cursor:default;box-shadow:0 5px 0 #e3d6ee;}
+  .qz-confirm.ready:active{transform:translateY(3px);box-shadow:0 2px 0 #d9b8e6;}
+  .qz-res{margin-top:12px;border-radius:20px;padding:12px 14px;font-size:14px;line-height:1.7;}
+  .qz-res.ok{background:#e8fbf1;border:2px solid #b6ecd0;color:#1c7f57;}
+  .qz-res.no{background:#fff1f3;border:2px solid #f8ccd3;color:#b7475a;}
+  .qz-res-h{font-size:16px;font-weight:800;margin-bottom:4px;}
+  .qz-next{margin-top:10px;width:100%;border:0;border-radius:16px;padding:12px;font-family:inherit;
+    font-size:15px;font-weight:800;color:#fff;background:linear-gradient(135deg,#7fb0ff,#5f7ef0);
+    box-shadow:0 5px 0 #b9cdf5;cursor:pointer;}
+  .qz-next:active{transform:translateY(3px);box-shadow:0 2px 0 #b9cdf5;}
+  .qz-done{text-align:center;padding:6px 4px 2px;}
+  .qz-score{font-size:34px;font-weight:800;color:#7b52c9;margin:6px 0 2px;}
+  .qz-stars{font-size:22px;letter-spacing:2px;margin-bottom:8px;}
+  .qz-msg{font-size:14.5px;line-height:1.8;color:#5f5269;margin-bottom:14px;}
+  .qz-btns2{display:flex;gap:9px;}
+  .qz-again,.qz-finish{flex:1;border:0;border-radius:16px;padding:13px;font-family:inherit;font-size:15px;
+    font-weight:800;cursor:pointer;}
+  .qz-again{background:#fff;color:#7b52c9;box-shadow:0 5px 0 #e8dcf6;}
+  .qz-finish{background:linear-gradient(135deg,#ff9dbb,#c79cff);color:#fff;box-shadow:0 5px 0 #d9b8e6;}
+  .qz-again:active,.qz-finish:active{transform:translateY(3px);}
+
+  .navrow{display:flex;gap:10px;margin-top:14px;}
+  .navrow a{flex:1;text-align:center;text-decoration:none;font-weight:800;font-size:15.5px;padding:13px;border-radius:18px;}
+  .navrow a.g{background:#fff;border:2.5px solid #eadff0;color:var(--ink-soft);}
+  .navrow a.m{background:linear-gradient(135deg,#ff9dbb,#c79cff);color:#fff;
+    box-shadow:0 7px 0 #d9b8e6, 0 10px 20px rgba(200,150,200,.28);}
+  .navrow a:active{transform:translateY(2px);}
+
+  .foot{text-align:center;font-size:14.5px;color:#7a6a85;line-height:1.8;margin:16px auto 0;max-width:520px;}
+</style>
+</head>
+<body>
+
+<div class="deco" style="left:5%;top:12%">☁️</div>
+<div class="deco" style="right:6%;top:6%;animation-delay:1.2s">✨</div>
+<div class="deco" style="left:7%;bottom:10%;animation-delay:2s">🌸</div>
+<div class="deco" style="right:6%;bottom:18%;animation-delay:.7s">🍬</div>
+
+<header>
+  <div class="mascot" id="emoji">🧼</div>
+  <h1 id="title">1 数据</h1>
+  <p class="sub" id="sub">清洗 · 标注 · 采样 · 增强 · 特征 · 切分 · 脱敏</p>
+</header>
+
+<div class="wrap">
+  <div class="tabs" id="tabs"></div>
+  <div class="panel" id="intro"></div>
+  <div id="body"></div>
+
+  <p class="foot" id="foot"></p>
+  <div class="navrow" id="nav"></div>
+</div>
+
+<div class="ai-overlay" id="aiOverlay">
+  <div class="ai-card">
+    <div class="ai-top">
+      <div class="ai-mode" id="aiMode">🤖 AI 小练习</div>
+      <button type="button" class="ai-x" id="aiClose">✕</button>
+    </div>
+    <div id="aiBody"></div>
+  </div>
+</div>
+
+<div class="qz-overlay" id="qzOverlay">
+  <div class="qz-card">
+    <div class="qz-top">
+      <div class="qz-mode" id="qzMode">✅ 判断练习</div>
+      <button type="button" class="qz-x" id="qzClose">✕</button>
+    </div>
+    <div class="qz-dots" id="qzDots"></div>
+    <div id="qzBody"></div>
+  </div>
+</div>
+
+<script src="stages.js"></script>
+<script>const STAGE_DATA = {};</script>
+<script src="stagesdata/s1.js"></script>
+<script src="stagesdata/s2.js"></script>
+<script src="stagesdata/s3.js"></script>
+<script src="stagesdata/s4.js"></script>
+<script src="stagesdata/s5.js"></script>
+<script src="stagesdata/s6.js"></script>
+<script src="stagesdata/s7.js"></script>
+<script src="stagesdata/s1b.js"></script>
+<script src="stagesdata/s2b.js"></script>
+<script src="stagesdata/s3b.js"></script>
+<script src="stagesdata/s4b.js"></script>
+<script src="stagesdata/s5b.js"></script>
+<script src="stagesdata/s6b.js"></script>
+<script src="stagesdata/s7b.js"></script>
+<script>var STAGE_PY = window.STAGE_PY || {};</script>
+<script src="stagespy/p1.js"></script>
+<script src="stagespy/p2.js"></script>
+<script src="stagespy/p3.js"></script>
+<script src="stagespy/p4.js"></script>
+<script src="stagespy/p5.js"></script>
+<script src="stagespy/p6.js"></script>
+<script src="stagespy/p7.js"></script>
+<script src="stagespy/p1b.js"></script>
+<script src="stagespy/p2b.js"></script>
+<script src="stagespy/p3b.js"></script>
+<script src="stagespy/p4b.js"></script>
+<script src="stagespy/p5b.js"></script>
+<script src="stagespy/p6b.js"></script>
+<script src="stagespy/p7b.js"></script>
+<script>var STAGE_AI = window.STAGE_AI || {};</script>
+<script src="stagesai/a1.js"></script>
+<script src="stagesai/a2.js"></script>
+<script src="stagesai/a3.js"></script>
+<script src="stagesai/a4.js"></script>
+<script src="stagesai/a5.js"></script>
+<script src="stagesai/a6.js"></script>
+<script src="stagesai/a7.js"></script>
+<script>var STAGE_QUIZ = window.STAGE_QUIZ || {};</script>
+<script src="stagesquiz/z1.js"></script>
+<script src="stagesquiz/z2.js"></script>
+<script src="stagesquiz/z3.js"></script>
+<script src="stagesquiz/z4.js"></script>
+<script src="stagesquiz/z5.js"></script>
+<script src="stagesquiz/z6.js"></script>
+<script src="stagesquiz/z7.js"></script>
+<script>var STAGE_CPP = window.STAGE_CPP || {};</script>
+<script src="stagescpp/c1.js"></script>
+<script src="stagescpp/c2.js"></script>
+<script src="stagescpp/c3.js"></script>
+<script src="stagescpp/c4.js"></script>
+<script src="stagescpp/c5.js"></script>
+<script src="stagescpp/c6.js"></script>
+<script src="stagescpp/c7.js"></script>
+<script>var STAGE_PROB = window.STAGE_PROB || {};</script>
+<script src="stagesprobs/q1.js"></script>
+<script src="stagesprobs/q2.js"></script>
+<script src="stagesprobs/q3.js"></script>
+<script src="stagesprobs/q4.js"></script>
+<script src="stagesprobs/q5.js"></script>
+<script src="stagesprobs/q6.js"></script>
+<script src="stagesprobs/q7.js"></script>
+<script>
+const params = new URLSearchParams(location.search);
+const want = parseInt(params.get('n') || '1', 10);
+const meta = STAGES.find(s => s.n === want) || STAGES[0];
+const data = STAGE_DATA[meta.n] || { groups: [] };
+// 把增量文件里追加的分组合并进来（没有增量也不报错）
+if (window.__STAGE_EXTRA && window.__STAGE_EXTRA[meta.n] && window.__STAGE_EXTRA[meta.n].length) {
+  data.groups = data.groups.concat(window.__STAGE_EXTRA[meta.n]);
+}
+const ready = n => !!STAGE_DATA[n];
+
+document.title = 'AI 流水线 · ' + meta.t;
+document.getElementById('emoji').textContent = meta.e;
+document.getElementById('title').textContent = meta.n + ' ' + meta.t;
+document.getElementById('sub').textContent = meta.sub;
+
+document.getElementById('tabs').innerHTML = STAGES.map(s =>
+  '<a href="stage.html?n=' + s.n + '"' + (s.n === meta.n ? ' class="on"' : (ready(s.n) ? '' : ' class="dim"')) + '>' +
+  s.n + ' ' + s.t + '</a>').join('');
+
+document.getElementById('intro').innerHTML =
+  '<h2>📍 这一环在流水线里干什么</h2>' +
+  meta.intro.map((x, i) => '<div class="rule"><div class="q">' + (i + 1) + '</div><div>' + x + '</div></div>').join('');
+
+const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+function pyBlock(stage, no) {
+  var code = pyOf(stage, no);
+  if (!code) return '';
+  var lines = code.split('\n').length;
+  var fold = lines > 4;                       // 超过 4 行才折叠，太短没必要
+  var head = '🐍 真代码 · Python（共 ' + lines + ' 行）';
+  return '<div class="pylb' + (fold ? ' clickable' : '') + '" data-head="' + head + '">' + head +
+         (fold ? '（点一下展开）' : '') + '</div>' +
+         '<div class="py' + (fold ? ' collapsed' : '') + '">' + codeHTML(code) + '</div>';
+}
+
+function pyOf(stage, no) {
+  var t = window.STAGE_PY && window.STAGE_PY[stage];
+  return (t && t[no]) || '';
+}
+
+/* C++ 答案块：用 STL（cin/cout + string + vector），和 Python 块一样默认折叠；下面再挂一个「写法说明」 */
+function cppBlock(stage, no) {
+  var c = cppOf(stage, no);
+  if (!c || !c.code) return '';
+  var lines = c.code.split('\n').length;
+  var fold = lines > 4;
+  var head = '🔧 C++ 答案 · 可直接编译运行（共 ' + lines + ' 行，cin/cout + string + vector）';
+  var out = '<div class="cpplb' + (fold ? ' clickable' : '') + '" data-head="' + head + '">' + head +
+            (fold ? '（点一下展开）' : '') + '</div>' +
+            '<div class="cpp' + (fold ? ' collapsed' : '') + '">' + cppCodeHTML(c.code) + '</div>';
+  if (c.note) {
+    var nhead = '📝 C++ 写法说明';
+    out += '<div class="cppnl clickable" data-head="' + nhead + '">' + nhead + '（点一下展开）</div>' +
+           '<div class="cppnote collapsed">' + esc(c.note) + '</div>';
+  }
+  return out;
+}
+
+function cppOf(stage, no) {
+  var t = window.STAGE_CPP && window.STAGE_CPP[stage];
+  return (t && t[no]) || null;
+}
+
+/* 题目块：只放「题目 + 输入输出格式 + 数据范围 + 样例」，答案单独成块放在后面 */
+function probBlock(stage, no) {
+  var p = probOf(stage, no);
+  if (!p) return '';
+  var body = '<div class="pq">' + esc(p.q) + '</div>' +
+             '<div class="pio">' + esc(p.io) + '</div>';
+  var head = '🧩 题目 · ' + p.t;
+  return '<div class="prolb clickable" data-title="' + esc(p.t) + '" data-head="' + esc(head) + '">' +
+         esc(head) + '（点一下展开）</div>' +
+         '<div class="prob collapsed">' + body + '</div>';
+}
+
+/* Python 答案块：答案代码 + 「Python 写法说明」+ 对应技巧 / 易错 / 复杂度 */
+function pyAnsBlock(stage, no) {
+  var p = probOf(stage, no);
+  if (!p || !p.sol) return '';
+  var lines = p.sol.split('\n').length;
+  var fold = lines > 4;
+  var head = '🐍 Python 答案 · 可直接运行（共 ' + lines + ' 行）';
+  var out = '<div class="pylb' + (fold ? ' clickable' : '') + '" data-head="' + head + '">' +
+            head + (fold ? '（点一下展开）' : '') + '</div>' +
+            '<div class="py' + (fold ? ' collapsed' : '') + '">' + codeHTML(p.sol) + '</div>';
+  if (p.pynote) {
+    var nhead = '📝 Python 写法说明';
+    out += '<div class="pynl clickable" data-head="' + nhead + '">' + nhead + '（点一下展开）</div>' +
+           '<div class="pynote collapsed">' + esc(p.pynote) + '</div>';
+  }
+  return out;
+}
+
+/* 题目的「对应技巧 / 易错 / 复杂度」：语言无关，放在答案后面，始终显示 */
+function whyBlock(stage, no) {
+  var p = probOf(stage, no);
+  if (!p || !p.why) return '';
+  return '<div class="pwhy">' + esc(p.why) + '</div>';
+}
+
+function probOf(stage, no) {
+  var t = window.STAGE_PROB && window.STAGE_PROB[stage];
+  return (t && t[no]) || null;
+}
+
+/* 通俗解释块：用大白话把这个技巧讲一遍，默认折成三行
+   支持两种写法：
+     · 以 ①②③… 开头的行 → 渲染成一条一条的列表项（编号带底色）
+     · 行首有缩进的行     → 渲染成缩进的补充行（比如数字小例子）
+   老的三段式纯文字也照样正常显示（当普通段落） */
+function plainRows(text) {
+  return String(text || '').trim().split('\n').map(function (line) {
+    if (!line.trim()) return '<div class="pl-gap"></div>';          // 空行：留一点间距
+    var trimmed = line.replace(/^[ \t]+/, '');
+    var m = trimmed.match(/^([①②③④⑤⑥⑦⑧⑨⑩])/);
+    if (m) {
+      return '<div class="pl-item"><span class="pl-no">' + m[1] + '</span><div class="pl-tx">' +
+             esc(trimmed.slice(1).replace(/^[ \t]+/, '')) + '</div></div>';
+    }
+    if (/^[ \t]/.test(line)) return '<div class="pl-sub">' + esc(trimmed) + '</div>';   // 缩进行的例子
+    return '<div class="pl-p">' + esc(trimmed) + '</div>';                              // 普通段落
+  }).join('');
+}
+
+function plainBlock(it) {
+  var t = String((it && it.plain) || '').trim();
+  if (!t) return '';
+  var head = '🗣️ 通俗解释 · 说人话版（点一下展开）';
+  return '<div class="plainlb clickable" data-head="' + head + '">' + head + '</div>' +
+         '<div class="plainbox collapsed">' + plainRows(t) + '</div>';
+}
+
+/* ===== AI 小练习：挂在每 3 个知识点后面，真训练一个迷你神经网络 ===== */
+function aiBlock(stage, n) {
+  var list = (window.STAGE_AI && window.STAGE_AI[stage]) || [];
+  var hit = null;
+  for (var i = 0; i < list.length; i++) if (list[i].after === n) hit = list[i];
+  if (!hit) return '';
+  // 卡片里只放一个入口：🤖 练习N · 训练什么（短标签），点了才弹出整页小练习
+  var no = hit.no || '';
+  var shortName = hit.short || '';
+  return '<div class="aipromo">' +
+    '<div class="aipromo-t">🤖 练习' + no + ' · ' + esc(shortName) + '</div>' +
+    '<button type="button" class="aibtn" data-stage="' + stage + '" data-no="' + n + '">🚀 打开 AI 小练习</button>' +
+  '</div>';
+}
+
+/* 弹出整页小练习：标题 + 训练内容说明 + 训练代码 + 运行结果 + 通俗解释（每一块都能折叠） */
+function aiOpen(stage, after) {
+  var list = (window.STAGE_AI && window.STAGE_AI[stage]) || [];
+  var hit = null;
+  for (var i = 0; i < list.length; i++) if (list[i].after === after) hit = list[i];
+  if (!hit) return;
+  var lines = String(hit.code || '').split('\n').length;
+  var bhead = '📋 训练内容说明（这道题在训练什么）';
+  var chead = '🔧 训练代码 · C++（共 ' + lines + ' 行，纯数组手写）';
+  var ohead = '🖨️ 运行结果（训练前后对比）';
+  var phead = '🗣️ 通俗解释 · 这个预测器在预测什么';
+  document.getElementById('aiMode').textContent = '🤖 练习' + (hit.no || '') + ' · ' + (hit.short || '');
+  document.getElementById('aiBody').innerHTML =
+    (hit.plain ? '<div class="plainlb clickable" data-head="' + phead + '">' + phead + '（点一下展开）</div>' +
+                 '<div class="plainbox collapsed">' + plainRows(hit.plain) + '</div>' : '') +
+    '<div class="cppnl clickable" data-head="' + bhead + '">' + bhead + '（点一下展开）</div>' +
+    '<div class="cppnote collapsed">' + esc(hit.brief) + '</div>' +
+    '<div class="cpplb clickable" data-head="' + chead + '">' + chead + '（点一下展开）</div>' +
+    '<div class="cpp collapsed">' + cppCodeHTML(hit.code) + '</div>' +
+    '<div class="cppnl clickable" data-head="' + ohead + '">' + ohead + '（点一下展开）</div>' +
+    '<div class="cppnote collapsed">' + esc(hit.output) + '</div>';
+  document.getElementById('aiOverlay').classList.add('show');
+}
+
+function aiClose() {
+  document.getElementById('aiOverlay').classList.remove('show');
+}
+
+/* 弹层里的折叠逻辑（弹层在 #body 外面，所以要单独挂一个监听） */
+function aiFoldClick(t) {
+  var lb = t.closest && t.closest('.cpplb.clickable, .cppnl.clickable, .pynl.clickable, .plainlb.clickable');
+  var box = null;
+  if (lb) {
+    box = lb.nextElementSibling;
+  } else {
+    var cur = t.closest && t.closest('.cpp, .cppnote, .pynote, .plainbox');
+    if (cur) {
+      var prev = cur.previousElementSibling;
+      if (prev && prev.classList && (prev.classList.contains('cpplb') || prev.classList.contains('cppnl') ||
+          prev.classList.contains('pynl') || prev.classList.contains('plainlb'))) { box = cur; lb = prev; }
+    }
+  }
+  if (!box) return false;
+  var folded = box.classList.toggle('collapsed');
+  lb.textContent = (lb.getAttribute('data-head') || '') + (folded ? '（点一下展开）' : '（点一下收起）');
+  return true;
+}
+
+document.getElementById('aiOverlay').addEventListener('click', function (e) {
+  var t = e.target;
+  if (t.closest('#aiClose') || t.id === 'aiOverlay') { aiClose(); return; }
+  aiFoldClick(t);
+});
+
+/* ===== 课后小练习：两个按钮 + 卡通弹层（判断 10 题 / 选择 10 题）===== */
+function quizOf(stage, no) {
+  var t = window.STAGE_QUIZ && window.STAGE_QUIZ[stage];
+  return (t && t[no]) || null;
+}
+
+function quizButtons(stage, no) {
+  var q = quizOf(stage, no);
+  if (!q) return '';
+  var out = '<div class="qzbtns">';
+  if (q.tf && q.tf.length) {
+    out += '<button type="button" class="qzbtn qzbtn-tf" data-stage="' + stage + '" data-no="' + no +
+           '" data-mode="tf">✅ 判断练习<span>' + q.tf.length + ' 题</span></button>';
+  }
+  if (q.ab && q.ab.length) {
+    out += '<button type="button" class="qzbtn qzbtn-ab" data-stage="' + stage + '" data-no="' + no +
+           '" data-mode="ab">🎯 选择练习<span>' + q.ab.length + ' 题</span></button>';
+  }
+  out += '</div>';
+  return out;
+}
+
+var QZ = { mode: null, list: [], i: 0, right: 0, stage: 0, no: 0 };
+var QZ_MASCOT = ['🐣','🐼','🦊','🐨','🐯','🐧','🐹','🦄','🐳','🐝'];
+
+function qzOpen(stage, no, mode) {
+  var q = quizOf(stage, no);
+  if (!q) return;
+  QZ.stage = stage; QZ.no = no; QZ.mode = mode;
+  QZ.list = (mode === 'tf' ? q.tf : q.ab) || [];
+  QZ.i = 0; QZ.right = 0;
+  document.getElementById('qzMode').textContent = (mode === 'tf' ? '✅ 判断练习' : '🎯 选择练习');
+  document.getElementById('qzOverlay').classList.add('show');
+  qzRender();
+}
+
+function qzClose() {
+  document.getElementById('qzOverlay').classList.remove('show');
+}
+
+function qzRender() {
+  var n = QZ.list.length, dots = '';
+  for (var k = 0; k < n; k++) {
+    dots += '<span class="qz-dot' + (k < QZ.i ? ' done' : (k === QZ.i ? ' now' : '')) + '"></span>';
+  }
+  document.getElementById('qzDots').innerHTML = dots;
+  if (QZ.i >= n) { qzResult(); return; }
+  var it = QZ.list[QZ.i];
+  var body = '<div class="qz-mascot">' + QZ_MASCOT[QZ.i % 10] + '</div>' +
+             '<div class="qz-no">第 ' + (QZ.i + 1) + ' / ' + n + ' 题</div>' +
+             '<div class="qz-q">' + esc(it.q) + '</div>';
+  if (QZ.mode === 'tf') {
+    body += '<div class="qz-opts tf">' +
+      '<button type="button" class="qz-opt" data-v="1"><span class="big">✅</span><span>对</span></button>' +
+      '<button type="button" class="qz-opt" data-v="0"><span class="big">❌</span><span>错</span></button>' +
+      '</div>';
+  } else {
+    body += '<div class="qz-opts ab">' +
+      '<button type="button" class="qz-opt" data-v="A"><span class="lbl">A</span><span>' + esc(it.A) + '</span></button>' +
+      '<button type="button" class="qz-opt" data-v="B"><span class="lbl">B</span><span>' + esc(it.B) + '</span></button>' +
+      '</div>';
+  }
+  body += '<div id="qzFeed"></div>';
+  document.getElementById('qzBody').innerHTML = body;
+}
+
+function qzAnswer(v) {
+  var it = QZ.list[QZ.i];
+  var ok = (QZ.mode === 'tf') ? ((v === '1') === !!it.a) : (v === it.a);
+  if (ok) QZ.right++;
+  var opts = document.querySelectorAll('#qzBody .qz-opt');
+  for (var i = 0; i < opts.length; i++) {
+    opts[i].disabled = true;
+    var val = opts[i].getAttribute('data-v');
+    var isRight = (QZ.mode === 'tf') ? ((val === '1') === !!it.a) : (val === it.a);
+    opts[i].classList.remove('picked');
+    if (isRight) opts[i].classList.add('good');
+    else if (val === v) opts[i].classList.add('bad');
+  }
+  document.getElementById('qzFeed').innerHTML =
+    '<div class="qz-res ' + (ok ? 'ok' : 'no') + '">' +
+      '<div class="qz-res-h">' + (ok ? '🎉 答对啦！' : '😵 差点意思～') + '</div>' +
+      '<div>' + esc(it.why) + '</div>' +
+      '<button type="button" class="qz-next" id="qzNext">' +
+        (QZ.i + 1 >= QZ.list.length ? '看结果 🏁' : '下一题 →') + '</button>' +
+    '</div>';
+}
+
+function qzResult() {
+  var n = QZ.list.length, r = QZ.right;
+  var star = r >= 10 ? '⭐⭐⭐⭐⭐' : (r >= 8 ? '⭐⭐⭐⭐' : (r >= 6 ? '⭐⭐⭐' : (r >= 4 ? '⭐⭐' : '⭐')));
+  var msg = r === 10 ? '满分！这个概念你已经拿下了 🏆'
+          : (r >= 8 ? '很棒！基本懂了，再刷一遍就熟了 🌟'
+          : (r >= 6 ? '还行，错的几题回头看一眼通俗解释就好 💪'
+          : '别急，回去把通俗解释再读一遍，然后再来 🐣'));
+  document.getElementById('qzDots').innerHTML = '';
+  document.getElementById('qzBody').innerHTML =
+    '<div class="qz-done">' +
+      '<div class="qz-mascot big">' + (r >= 8 ? '🏆' : (r >= 6 ? '🌟' : '🐣')) + '</div>' +
+      '<div class="qz-score">' + r + ' / ' + n + '</div>' +
+      '<div class="qz-stars">' + star + '</div>' +
+      '<div class="qz-msg">' + msg + '</div>' +
+      '<div class="qz-btns2">' +
+        '<button type="button" class="qz-again" id="qzAgain">🔁 再来一次</button>' +
+        '<button type="button" class="qz-finish" id="qzFinish">好啦，关闭 ✨</button>' +
+      '</div>' +
+    '</div>';
+}
+
+document.getElementById('qzOverlay').addEventListener('click', function (e) {
+  var t = e.target;
+  if (t.closest('#qzClose') || t.closest('.qz-finish') || t.id === 'qzOverlay') { qzClose(); return; }
+  if (t.closest('#qzAgain')) { qzOpen(QZ.stage, QZ.no, QZ.mode); return; }
+  if (t.closest('#qzNext')) { QZ.i++; qzRender(); return; }
+  var opt = t.closest('.qz-opt');
+  if (opt && !opt.disabled) { qzAnswer(opt.getAttribute('data-v')); return; }
+});
+
+
+/* C++ 的注释是 // 开头（Python 是 #），所以单独写一个着色函数 */
+function cppCodeHTML(src) {
+  return esc(src).split('\n').map(line => {
+    const p = line.indexOf('//');
+    return '<span>' + (p >= 0 ? line.slice(0, p) : line) + '</span>' +
+           (p >= 0 ? '<span class="c">' + line.slice(p) + '</span>' : '');
+  }).join('\n');
+}
+
+function codeHTML(src) {
+  return esc(src).split('\n').map(line => {
+    const p = line.indexOf('#');
+    return '<span>' + (p >= 0 ? line.slice(0, p) : line) + '</span>' +
+           (p >= 0 ? '<span class="c">' + line.slice(p) + '</span>' : '');
+  }).join('\n');
+}
+
+if (!data.groups.length) {
+  document.getElementById('body').innerHTML =
+    '<div class="panel" style="text-align:center;color:#b3a7bb;font-size:15.5px;line-height:2;">' +
+    '✍️ 这一环正在编写，稍后回来看看</div>';
+} else {
+  document.getElementById('body').innerHTML = data.groups.map(g => {
+    const cards = g.items.map(it => (
+      (function () {
+        // it.cppOnly = true 的技巧是「只练 C++」的，不显示 Python 那一套（答案 / 说明 / 工程版代码）
+        const noPy = !!it.cppOnly;
+        return '<div class="tech collapsed">' +
+        '<div class="th"><div class="n">' + it.n + '</div><div class="t">' + it.t + '</div>' +
+          '<span class="hint">点一下展开</span></div>' +
+        '<div class="code">' + codeHTML(it.code || '') + '</div>' +
+        '<div class="line-row pro"><span class="lb">优点</span><span class="tx">' + it.pro + '</span></div>' +
+        '<div class="line-row con"><span class="lb">缺点</span><span class="tx">' + it.con + '</span></div>' +
+        '<div class="line-row used"><span class="lb">用在哪</span><span class="tx">' + it.used + '</span></div>' +
+        plainBlock(it) +
+        quizButtons(meta.n, it.n) +
+        probBlock(meta.n, it.n) +
+        cppBlock(meta.n, it.n) +
+        (noPy ? '' : pyAnsBlock(meta.n, it.n)) +
+        whyBlock(meta.n, it.n) +
+        (noPy ? '' : pyBlock(meta.n, it.n)) +
+      '</div>' + aiBlock(meta.n, it.n);
+      })()
+    )).join('');
+    return '<div class="sec"><div class="e">' + g.e + '</div><div class="t">' + g.t + '</div><div class="line"></div></div>' + cards;
+  }).join('');
+}
+
+/* ===== 复制与选择：块内文字可拖选；代码块右上角有「复制」 ===== */
+function blockText(el) {
+  var clone = el.cloneNode(true);
+  var b = clone.querySelector('.cpbtn');
+  if (b) b.parentNode.removeChild(b);
+  return clone.textContent.replace(/\n{3,}/g, '\n\n').trim();
+}
+function flash(btn, ok) {
+  if (!btn.getAttribute('data-label')) btn.setAttribute('data-label', btn.textContent);
+  btn.textContent = ok ? '已复制 ✓' : '复制失败';
+  setTimeout(function () { btn.textContent = btn.getAttribute('data-label'); }, 1200);
+}
+function fallbackCopy(txt, btn) {
+  var ta = document.createElement('textarea');
+  ta.value = txt;
+  ta.style.position = 'fixed'; ta.style.top = '-1000px';
+  document.body.appendChild(ta);
+  ta.select();
+  var ok = false;
+  try { ok = document.execCommand('copy'); } catch (err) {}
+  document.body.removeChild(ta);
+  flash(btn, ok);
+}
+function copyFrom(btn) {
+  var txt = blockText(btn.parentNode);
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(function () { flash(btn, true); },
+                                            function () { fallbackCopy(txt, btn); });
+  } else {
+    fallbackCopy(txt, btn);
+  }
+}
+function addCopyButtons() {
+  var blocks = document.querySelectorAll('#body .code, #body .py, #body .cpp, #body .pcode');
+  for (var i = 0; i < blocks.length; i++) {
+    var b = blocks[i];
+    if (b.querySelector('.cpbtn')) continue;
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'cpbtn';
+    btn.textContent = '⧉ 复制';
+    b.appendChild(btn);
+  }
+}
+addCopyButtons();
+
+document.getElementById('body').addEventListener('click', function (e) {
+  var t = e.target;
+
+  /* ⓪ 点「复制」按钮：只复制，不折叠 */
+  var cp = t.closest && t.closest('.cpbtn');
+  if (cp) { copyFrom(cp); return; }
+
+  /* ⓪ 点「打开 AI 小练习」按钮：弹出整页小练习 */
+  var abtn = t.closest && t.closest('.aibtn');
+  if (abtn) {
+    aiOpen(Number(abtn.getAttribute('data-stage')), Number(abtn.getAttribute('data-no')));
+    return;
+  }
+
+  /* ⓪ 点「判断练习 / 选择练习」按钮：打开练习弹层（不折叠卡片） */
+  var qbtn = t.closest && t.closest('.qzbtn');
+  if (qbtn) {
+    qzOpen(Number(qbtn.getAttribute('data-stage')), Number(qbtn.getAttribute('data-no')), qbtn.getAttribute('data-mode'));
+    return;
+  }
+
+  /* ⓪ 用户刚拖选过文字：不要折叠，否则一松手内容就收起来，选中的东西白选 */
+  var sel = window.getSelection ? String(window.getSelection()) : '';
+  if (sel && sel.trim()) return;
+
+  /* ① Python 代码块：点标签或点代码本体都能折/展 */
+  var lb = t.closest && t.closest('.pylb.clickable');
+  var py = null;
+  if (lb) {
+    py = lb.nextElementSibling;              // 点标签：找它下面的代码块
+  } else if (t.closest && t.closest('.py')) {
+    var cand = t.closest('.py');
+    var sib = cand.previousElementSibling;
+    if (sib && sib.classList && sib.classList.contains('pylb')) {
+      py = cand; lb = sib;
+    }
+  }
+  if (py && py.classList.contains('py')) {
+    var folded = py.classList.toggle('collapsed');
+    var head = lb.getAttribute('data-head') || '';
+    var total = (head.match(/共 (\d+) 行/) || [])[1] || '';
+    var base = head || ('🐍 真代码 · Python（共 ' + total + ' 行）');
+    lb.textContent = base + (folded ? '（点一下展开）' : '（点一下收起）');
+    return;
+  }
+
+  /* ①.4 AI 小练习：整块折叠 + 「训练内容说明」折叠 */
+  var alb = t.closest && t.closest('.ailb.clickable, .ailb2.clickable');
+  var abox = null;
+  if (alb) {
+    abox = alb.nextElementSibling;
+  } else {
+    var acur = t.closest && t.closest('.aibody, .ainote');
+    if (acur) {
+      var aprev = acur.previousElementSibling;
+      if (aprev && aprev.classList && (aprev.classList.contains('ailb') || aprev.classList.contains('ailb2'))) {
+        abox = acur; alb = aprev;
+      }
+    }
+  }
+  if (abox) {
+    var afold = abox.classList.toggle('collapsed');
+    alb.textContent = (alb.getAttribute('data-head') || '') + (afold ? '（点一下展开）' : '（点一下收起）');
+    return;
+  }
+
+  /* ①.5 C++ 代码块 / C++ 写法说明：和 Python 块同一套折叠逻辑 */
+  var glb = t.closest && t.closest('.cpplb.clickable, .cppnl.clickable, .pynl.clickable');
+  var gbox = null;
+  if (glb) {
+    gbox = glb.nextElementSibling;                 // 点标签：找它下面那个框
+  } else {
+    var gcur = t.closest && t.closest('.cpp, .cppnote, .pynote');
+    if (gcur) {
+      var gprev = gcur.previousElementSibling;
+      if (gprev && gprev.classList && (gprev.classList.contains('cpplb') || gprev.classList.contains('cppnl') || gprev.classList.contains('pynl'))) {
+        gbox = gcur; glb = gprev;
+      }
+    }
+  }
+  if (gbox) {
+    var gfolded = gbox.classList.toggle('collapsed');
+    glb.textContent = (glb.getAttribute('data-head') || '') + (gfolded ? '（点一下展开）' : '（点一下收起）');
+    return;
+  }
+
+  /* ② 算法题块：同样的折叠逻辑 */
+  var plb = t.closest && t.closest('.prolb.clickable');
+  var box = null;
+  if (plb) {
+    box = plb.nextElementSibling;
+  } else if (t.closest && t.closest('.prob')) {
+    var pc = t.closest('.prob');
+    var ps = pc.previousElementSibling;
+    if (ps && ps.classList && ps.classList.contains('prolb')) {
+      box = pc; plb = ps;
+    }
+  }
+  if (box && box.classList.contains('prob')) {
+    var folded2 = box.classList.toggle('collapsed');
+    var ptitle = plb.getAttribute('data-title') || '';
+    var pbase = plb.getAttribute('data-head') || ('🧩 题目 · ' + ptitle);
+    plb.textContent = pbase + (folded2 ? '（点一下展开）' : '（点一下收起）');
+    return;
+  }
+
+  /* ②.5 通俗解释块：折叠逻辑和算法题块一致 */
+  var ulb = t.closest && t.closest('.plainlb.clickable');
+  var ubox = null;
+  if (ulb) {
+    ubox = ulb.nextElementSibling;
+  } else if (t.closest && t.closest('.plainbox')) {
+    var ucur = t.closest('.plainbox');
+    var uprev = ucur.previousElementSibling;
+    if (uprev && uprev.classList && uprev.classList.contains('plainlb')) {
+      ubox = ucur; ulb = uprev;
+    }
+  }
+  if (ubox && ubox.classList.contains('plainbox')) {
+    var ufolded = ubox.classList.toggle('collapsed');
+    ulb.textContent = '🗣️ 通俗解释 · 说人话版' + (ufolded ? '（点一下展开）' : '（点一下收起）');
+    return;
+  }
+
+  /* ③ 技巧卡整体折叠：收着的时候点卡片任意处展开；展开后点标题行收起 */
+  var card = t.closest && t.closest('.tech');
+  if (card) {
+    if (card.classList.contains('collapsed')) {
+      card.classList.remove('collapsed');
+      cardHint(card, true);
+    } else if (t.closest && t.closest('.th')) {
+      card.classList.add('collapsed');
+      cardHint(card, false);
+    }
+  }
+});
+
+/* 卡片右上角那个小标签的文字 */
+function cardHint(card, open) {
+  var h = card.querySelector('.th .hint');
+  if (h) h.textContent = open ? '点一下收起' : '点一下展开';
+}
+
+document.getElementById('foot').innerHTML = meta.foot;
+
+const idx = STAGES.findIndex(s => s.n === meta.n);
+const prev = STAGES[idx - 1], next = STAGES[idx + 1];
+document.getElementById('nav').innerHTML =
+  (prev ? '<a class="g" href="stage.html?n=' + prev.n + '">← ' + prev.n + ' ' + prev.t + '</a>'
+        : '<a class="g" href="../N4 算法总结/loops.html">← 回到循环题型</a>') +
+  (next ? '<a class="m" href="stage.html?n=' + next.n + '">' + next.n + ' ' + next.t + ' →</a>'
+        : '<a class="m" href="stage.html?n=1">回到第 1 环</a>');
+</script>
+
+</body>
+</html>
