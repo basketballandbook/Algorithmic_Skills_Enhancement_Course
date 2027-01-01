@@ -1,0 +1,183 @@
+======================================================================
+SOUCE: 中级1整理房间.sb3
+STAGE costumes: 背景1, Bedroom 1
+STAGE vars: 我的变量=0
+STAGE broadcasts: 开始, 玩具, 铅笔, 完成
+SPRITES (5): 独角兽, 苹果, 玩具, 铅笔, 角色1
+  - 独角兽 | x=-151 y=-75 size=50 dir=90 visible=True costumes=unicorn vars=
+  - 苹果 | x=-32 y=76 size=60 dir=90 visible=False costumes=apple vars=
+  - 玩具 | x=-59.00000000000001 y=50 size=40 dir=90 visible=False costumes=keyboard-a,keyboard-b vars=
+  - 铅笔 | x=-5 y=60.99999999999999 size=30 dir=90 visible=False costumes=pencil-a,pencil-b vars=
+  - 角色1 | x=48 y=61 size=100 dir=-90 visible=True costumes=造型1 vars=
+  OPCODES: operator_gt(12), operator_and(9), motion_gotoxy(7), event_whenbroadcastreceived(7), looks_hide(7), looks_show(6), operator_random(6), motion_xposition(6), motion_yposition(6), event_whenflagclicked(5), event_broadcast(4), event_whenthisspriteclicked(3), control_forever(3), motion_goto(3), motion_goto_menu(3), control_if(3), pen_stamp(3), control_stop(3), motion_pointindirection(3), control_repeat(3), procedures_call(3), looks_sayforsecs(2), motion_movesteps(2), control_wait(2)
+======================================================================
+SOUCE: 中级2寻路.sb3
+STAGE costumes: 背景1, 背景2
+STAGE vars: 我的变量=0, 左=0, 右=1
+STAGE broadcasts: 
+SPRITES (1): Beetle
+  - Beetle | x=-210.5185571716871 y=139.03097771339222 size=60 dir=-6 visible=True costumes=beetle vars=
+  OPCODES: data_setvariableto(6), event_whenflagclicked(4), control_forever(3), control_if_else(3), operator_equals(3), sensing_coloristouchingcolor(2), control_if(2), motion_turnright(2), control_stop(2), motion_gotoxy(1), motion_pointindirection(1), pen_clear(1), pen_penDown(1), operator_and(1), motion_movesteps(1), motion_turnleft(1), sensing_touchingcolor(1), looks_sayforsecs(1)
+======================================================================
+SOUCE: 中级3程序作画.sb3
+STAGE costumes: 背景1, Blue Sky
+STAGE vars: 我的变量=0
+STAGE broadcasts: 1
+SPRITES (3): 角色1, 角色2, 角色3
+  - 角色1 | x=-189.00000000000006 y=130.0304586490454 size=100 dir=98 visible=False costumes=造型1 vars=
+  - 角色2 | x=139.00000000000009 y=-11.999999999999972 size=100 dir=-98 visible=True costumes=造型1 vars=
+  - 角色3 | x=128 y=-124 size=100 dir=90 visible=True costumes=造型1 vars=
+  OPCODES: control_repeat(5), motion_turnleft(3), motion_turnright(3), event_whenflagclicked(2), looks_hide(2), pen_clear(2), motion_gotoxy(2), motion_pointindirection(2), pen_setPenColorToColor(2), pen_setPenSizeTo(2), pen_penDown(2), motion_movesteps(2), pen_penUp(2), pen_stamp(2), operator_random(2), event_broadcast(1), event_whenbroadcastreceived(1), control_repeat_until(1), motion_changeyby(1), operator_gt(1), motion_yposition(1), control_forever(1), control_wait(1), looks_show(1)
+======================================================================
+SOUCE: 中级4贪吃蛇.sb3
+STAGE costumes: 背景1, 背景2
+STAGE vars: 我的变量=0, 分数=2, 豆豆=1
+STAGE broadcasts: 
+SPRITES (3): 角色1, 角色2, 角色3
+  - 角色1 | x=-124 y=-108 size=100 dir=0 visible=True costumes=造型1 vars=
+  - 角色2 | x=-124 y=-108 size=100 dir=90 visible=True costumes=造型1 vars=
+  - 角色3 | x=36 y=28 size=100 dir=90 visible=False costumes=造型1 vars=
+  OPCODES: control_if(9), sensing_keypressed(8), sensing_keyoptions(8), control_forever(7), event_whenflagclicked(5), motion_pointindirection(5), control_wait(5), data_setvariableto(4), operator_random(4), looks_show(3), motion_gotoxy(3), operator_or(3), control_create_clone_of(3), control_create_clone_of_menu(3), control_delete_this_clone(3), operator_equals(2), control_start_as_clone(2), operator_divide(2), motion_movesteps(1), looks_sayforsecs(1), control_stop(1), motion_glideto(1), motion_glideto_menu(1), operator_lt(1)
+======================================================================
+SOUCE: 中级5小猫寻宝.sb3
+STAGE costumes: 背景1, 背景2
+STAGE vars: 我的变量=0, 礼物=0, 时间=52
+STAGE broadcasts: 
+SPRITES (3): 角色1, Ghost, Gift
+  - 角色1 | x=10 y=80 size=50 dir=180 visible=True costumes=造型1,造型2 vars=
+  - Ghost | x=-53 y=-86 size=30 dir=90 visible=True costumes=ghost-a,ghost-b,ghost-c,ghost-d vars=
+  - Gift | x=-63 y=-105 size=30 dir=90 visible=False costumes=gift-a,gift-b vars=
+  OPCODES: event_whenflagclicked(7), operator_random(7), control_forever(6), motion_pointindirection(5), control_wait(5), motion_gotoxy(4), control_if(4), event_whenkeypressed(4), motion_ifonedgebounce(4), sound_play(4), sound_sounds_menu(4), looks_switchcostumeto(3), looks_costume(3), sensing_touchingobject(3), sensing_touchingobjectmenu(3), operator_or(2), sensing_touchingcolor(2), motion_changeyby(2), motion_changexby(2), data_setvariableto(2), data_changevariableby(2), operator_gt(2), sensing_timer(2), control_delete_this_clone(2)
+======================================================================
+SOUCE: 中级6太空旅行.sb3
+STAGE costumes: 背景1, Stars
+STAGE vars: 我的变量=0, 时间=13, 清除陨石=0
+STAGE broadcasts: 重生
+SPRITES (3): 秘密武器, 飞船, 陨石
+  - 秘密武器 | x=81.89459889568643 y=-103.07395744650624 size=100 dir=-179 visible=True costumes=potion-a,potion-b,potion-c vars=
+  - 飞船 | x=-123 y=75 size=60 dir=90 visible=True costumes=muffin-a,muffin-b vars=
+  - 陨石 | x=46.013134532866694 y=-36.56177824981958 size=100 dir=-48.00000000000003 visible=False costumes=earth vars=
+  OPCODES: operator_random(9), control_wait(7), control_if(7), control_repeat(5), event_whenflagclicked(4), looks_hide(4), looks_show(4), control_forever(4), sensing_keypressed(4), sensing_keyoptions(4), motion_gotoxy(3), data_setvariableto(3), motion_pointindirection(3), motion_movesteps(2), motion_ifonedgebounce(2), sensing_touchingobject(2), sensing_touchingobjectmenu(2), event_whenbroadcastreceived(2), motion_changeyby(2), motion_changexby(2), control_create_clone_of(2), control_create_clone_of_menu(2), looks_sayforsecs(2), operator_equals(2)
+======================================================================
+SOUCE: 中级7主谓宾.sb3
+STAGE costumes: 背景1
+STAGE vars: 我的变量=0, 次数=3, 数字1=4, 数字3=1, 数字2=2
+STAGE broadcasts: 数字1, 发送1, 数字2, 发送2, 数字3
+SPRITES (6): 角色1, Glow-1, Glow-2, Glow-3, Glow-4, Glow-5
+  - 角色1 | x=0.9999999999999876 y=-51 size=100 dir=90 visible=True costumes=造型1,造型2 vars=
+  - Glow-1 | x=109 y=73 size=100 dir=90 visible=True costumes=Glow-1 vars=
+  - Glow-2 | x=-153 y=-39.000000000000014 size=100 dir=90 visible=True costumes=Glow-2 vars=
+  - Glow-3 | x=124 y=-59 size=100 dir=90 visible=True costumes=Glow-3 vars=
+  - Glow-4 | x=-119 y=68 size=100 dir=90 visible=True costumes=Glow-4 vars=
+  - Glow-5 | x=2.000000000000014 y=96 size=100 dir=105 visible=True costumes=Glow-5 vars=
+  OPCODES: operator_and(30), event_whenbroadcastreceived(17), data_setvariableto(16), control_forever(16), control_if(16), operator_equals(16), data_addtolist(15), sensing_touchingobject(15), sensing_touchingobjectmenu(15), sensing_mousedown(15), data_changevariableby(15), event_broadcast(13), control_repeat(10), looks_changeeffectby(10), event_whenthisspriteclicked(10), control_wait(8), looks_sayforsecs(5), motion_turnright(5), motion_turnleft(5), procedures_definition(3), procedures_prototype(3), data_deletealloflist(3), data_itemoflist(3), procedures_call(3)
+======================================================================
+SOUCE: 中级8打靶游戏.sb3
+STAGE costumes: 背景1, Desert
+STAGE vars: 我的变量=0, 分数=6, 生命=-1, 选择=3
+STAGE broadcasts: 
+SPRITES (4): 角色1, 角色2, 角色3, 角色4
+  - 角色1 | x=-129 y=-148 size=100 dir=90 visible=True costumes=造型1 vars=
+  - 角色2 | x=-129 y=-117 size=100 dir=-46 visible=True costumes=造型1 vars=
+  - 角色3 | x=-206 y=-128 size=100 dir=90 visible=False costumes=造型1,造型2 vars=
+  - 角色4 | x=-118.99999999999997 y=6.999999999999986 size=100 dir=90 visible=False costumes=造型1,造型2,造型3,造型4,造型5 vars=
+  OPCODES: control_forever(6), event_whenflagclicked(5), control_if(5), data_changevariableby(4), control_delete_this_clone(4), sensing_mousedown(3), data_setvariableto(3), looks_switchcostumeto(3), looks_costume(3), looks_gotofrontback(2), control_wait(2), looks_hide(2), operator_random(2), looks_show(2), operator_equals(2), motion_changexby(2), operator_gt(2), motion_xposition(2), operator_and(2), sensing_touchingobject(2), sensing_touchingobjectmenu(2), motion_gotoxy(1), sensing_mousex(1), motion_turnright(1)
+======================================================================
+SOUCE: 中级9钓鱼大作战.sb3
+STAGE costumes: 背景1, 背景2
+STAGE vars: 我的变量=0, 倒计时=0, 鱼=14, 状态=1
+STAGE broadcasts: 
+SPRITES (7): Penguin, 角色1, 鱼竿, 鱼线, 鱼钩, Fish, Fish2
+  - Penguin | x=148 y=99 size=60 dir=90 visible=True costumes=penguin-a,penguin-b,penguin-c vars=
+  - 角色1 | x=167 y=59.00000000000001 size=100 dir=90 visible=True costumes=造型1 vars=
+  - 鱼竿 | x=92.99999999999997 y=112 size=100 dir=90 visible=True costumes=造型1 vars=
+  - 鱼线 | x=63 y=134 size=100 dir=90 visible=True costumes=造型1 vars=
+  - 鱼钩 | x=60 y=2 size=100 dir=90 visible=True costumes=造型1 vars=
+  - Fish | x=165 y=-136.99999999999997 size=100 dir=90 visible=False costumes=fish-a,fish-b,fish-c,fish-d vars=
+  - Fish2 | x=31.68849458364309 y=-12.376476730918384 size=100 dir=90 visible=False costumes=fish-a,fish-b,fish-c,fish-d vars=
+  OPCODES: operator_random(10), control_forever(7), motion_gotoxy(6), control_wait(6), control_if(6), event_whenflagclicked(5), data_setvariableto(4), sensing_touchingobject(4), sensing_touchingobjectmenu(4), control_delete_this_clone(4), data_changevariableby(3), operator_equals(3), operator_gt(3), operator_join(2), control_repeat_until(2), motion_changeyby(2), operator_or(2), motion_yposition(2), looks_hide(2), control_create_clone_of(2), control_create_clone_of_menu(2), control_start_as_clone(2), looks_changeeffectby(2), looks_setsizeto(2)
+======================================================================
+SOUCE: 1迷宫游戏.sb3
+STAGE costumes: 背景1, 背景2, Xy-grid
+STAGE vars: 我的变量=0
+STAGE broadcasts: 
+SPRITES (2): Crab, 角色1
+  - Crab | x=182.75630900480502 y=85.5709458340282 size=30 dir=0.3290743165869685 visible=True costumes=crab-a,crab-b vars=
+  - 角色1 | x=180.00000000000003 y=-86 size=100 dir=-65 visible=True costumes=造型1 vars=
+  OPCODES: control_if(3), event_whenflagclicked(2), control_forever(2), sensing_touchingcolor(2), looks_sayforsecs(2), control_stop(2), motion_pointindirection(1), sensing_distanceto(1), sensing_distancetomenu(1), operator_gt(1), motion_pointtowards(1), motion_pointtowards_menu(1), motion_movesteps(1), sensing_touchingobject(1), sensing_touchingobjectmenu(1), operator_or(1), motion_gotoxy(1), motion_turnright(1)
+======================================================================
+SOUCE: 2猜数字.sb3
+STAGE costumes: 背景1, Blue Sky
+STAGE vars: 我的变量=0, 数字=1, 次数=3
+STAGE broadcasts: 
+SPRITES (1): Frog
+  - Frog | x=-46.999999999999986 y=-44.000000000000014 size=100 dir=90 visible=True costumes=frog vars=
+  OPCODES: looks_sayforsecs(5), control_if(3), sensing_answer(3), data_setvariableto(2), operator_join(2), event_whenflagclicked(1), looks_show(1), operator_random(1), control_repeat(1), sensing_askandwait(1), data_changevariableby(1), operator_equals(1), operator_gt(1), operator_lt(1), control_stop(1)
+======================================================================
+SOUCE: 初级3爬杆比赛.sb3
+STAGE costumes: 背景1, 背景2
+STAGE vars: 我的变量=0, a=10, b=1
+STAGE broadcasts: 
+SPRITES (2): Apple, Butterfly 1
+  - Apple | x=96 y=164 size=100 dir=90 visible=True costumes=apple vars=
+  - Butterfly 1 | x=-107 y=-93 size=100 dir=90 visible=True costumes=butterfly1-a,butterfly1-b,butterfly1-c vars=
+  OPCODES: control_if(3), operator_join(3), event_whenflagclicked(2), motion_gotoxy(2), control_forever(2), motion_changeyby(2), operator_gt(2), motion_yposition(2), looks_sayforsecs(2), control_stop(2), data_setvariableto(2), operator_random(2), operator_equals(2), sensing_answer(2), operator_add(2), control_wait(1), control_repeat_until(1), sensing_askandwait(1)
+======================================================================
+SOUCE: 初级4疯狂金币.sb3
+STAGE costumes: 背景1, Blue Sky
+STAGE vars: 我的变量=0, 得分=0, 丢分=6
+STAGE broadcasts: 
+SPRITES (4): Convertible 2, Button4, Button5, 角色1
+  - Convertible 2 | x=-20 y=-121 size=100 dir=90 visible=True costumes=convertible 3,convertible 2 vars=
+  - Button4 | x=-76.00000000000001 y=-22.000000000000014 size=100 dir=90 visible=False costumes=button4-a,button4-b vars=
+  - Button5 | x=33 y=-14.000000000000007 size=100 dir=90 visible=True costumes=button5-a,button5-b vars=
+  - 角色1 | x=-0.9999999999999751 y=-163 size=100 dir=90 visible=False costumes=造型1 vars=
+  OPCODES: control_if(7), control_forever(6), event_whenflagclicked(5), looks_show(4), operator_gt(3), looks_hide(3), looks_switchcostumeto(2), looks_costume(2), sensing_keypressed(2), sensing_keyoptions(2), motion_changexby(2), data_setvariableto(2), control_stop(2), data_changevariableby(2), control_delete_this_clone(2), motion_gotoxy(1), control_create_clone_of(1), control_create_clone_of_menu(1), control_wait(1), control_start_as_clone(1), motion_goto(1), motion_goto_menu(1), motion_sety(1), motion_changeyby(1)
+======================================================================
+SOUCE: 初级5变魔术.sb3
+STAGE costumes: 背景1, Spotlight
+STAGE vars: 我的变量=0, 出现=1
+STAGE broadcasts: 开始
+SPRITES (8): Drum-snare, Apple, Bananas, Butterfly 1, Cake, Convertible, Food Truck, Magic Wand
+  - Drum-snare | x=6.000000000000007 y=-33 size=100 dir=90 visible=True costumes=drum-snare-a,drum-snare-b vars=
+  - Apple | x=4 y=82 size=30 dir=90 visible=False costumes=apple vars=
+  - Bananas | x=7 y=-20 size=30 dir=90 visible=False costumes=bananas vars=
+  - Butterfly 1 | x=8 y=-15 size=30 dir=90 visible=False costumes=butterfly1-a,butterfly1-b,butterfly1-c vars=
+  - Cake | x=8 y=-16 size=25 dir=90 visible=False costumes=cake-a,cake-b vars=
+  - Convertible | x=7 y=-17 size=20 dir=90 visible=False costumes=convertible vars=
+  - Food Truck | x=7 y=-16 size=10 dir=90 visible=False costumes=Food Truck-a,Food Truck-b,Food Truck-c vars=
+  - Magic Wand | x=46 y=9 size=100 dir=90 visible=True costumes=magicwand vars=
+  OPCODES: looks_hide(12), looks_show(8), motion_gotoxy(7), control_wait(7), event_whenbroadcastreceived(6), looks_gotofrontback(6), control_forever(6), control_if(6), operator_equals(6), control_repeat(6), motion_changeyby(6), control_stop(6), event_whenflagclicked(3), data_setvariableto(2), motion_pointindirection(1), event_whenthisspriteclicked(1), motion_turnright(1), motion_turnleft(1), operator_random(1), event_broadcast(1)
+======================================================================
+SOUCE: 初级6砖块游戏.sb3
+STAGE costumes: 背景1, Slopes
+STAGE vars: 我的变量=0, 分数=7, x=-164, y=-99
+STAGE broadcasts: 开始
+SPRITES (4): Ball, 角色1, 角色2, 角色3
+  - Ball | x=-53.550755592668594 y=123.83238904840758 size=100 dir=-50 visible=True costumes=ball-a,ball-b,ball-c,ball-d,ball-e vars=
+  - 角色1 | x=-74 y=-164 size=100 dir=90 visible=True costumes=造型1 vars=
+  - 角色2 | x=136 y=-39 size=100 dir=90 visible=False costumes=造型1 vars=
+  - 角色3 | x=-6.000000000000028 y=21.999999999999996 size=100 dir=90 visible=False costumes=造型1 vars=
+  OPCODES: control_if(6), control_forever(4), data_setvariableto(4), event_whenbroadcastreceived(3), sensing_touchingobject(3), sensing_touchingobjectmenu(3), data_changevariableby(3), motion_gotoxy(2), motion_pointindirection(2), looks_sayforsecs(2), control_stop(2), sensing_keypressed(2), sensing_keyoptions(2), motion_changexby(2), event_whenflagclicked(2), control_repeat(2), looks_show(2), looks_hide(2), operator_random(1), control_wait(1), motion_movesteps(1), motion_ifonedgebounce(1), operator_lt(1), motion_yposition(1)
+======================================================================
+SOUCE: 初级7小猫跳圈.sb3
+STAGE costumes: 背景1, Hay Field
+STAGE vars: 我的变量=0, 生命=1, 分数=6, 跳=-13
+STAGE broadcasts: 开始
+SPRITES (4): Cat, Crystal, 角色1, 角色2
+  - Cat | x=-86 y=-97 size=60 dir=90 visible=True costumes=cat-a,cat-b vars=
+  - Crystal | x=-21 y=-122 size=100 dir=90 visible=False costumes=crystal-a,crystal-b vars=
+  - 角色1 | x=205 y=-52 size=100 dir=90 visible=False costumes=造型1 vars=
+  - 角色2 | x=36 y=28 size=100 dir=90 visible=False costumes=造型1 vars=
+  OPCODES: control_forever(9), control_if(9), event_whenbroadcastreceived(5), event_whenflagclicked(4), looks_show(4), motion_changexby(4), control_wait(4), motion_gotoxy(3), sensing_keypressed(3), sensing_keyoptions(3), data_changevariableby(3), data_setvariableto(3), operator_lt(3), looks_hide(3), control_delete_this_clone(3), looks_sayforsecs(2), control_stop(2), control_create_clone_of(2), control_create_clone_of_menu(2), control_start_as_clone(2), motion_xposition(2), sensing_touchingcolor(1), looks_nextcostume(1), motion_changeyby(1)
+======================================================================
+SOUCE: 初级8汽车大战.sb3
+STAGE costumes: 背景1, Stars
+STAGE vars: 我的变量=0, 分数=3
+STAGE broadcasts: 
+SPRITES (4): Convertible 2, Convertible, Food Truck, Star
+  - Convertible 2 | x=-90 y=-132 size=100 dir=90 visible=True costumes=convertible 3 vars=
+  - Convertible | x=82.00000000000001 y=-160 size=20 dir=90 visible=False costumes=convertible vars=
+  - Food Truck | x=-5.000000000000025 y=119.99999999999999 size=20 dir=90 visible=False costumes=Food Truck-a,Food Truck-b,Food Truck-c vars=
+  - Star | x=-76 y=-123 size=100 dir=90 visible=False costumes=star vars=
+  OPCODES: control_if(10), control_forever(8), sensing_touchingobject(7), sensing_touchingobjectmenu(7), control_wait(6), control_delete_this_clone(6), event_whenflagclicked(5), motion_gotoxy(4), operator_random(4), control_create_clone_of(3), control_create_clone_of_menu(3), control_start_as_clone(3), looks_show(3), motion_changeyby(3), looks_hide(3), sensing_keypressed(2), sensing_keyoptions(2), motion_changexby(2), operator_or(2), looks_sayforsecs(2), control_stop(2), operator_lt(2), motion_yposition(2), data_changevariableby(2)

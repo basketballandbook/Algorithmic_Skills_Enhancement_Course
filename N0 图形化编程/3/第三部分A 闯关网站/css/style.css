@@ -1,0 +1,706 @@
+/* ============================================================
+   Python 画图闯关 · 第 1–5 课
+   整体风格：浅蓝天空 + 草地，圆角卡片，大字号（投影友好）
+   ============================================================ */
+
+*{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --ink:#2b3a2f;
+  --ink-2:#5d7361;
+  --card:#fffdf6;
+  --green:#5fb84a;
+  --green-d:#3f8a2f;
+  --green-l:#eaf8e3;
+  --red:#e8615a;
+  --red-d:#c03a34;
+  --red-l:#ffedeb;
+  --blue:#4a9fdf;
+  --yellow:#ffc93c;
+  --gold:#e0a800;
+  --shadow:0 10px 0 rgba(0,0,0,.09), 0 18px 38px rgba(0,0,0,.15);
+}
+
+html,body{height:100%}
+body{
+  font-family:"PingFang SC","Microsoft YaHei","Hiragino Sans GB",system-ui,sans-serif;
+  color:var(--ink);
+  background:#bfe8ff;
+  overflow:hidden;
+  -webkit-font-smoothing:antialiased;
+  /* 全站默认不可选中（防连点按钮时误拖选区）；内容文字在下面单独放开 */
+  user-select:none;
+}
+button{font-family:inherit;cursor:pointer;border:none}
+input{font-family:inherit}
+
+/* ================= 内容文字可以被选中、复制 =================
+   原来 body 上写了 user-select:none，连讲解和题目里的字也选不中了。
+   参照 N1 python课程闯关 的做法，这里只放开「内容区 #stage」，
+   顶栏 / 小伙伴 / 背景仍然不可选，免得点按钮时误拖出一片选区。 */
+#stage, #stage *{
+  -webkit-user-select:text;
+  -moz-user-select:text;
+  user-select:text;
+}
+#stage input, #stage textarea{
+  -webkit-user-select:auto;
+  -moz-user-select:auto;
+  user-select:auto;
+}
+#hud, #buddy, #sky{
+  -webkit-user-select:none;
+  -moz-user-select:none;
+  user-select:none;
+}
+
+/* ================= 背景 ================= */
+#sky{position:fixed;inset:0;z-index:0}
+#sky svg{width:100%;height:100%;display:block}
+.rays{transform-origin:1120px 120px;animation:spin 44s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.cloud-a{animation:drift 62s linear infinite}
+.cloud-b{animation:drift 88s linear infinite;animation-delay:-25s}
+.cloud-c{animation:drift 108s linear infinite;animation-delay:-60s}
+@keyframes drift{
+  from{transform:translateX(-300px)}
+  to{transform:translateX(1700px)}
+}
+
+/* ================= 顶栏 ================= */
+#hud{
+  position:fixed;top:0;left:0;right:0;z-index:20;
+  display:flex;align-items:center;gap:14px;
+  padding:9px 16px;
+  background:linear-gradient(180deg,rgba(255,255,255,.94),rgba(255,255,255,.62));
+  backdrop-filter:blur(8px);
+  border-bottom:2px solid rgba(255,255,255,.85);
+  font-weight:800;
+}
+#hud .home{
+  background:#eef4ea;color:#3f6b4a;font-weight:900;font-size:14px;
+  padding:8px 14px;border-radius:12px;box-shadow:0 3px 0 #d3e2cd;
+}
+#hud .home:active{transform:translateY(2px);box-shadow:none}
+#hud .title{font-size:15px;color:#3f6b4a;min-width:150px}
+#hud .bar{flex:1;height:14px;border-radius:99px;background:#dbe7d8;overflow:hidden;max-width:460px}
+#hud .bar i{
+  display:block;height:100%;width:0;border-radius:99px;
+  background:linear-gradient(90deg,#8ad06a,#5fb84a);transition:width .35s ease;
+}
+#hud .stars{font-size:15px;color:var(--gold);white-space:nowrap}
+#hud .snd{
+  background:#eef4ea;color:#3f6b4a;font-weight:800;font-size:13px;
+  padding:8px 12px;border-radius:12px;
+}
+
+/* ================= 舞台 ================= */
+#stage{
+  position:relative;z-index:5;height:100%;
+  display:flex;align-items:center;justify-content:center;
+  padding:70px 16px 16px;
+  overflow-y:auto;            /* 卡片比视口高时可以滚，底部按钮不会够不着 */
+}
+#stage::-webkit-scrollbar{width:9px}
+#stage::-webkit-scrollbar-thumb{background:#bcd9ae;border-radius:9px}
+#stage::-webkit-scrollbar-track{background:transparent}
+.card{
+  background:var(--card);border-radius:26px;border:4px solid #fff;
+  box-shadow:var(--shadow);
+  width:min(920px,100%);
+  max-height:calc(100vh - 92px);
+  overflow:auto;
+  padding:24px 28px 22px;
+  animation:pop .3s cubic-bezier(.2,1.4,.4,1);
+}
+.card::-webkit-scrollbar{width:10px}
+.card::-webkit-scrollbar-thumb{background:#cfe0c8;border-radius:99px}
+@keyframes pop{from{opacity:0;transform:scale(.95) translateY(12px)}to{opacity:1;transform:none}}
+
+/* ================= 通用文字 ================= */
+.tag{
+  display:inline-block;font-size:13px;font-weight:900;letter-spacing:.4px;
+  color:#fff;background:var(--green);padding:5px 14px;border-radius:99px;margin-bottom:12px;
+}
+.tag.blue{background:var(--blue)}
+.tag.gold{background:#e8a600}
+h1{font-size:28px;line-height:1.35;margin-bottom:6px}
+h2{font-size:22px;line-height:1.4;margin-bottom:12px}
+.sub{color:var(--ink-2);font-size:15px;font-weight:700;margin-bottom:14px}
+p{font-size:16.5px;line-height:1.85;margin-bottom:10px}
+p.big{font-size:18px}
+b{color:var(--green-d)}
+code{
+  font-family:"Consolas","SF Mono",Menlo,monospace;
+  background:#eef6e9;color:#2f5d24;padding:2px 7px;border-radius:7px;
+  font-size:.95em;font-weight:700;
+}
+pre{
+  font-family:"Consolas","SF Mono",Menlo,monospace;
+  background:#24302a;color:#e7f5d9;
+  padding:15px 18px;border-radius:16px;
+  font-size:16px;line-height:1.9;overflow-x:auto;
+  margin:10px 0 14px;border-left:6px solid var(--green);
+}
+pre .cm{color:#7fa07f}
+
+/* 重点条 */
+.keys{background:var(--green-l);border:2px dashed #b6d8a4;border-radius:16px;padding:12px 16px;margin:6px 0 12px}
+.keys div{font-size:16px;line-height:1.95;font-weight:700}
+.keys span{color:#2f5d24}
+
+/* 演示动画框 */
+.demo{background:#f4fbf0;border:2px solid #dcecd2;border-radius:18px;padding:8px 12px;margin:8px 0 14px}
+.demo svg{width:100%;max-width:400px;height:auto;display:block;margin:0 auto}
+.demo-note{font-size:13.5px;color:#78907c;font-weight:700;margin-top:2px}
+.draw{fill:none;stroke:#5fb84a;stroke-width:7;stroke-linecap:round;
+  stroke-dasharray:100;stroke-dashoffset:100;animation:draw 1.3s ease forwards}
+.draw.d2{animation-delay:1.3s;stroke:#4a9fdf}
+.draw.d3{animation-delay:2.6s;stroke:#e8615a}
+@keyframes draw{to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion: reduce){
+  .draw{animation:none;stroke-dashoffset:0}
+  #buddyInner{animation:none}
+  .rays,.cloud-a,.cloud-b,.cloud-c{animation:none}
+}
+
+/* ================= 按钮 ================= */
+.row{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px}
+.btn{
+  font-weight:900;font-size:18px;padding:14px 28px;border-radius:16px;
+  transition:transform .12s, box-shadow .12s;
+}
+.btn:active{transform:translateY(3px)}
+.btn.primary{background:linear-gradient(180deg,#7ccb63,#54a63e);color:#fff;box-shadow:0 5px 0 #3d7f2e}
+.btn.primary:active{box-shadow:0 2px 0 #3d7f2e}
+.btn.ghost{background:#eef4ea;color:#3f6b4a;box-shadow:0 5px 0 #d3e2cd}
+.btn.ghost:active{box-shadow:0 2px 0 #d3e2cd}
+.btn:disabled{opacity:.45;cursor:default;box-shadow:none;transform:none}
+
+/* 判断按钮 */
+.tf{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
+.tf button{
+  padding:24px 10px;border-radius:20px;font-size:25px;font-weight:900;
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  transition:transform .12s, box-shadow .12s;
+}
+.tf .yes{background:linear-gradient(180deg,#8ada6d,#5fb84a);color:#fff;box-shadow:0 6px 0 #3f8a2f}
+.tf .no{background:linear-gradient(180deg,#ff8c85,#e8615a);color:#fff;box-shadow:0 6px 0 #c03a34}
+.tf button:active{transform:translateY(4px);box-shadow:none}
+.tf button:disabled{opacity:.5;cursor:default;transform:none}
+
+/* 选择题按钮 */
+.mc{display:grid;grid-template-columns:1fr;gap:12px;margin-top:16px}
+.mc button{
+  display:flex;align-items:center;gap:14px;text-align:left;
+  padding:16px 20px;border-radius:18px;
+  background:#f6fbf3;border:3px solid #dcecd2;
+  font-size:19px;font-weight:800;color:#2f5d24;
+  transition:transform .12s, border-color .12s, background .12s;
+}
+.mc button:hover{border-color:#8ad06a;background:#effaeb}
+.mc button:active{transform:translateY(3px)}
+.mc button:disabled{opacity:.55;cursor:default;transform:none}
+.mc .cap{
+  flex:none;width:34px;height:34px;border-radius:10px;
+  background:#5fb84a;color:#fff;font-size:18px;font-weight:900;
+  display:flex;align-items:center;justify-content:center;
+}
+.mc .opt{font-family:"Consolas",Menlo,monospace;font-size:18px}
+
+/* 填空 */
+.blank{
+  font-family:"Consolas","SF Mono",Menlo,monospace;
+  font-size:.92em;font-weight:800;
+  background:#fff;color:#1f4a17;
+  border:none;border-bottom:3px solid var(--yellow);
+  border-radius:8px 8px 0 0;
+  padding:2px 10px;width:5.4em;text-align:center;outline:none;
+}
+.blank:focus{background:#fffbe8;border-bottom-color:#e8a600}
+.blank.ok{border-bottom-color:#5fb84a;color:#2f7d1f;background:#effaeb}
+.blank.bad{border-bottom-color:var(--red);color:#b3372f;background:#ffeeed}
+
+/* 提示条 */
+.hintbox{
+  margin-top:12px;background:#fff8dc;border:2px dashed #f0c93c;border-radius:14px;
+  padding:11px 16px;font-size:16px;font-weight:800;color:#8a6a00;
+  animation:pop .22s ease;
+}
+.hintbox code{background:#fff;color:#7a5c00}
+
+/* 反馈条 */
+.fb{border-radius:16px;padding:13px 17px;margin-top:16px;font-size:16px;line-height:1.8;animation:pop .22s ease}
+.fb.ok{background:var(--green-l);border:2px solid #a8d894;color:#2f6b22}
+.fb.bad{background:var(--red-l);border:2px solid #f5b3ae;color:#a3332c}
+.fb .why{display:block;margin-top:5px;font-weight:600;opacity:.92}
+.fb b{color:inherit}
+
+/* ================= 动物伙伴 ================= */
+#buddy{
+  position:fixed;right:22px;bottom:10px;z-index:15;width:180px;
+  transition:width .2s, right .2s, bottom .2s;
+  pointer-events:none;
+}
+#buddy svg{width:100%;height:auto;display:block;filter:drop-shadow(0 10px 14px rgba(0,0,0,.18))}
+#buddyInner{transform-origin:50% 88%;animation:idle 3.4s ease-in-out infinite}
+@keyframes idle{
+  0%,100%{transform:translateY(0) rotate(-2deg)}
+  50%{transform:translateY(-8px) rotate(2deg)}
+}
+#buddyInner.happy{animation:jump .55s cubic-bezier(.3,1.6,.5,1) 2}
+@keyframes jump{
+  0%{transform:translateY(0) scale(1)}
+  35%{transform:translateY(-36px) scale(1.1)}
+  70%{transform:translateY(0) scale(.96)}
+  100%{transform:translateY(0) scale(1)}
+}
+#buddyInner.sad{animation:sob .5s ease-in-out 3}
+@keyframes sob{
+  0%,100%{transform:rotate(0)}
+  25%{transform:rotate(-9deg) translateY(3px)}
+  75%{transform:rotate(9deg) translateY(3px)}
+}
+#bubble{
+  position:absolute;right:0;bottom:172px;
+  background:#fff;border:3px solid #cfe3c6;border-radius:16px;
+  padding:9px 14px;font-size:15px;font-weight:900;color:#3b6b30;
+  white-space:nowrap;opacity:0;transform:translateY(8px) scale(.9);
+  transition:all .22s cubic-bezier(.2,1.4,.4,1);
+  box-shadow:0 8px 18px rgba(0,0,0,.12);
+}
+#bubble.show{opacity:1;transform:none}
+#bubble::after{
+  content:"";position:absolute;left:50%;bottom:-11px;margin-left:-7px;
+  border:8px solid transparent;border-top-color:#cfe3c6;
+}
+
+/* 执行页时动物缩小，别挡住画布 */
+#buddy.small{width:124px;right:8px;bottom:0}
+#buddy.small #bubble{bottom:118px;font-size:13px;padding:7px 11px}
+
+/* 星星飞出 */
+.spark{position:fixed;z-index:30;font-size:26px;pointer-events:none;animation:fly 1s ease-out forwards}
+@keyframes fly{
+  0%{opacity:1;transform:translate(0,0) scale(.5) rotate(0)}
+  100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.4) rotate(180deg)}
+}
+
+/* ================= 地图 ================= */
+#mapWrap{
+  position:relative;width:min(1060px,100%);
+  min-height:620px;
+  margin:0 auto;
+  align-self:flex-start;
+}
+#mapWrap svg.mapbg{position:absolute;inset:0;width:100%;height:100%}
+.stop{
+  position:absolute;transform:translate(-50%,-50%);
+  width:20%;max-width:170px;
+  display:flex;flex-direction:column;align-items:center;gap:2px;
+  background:none;padding:0;
+}
+.stop .plate{
+  width:100%;border-radius:22px;
+  background:rgba(255,253,246,.94);
+  border:3px solid #ffffff;
+  box-shadow:0 8px 0 rgba(0,0,0,.08), 0 12px 24px rgba(0,0,0,.14);
+  padding:6px 8px 9px;
+  transition:transform .16s, box-shadow .16s, border-color .16s;
+}
+.stop:hover .plate{transform:translateY(-5px);border-color:#8ad06a;box-shadow:0 12px 0 rgba(0,0,0,.08),0 16px 30px rgba(95,184,74,.3)}
+.stop .animal{width:74%;margin:0 auto;display:block}
+.stop .animal svg{width:100%;height:auto;display:block}
+.stop .nm{font-size:12.5px;font-weight:900;color:#2f5d24;text-align:center;line-height:1.3;margin-top:2px}
+.stop .ds{font-size:11.5px;color:#7d9183;font-weight:700;text-align:center;line-height:1.35}
+.stop .prog{margin-top:5px;font-size:12px;font-weight:900;color:var(--gold);text-align:center}
+.stop.locked{cursor:not-allowed}
+.stop.locked .plate{filter:grayscale(1) opacity(.62)}
+.stop.locked:hover .plate{transform:none;border-color:#fff;box-shadow:0 8px 0 rgba(0,0,0,.08), 0 12px 24px rgba(0,0,0,.14)}
+.stop .lock{position:absolute;top:-6px;right:-6px;font-size:20px}
+
+/* 章节标签 */
+.chtabs{
+  flex-wrap:nowrap;overflow-x:auto;max-width:100%;
+  scrollbar-width:thin;padding-bottom:2px;
+  position:absolute;left:50%;top:1.5%;transform:translateX(-50%);
+  display:flex;gap:7px;flex-wrap:nowrap;justify-content:flex-start;
+  width:100%;z-index:3;
+}
+.chtab{
+  background:rgba(255,253,246,.9);border:2px solid #fff;border-radius:12px;
+  padding:5px 11px;font-size:12.5px;font-weight:900;color:#5d7a5f;
+  box-shadow:0 4px 0 rgba(0,0,0,.07);transition:all .14s;white-space:nowrap;
+}
+.chtab span{display:block;font-size:10.5px;color:#a8b8a6;margin-top:1px}
+.chtab:hover{transform:translateY(-2px);border-color:#8ad06a}
+.chtab.on{background:linear-gradient(180deg,#7ccb63,#54a63e);color:#fff;border-color:#fff}
+.chtab.on span{color:#e6f6dc}
+
+/* 地图底部小字 */
+.mapnote{
+  position:absolute;left:50%;bottom:0.5%;transform:translateX(-50%);
+  font-size:12.5px;font-weight:800;color:#4a6b52;
+  background:rgba(255,255,255,.72);padding:3px 12px;border-radius:99px;
+  white-space:nowrap;pointer-events:none;
+}
+
+/* 地图顶部标题 */
+.maptitle{
+  position:absolute;left:50%;bottom:-1%;transform:translateX(-50%);
+  text-align:center;pointer-events:none;
+}
+.maptitle b{display:block;font-size:26px;color:#2f5d24;letter-spacing:1px;
+  text-shadow:0 2px 0 #fff,0 0 14px rgba(255,255,255,.9)}
+.maptitle span{font-size:14px;font-weight:800;color:#5d7a5f}
+
+/* ================= 敲代码执行区 ================= */
+.runwrap{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+@media (max-width:820px){.runwrap{grid-template-columns:1fr}}
+.codepane pre{margin:0;font-size:13px;line-height:1.62;max-height:330px;padding:12px 14px}
+.canvasbox{
+  background:#fbfdf8;border:3px solid #dcecd2;border-radius:18px;
+  overflow:hidden;position:relative;
+}
+.canvasbox svg{width:100%;height:auto;display:block;background:#fbfdf8}
+.cons{
+  font-family:"Consolas",Menlo,monospace;font-size:13px;
+  background:#24302a;color:#b9e6a0;padding:8px 12px;border-radius:0 0 14px 14px;
+  min-height:32px;white-space:pre-wrap;
+}
+.cons:empty::before{content:"（这里会显示 print 的输出）";color:#6d8a6d}
+
+/* ================= 程序提问的小表单 ================= */
+.askbox{
+  margin-top:10px;background:#fffbe8;border:2px solid #f0c93c;border-radius:14px;
+  padding:10px 13px;animation:pop .22s ease;
+}
+.askbox b{font-size:13.5px;color:#8a6a00}
+.askrow{display:flex;align-items:center;gap:8px;margin-top:8px}
+.askrow span{font-size:13.5px;font-weight:800;color:#8a6a00;min-width:80px}
+.askinput{
+  flex:1;min-width:60px;max-width:200px;
+  font-family:"Consolas",Menlo,monospace;font-size:14px;font-weight:800;color:#2f5d24;
+  background:#fff;border:2px solid #e8d79a;border-radius:9px;padding:5px 9px;outline:none;
+}
+.askinput:focus{border-color:#e8a600}
+
+/* ================= 游戏虚拟按键 ================= */
+.pad{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.keybtn{
+  min-width:56px;padding:9px 14px;font-size:16px;font-weight:900;color:#2f5d24;
+  background:#eaf6e2;border:2px solid #a9d68f;border-radius:12px;cursor:pointer;
+  font-family:inherit;transition:transform .1s ease,background .15s ease;
+}
+.keybtn:hover{background:#dcf0cf}
+.keybtn:active,.keybtn.pressed{background:#bfe0a8;transform:scale(.93)}
+.padtip{margin-top:7px;font-size:12.5px;font-weight:700;color:#78907c}
+
+/* ================= 结算 ================= */
+.final{text-align:center}
+.final .big{font-size:60px;line-height:1;margin:4px 0 8px;animation:pop .5s ease}
+.final .score{font-size:18px;font-weight:900;color:#4a6b52;line-height:2}
+
+/* ================= 分页讲解 / 程序详解 ================= */
+.pgdots{display:flex;gap:7px;margin:4px 0 12px}
+.pgdots i{width:10px;height:10px;border-radius:50%;background:#e2ecdd;display:block;transition:transform .18s,background .18s}
+.pgdots i.done{background:#bfe0a8}
+.pgdots i.on{background:#7cc35a;transform:scale(1.35)}
+.walkcode{
+  background:#24302a;color:#e9f4e3;border-radius:14px;
+  padding:16px 18px;margin:6px 0 14px;
+  font-family:Consolas,"Courier New",monospace;
+  font-size:15.5px;line-height:1.95;white-space:pre-wrap;
+  border:2px solid #182019;overflow-x:auto;
+}
+
+/* ================= 跳过按钮 ================= */
+.skipbar{
+  display:flex;justify-content:flex-end;align-items:center;
+  margin-top:18px;padding-top:12px;
+  border-top:1px dashed #dfeacf;
+}
+.skipbar .btn{
+  font-size:14.5px;font-weight:800;padding:9px 16px;opacity:.82;
+}
+.skipbar .btn:hover{opacity:1}
+
+/* ================= 小屏 ================= */
+@media (max-width:700px){
+  #buddy{width:120px;right:10px}
+  .card{padding:18px 16px}
+  h1{font-size:23px} h2{font-size:19px}
+  .tf button{font-size:20px;padding:18px 6px}
+  .skipbar .btn{width:100%;font-size:13.5px;padding:10px 8px}
+}
+
+/* ============================================================
+   过场：题目之前「让我们用简单的题目来分解问题吧」
+   ============================================================ */
+#bridge{position:fixed;inset:0;z-index:60;cursor:pointer;overflow:hidden;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 50% 32%, #f2ffe4 0%, #d8f2ff 44%, #a9ddf4 100%);
+  opacity:1;transition:opacity .42s ease}
+#bridge.out{opacity:0}
+#bridge .bground{position:absolute;left:-14%;right:-14%;bottom:-8%;height:30%;
+  background:linear-gradient(#c9ef9f,#8fd06a);border-radius:50% 50% 0 0/34% 34% 0 0}
+#bridge .btitle{position:relative;font-size:clamp(26px,4.2vw,56px);font-weight:900;color:#123024;
+  text-align:center;line-height:1.42;letter-spacing:2px;padding:0 6vw;
+  text-shadow:0 3px 0 #fff,0 0 26px rgba(255,255,255,.95);
+  opacity:0;transform:translateY(28px) scale(.94);
+  animation:btIn .75s .3s cubic-bezier(.2,1.4,.4,1) forwards}
+#bridge .btip{position:relative;margin-top:22px;font-size:14px;font-weight:800;color:#4b6b52;
+  opacity:0;animation:btIn .6s 1.2s forwards}
+#bridge .actor{position:absolute;bottom:11%;transform-origin:center bottom;
+  filter:drop-shadow(0 12px 14px rgba(30,60,40,.22));
+  opacity:0;animation:bIn .8s cubic-bezier(.2,1.3,.4,1) forwards,bBob 1.1s ease-in-out infinite}
+#bridge .actor svg{width:100%;height:auto;display:block}
+@keyframes btIn{to{opacity:1;transform:none}}
+@keyframes bIn{from{opacity:0;transform:translateY(46px) scale(.72)}to{opacity:1;transform:none}}
+@keyframes bBob{0%,100%{transform:translateY(0) rotate(-2.5deg)}50%{transform:translateY(-9px) rotate(2.5deg)}}
+@media (max-width:520px){
+  #bridge .btitle{font-size:26px;letter-spacing:1px}
+  #bridge .actor{bottom:14%}
+}
+
+
+/* Scratch 积木图 */
+.demo svg{max-width:100%;height:auto;display:block}
+.demo{padding:10px 6px 6px}
+.card p b{
+  background:#eef5ff;border:1px solid #cfe0f5;border-radius:6px;
+  padding:1px 5px;font-weight:800;color:#245a92;white-space:nowrap;
+}
+.card h2{letter-spacing:.5px}
+
+
+/* 行内小积木 */
+.sbchip{display:inline-flex;align-items:center;vertical-align:-6px;margin:0 3px}
+.sbchip svg{display:block;height:25px;width:auto;max-width:100%}
+.opt .sbchip{vertical-align:-5px}
+h2 .sbchip{vertical-align:-4px}
+
+.qbadge{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;
+  border-radius:8px;margin-left:8px;vertical-align:-6px;box-shadow:0 2px 0 rgba(0,0,0,.12)}
+.qbadge svg{display:block}
+
+
+/* 讲解页里的动画小舞台 */
+.stagebox{margin:14px 0 10px;border-radius:16px;overflow:hidden;
+  border:2px solid #d6e6da;background:#f7fbf4;box-shadow:0 6px 16px rgba(30,70,50,.10)}
+.stagebox canvas{display:block;width:100%;height:auto}
+
+.stagewrap{margin:16px 0 6px}
+.stagecap{font-size:12.5px;font-weight:800;color:#6d8a78;margin-top:6px;text-align:center;letter-spacing:.5px}
+
+/* 积木图淡入 + 阴影 */
+.demo{filter:drop-shadow(0 4px 10px rgba(30,70,50,.10))}
+.demo svg > g[transform]{animation:blkIn .45s both}
+.demo svg g[transform^="translate"]:nth-of-type(1){animation-delay:.03s}
+.demo svg g[transform^="translate"]:nth-of-type(2){animation-delay:.1s}
+.demo svg g[transform^="translate"]:nth-of-type(3){animation-delay:.17s}
+.demo svg g[transform^="translate"]:nth-of-type(4){animation-delay:.24s}
+.demo svg g[transform^="translate"]:nth-of-type(5){animation-delay:.31s}
+.demo svg g[transform^="translate"]:nth-of-type(6){animation-delay:.38s}
+@keyframes blkIn{from{opacity:0}to{opacity:1}}
+
+/* 整体演示 */
+.playbox{border-color:#d6e6f5}
+.playbox canvas{width:100%;height:auto;display:block}
+
+
+/* 3 行排布：卡片字号略收一点，避免换行太多 */
+.stop .nm{font-size:12.5px;line-height:1.25}
+.stop .ds{font-size:10.5px;line-height:1.3}
+.stop .prog{font-size:10.5px}
+.stop .plate{padding:5px 6px 7px;border-radius:18px}
+
+/* 地图可上下滚动，卡片保持大尺寸 */
+#stage::-webkit-scrollbar-thumb{background:rgba(90,140,90,.55);border-radius:8px}
+#stage::-webkit-scrollbar-thumb:hover{background:rgba(90,140,90,.8)}
+.stop .nm{font-size:14px;line-height:1.3}
+.stop .ds{font-size:11px;line-height:1.35}
+.stop .prog{font-size:11px}
+.stop .plate{padding:7px 8px 10px;border-radius:20px}
+
+/* 卡片完整显示：加大一点，文字允许换行 */
+.stop{max-width:210px}
+.stop .animal{width:66%}
+.stop .nm{font-size:13.5px;line-height:1.3;margin-top:3px}
+.stop .ds{font-size:11.5px;line-height:1.4;margin-top:2px}
+.stop .prog{margin-top:4px;font-size:11.5px}
+.stop .plate{padding:7px 9px 10px}
+
+/* 可玩小游戏 */
+.gamebox{border-radius:16px;overflow:hidden;border:2px solid #d6e6da;background:#f7fbf4;
+  box-shadow:0 6px 16px rgba(30,70,50,.10)}
+.gamewrap{display:block}
+.gamewrap canvas{display:block;width:100%;height:auto;outline:none}
+.gamebar{display:flex;align-items:center;gap:10px;padding:7px 10px;background:rgba(255,255,255,.85);
+  border-top:1px solid #e2ede5}
+.gtip{flex:1;font-size:12px;font-weight:800;color:#5d7361;line-height:1.35}
+.gbtn{border:none;border-radius:10px;padding:5px 12px;font-size:12px;font-weight:900;
+  background:#5fb84a;color:#fff;cursor:pointer;box-shadow:0 3px 0 #3f8a2f}
+.gbtn:active{transform:translateY(1px);box-shadow:0 2px 0 #3f8a2f}
+
+/* ================= 问题拆解条（每课第 1 页） ================= */
+.decomp{
+  margin:14px 0 18px;padding:14px 16px 12px;border-radius:18px;
+  background:#f7fbf4;border:2px solid #dcecd2;
+}
+.decomp .dt{font-size:15.5px;font-weight:900;color:#3c6b34;margin-bottom:10px;
+  display:flex;align-items:center;gap:6px}
+.decomp ol{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+.decomp li{
+  display:flex;align-items:center;gap:9px;
+  padding:7px 10px;border-radius:12px;background:#fff;
+  border:2px solid #eef4e9;font-size:15px;font-weight:800;color:#6f8a66;
+}
+.decomp li i{
+  flex:none;width:22px;height:22px;border-radius:50%;
+  background:#e8efe3;color:#7d9a73;font-style:normal;
+  display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:900;
+}
+.decomp li span{flex:1;min-width:0;line-height:1.5}
+.decomp li em{font-style:normal;font-size:11.5px;font-weight:900;color:#a8b7a1;
+  background:#f2f6ee;padding:2px 7px;border-radius:8px;white-space:nowrap}
+.decomp li.on{background:#eaf8e3;border-color:#8ad06a;color:#2f6d24;box-shadow:0 3px 0 #cbe8bd}
+.decomp li.on i{background:#5fb84a;color:#fff}
+.decomp li.on em.on{background:#5fb84a;color:#fff;box-shadow:0 2px 0 #3f8a2f}
+@media (max-width:520px){
+  .decomp li{font-size:13.5px;gap:7px;padding:6px 8px}
+  .decomp li em{display:none}
+}
+
+/* ================= 讲解页：分解列表 / 功能玩法表 / 代码分块 ================= */
+.lead{font-size:17.5px;font-weight:800;color:#3d5a44;line-height:1.85;margin:6px 0 12px}
+
+.tlist{list-style:none;margin:8px 0 14px;padding:0;display:grid;gap:10px}
+.tlist li{display:flex;gap:12px;align-items:flex-start;background:#fff;
+  border:2px solid #e6f0e0;border-radius:16px;padding:12px 14px}
+.tlist li i{flex:none;width:30px;height:30px;border-radius:10px;background:#eaf8e3;color:#3f8a2f;
+  font-style:normal;font-weight:900;font-size:15px;display:flex;align-items:center;justify-content:center}
+.tlist li b{display:block;font-size:17px;font-weight:900;color:#2f5d24;line-height:1.5}
+.tlist li span{display:block;font-size:15px;line-height:1.75;color:#5b7460;margin-top:3px}
+.tlist li.on{border-color:#8ad06a;background:#f4fced;box-shadow:0 3px 0 #d9eecb}
+.tlist li.on i{background:#5fb84a;color:#fff}
+
+.kvlist{margin:8px 0 14px;border:2px solid #e6f0e0;border-radius:16px;overflow:hidden;background:#fff}
+.kvlist dt{background:#f6fbf3;padding:9px 14px;font-size:14.5px;font-weight:900;color:#3f6b34;
+  border-top:1px solid #e6f0e0}
+.kvlist dt:first-child{border-top:none}
+.kvlist dd{margin:0;padding:10px 14px;font-size:15.5px;line-height:1.8;color:#46584c}
+
+.codelist{margin:12px 0 6px;display:grid;gap:16px}
+.codesec{background:#fbfdf9;border:2px solid #e2efda;border-radius:18px;padding:12px 12px 4px}
+.cname{display:flex;align-items:center;gap:8px;font-size:15.5px;font-weight:900;color:#2f6d24;
+  margin-bottom:8px;line-height:1.5}
+.cname i{flex:none;width:22px;height:22px;border-radius:8px;background:#5fb84a;color:#fff;
+  font-style:normal;font-size:12.5px;font-weight:900;display:flex;align-items:center;justify-content:center}
+.codesec .demo{margin:2px 0 6px}
+.points{margin:4px 0 10px;padding:0;list-style:none;display:grid;gap:6px}
+.points li{position:relative;padding-left:20px;font-size:15.5px;line-height:1.78;color:#46604e}
+.points li::before{content:"·";position:absolute;left:8px;top:-2px;color:#5fb84a;
+  font-size:22px;font-weight:900;line-height:1.5}
+@media (max-width:520px){
+  .tlist li{padding:10px 11px;gap:9px}
+  .tlist li b{font-size:15.5px}
+  .tlist li span,.points li,.kvlist dd{font-size:14.5px}
+}
+
+/* ================= 功能/玩法/作用：彩色小卡片 ================= */
+.kvlist{display:grid;gap:10px;margin:10px 0 14px}
+.kvrow{display:flex;gap:12px;align-items:flex-start;
+  border:2px solid #e6f0e0;border-radius:16px;padding:11px 13px;background:#fff}
+.kvico{flex:none;width:34px;height:34px;border-radius:12px;display:flex;
+  align-items:center;justify-content:center;font-size:18px;line-height:1;
+  background:#f2f6ee;box-shadow:0 2px 0 rgba(0,0,0,.05)}
+.kvbody{min-width:0}
+.kvbody b{display:block;font-size:15.5px;font-weight:900;line-height:1.5;color:#3d6b34}
+.kvbody p{margin:3px 0 0;font-size:15.5px;line-height:1.8;color:#4a5a50}
+
+.kvrow.c-mint{background:#f3fbef;border-color:#d9eecd}
+.kvrow.c-mint .kvico{background:#e0f4d4}
+.kvrow.c-mint b{color:#3d7a2c}
+.kvrow.c-sky{background:#f1f8ff;border-color:#d3e7fa}
+.kvrow.c-sky .kvico{background:#dcecff}
+.kvrow.c-sky b{color:#2f6a99}
+.kvrow.c-sun{background:#fffaf0;border-color:#f6e3bd}
+.kvrow.c-sun .kvico{background:#fff0cc}
+.kvrow.c-sun b{color:#a97a12}
+.kvrow.c-pink{background:#fff5f8;border-color:#fbd8e4}
+.kvrow.c-pink .kvico{background:#ffe4ee}
+.kvrow.c-pink b{color:#b3567c}
+.kvrow.c-lav{background:#f7f5ff;border-color:#e3dcf7}
+.kvrow.c-lav .kvico{background:#ece6ff}
+.kvrow.c-lav b{color:#6a56a8}
+@media (max-width:520px){
+  .kvico{width:30px;height:30px;font-size:16px}
+  .kvbody b,.kvbody p{font-size:14.5px}
+}
+
+/* ================= 第 1 页：分解列表也变成彩色小卡片 ================= */
+.card .tlist{list-style:none;margin:10px 0 14px;padding:0;display:grid;gap:12px}
+.card .tlist li{position:relative;display:flex;gap:12px;align-items:flex-start;
+  border:2px solid #e6f0e0;border-radius:18px;padding:13px 15px;background:#fff}
+.card .tlist .tico{flex:none;width:38px;height:38px;border-radius:14px;
+  display:flex;align-items:center;justify-content:center;font-size:20px;line-height:1;
+  background:#f2f6ee;box-shadow:0 2px 0 rgba(0,0,0,.05)}
+.card .tlist .tbody{min-width:0;flex:1}
+.card .tlist .tbody b{display:block;font-size:17px;font-weight:900;line-height:1.55;color:#2f5d24}
+.card .tlist .tbody b .tno{font-style:normal;margin-right:4px}
+.card .tlist .tbody span{display:block;font-size:15px;line-height:1.78;color:#5b7460;margin-top:4px}
+.card .tlist .tflag{position:absolute;right:12px;top:-11px;font-style:normal;
+  font-size:11.5px;font-weight:900;color:#fff;background:#5fb84a;
+  padding:2px 9px;border-radius:999px;box-shadow:0 2px 0 #3f8a2f}
+
+.card .tlist li.c-mint{background:#f3fbef;border-color:#d9eecd}
+.card .tlist li.c-mint .tico{background:#e0f4d4}
+.card .tlist li.c-mint .tbody b{color:#3d7a2c}
+.card .tlist li.c-sky{background:#f1f8ff;border-color:#d3e7fa}
+.card .tlist li.c-sky .tico{background:#dcecff}
+.card .tlist li.c-sky .tbody b{color:#2f6a99}
+.card .tlist li.c-sun{background:#fffaf0;border-color:#f6e3bd}
+.card .tlist li.c-sun .tico{background:#fff0cc}
+.card .tlist li.c-sun .tbody b{color:#a97a12}
+.card .tlist li.c-pink{background:#fff5f8;border-color:#fbd8e4}
+.card .tlist li.c-pink .tico{background:#ffe4ee}
+.card .tlist li.c-pink .tbody b{color:#b3567c}
+.card .tlist li.c-lav{background:#f7f5ff;border-color:#e3dcf7}
+.card .tlist li.c-lav .tico{background:#ece6ff}
+.card .tlist li.c-lav .tbody b{color:#6a56a8}
+.card .tlist li.on{box-shadow:0 5px 0 rgba(95,184,74,.16)}
+
+/* 拆解条里的序号也跟上颜色，和卡片一一对应 */
+.decomp li.c-mint i{background:#e0f4d4;color:#3d7a2c}
+.decomp li.c-sky i{background:#dcecff;color:#2f6a99}
+.decomp li.c-sun i{background:#fff0cc;color:#a97a12}
+.decomp li.on.c-mint i,.decomp li.on.c-sky i,.decomp li.on.c-sun i{background:#5fb84a;color:#fff}
+@media (max-width:520px){
+  .card .tlist .tico{width:32px;height:32px;font-size:17px;border-radius:12px}
+  .card .tlist .tbody b{font-size:15.5px}
+  .card .tlist .tbody span{font-size:14.5px}
+}
+
+/* 第 1 页的导语：做成一张小便利贴 */
+.card .lead{position:relative;background:#fffdf3;border:2px dashed #ffe3a3;
+  border-radius:14px;padding:11px 14px 11px 40px;margin:8px 0 12px;
+  font-size:16.5px;font-weight:800;color:#6b5a2a;line-height:1.85}
+.card .lead::before{content:"📌";position:absolute;left:12px;top:9px;font-size:16px}
+@media (max-width:520px){
+  .card .lead{font-size:15px;padding:10px 12px 10px 34px}
+  .card .lead::before{left:9px;top:8px;font-size:14px}
+}
+
+/* 代码分块也配三色：一绿二蓝三黄 */
+.codesec.c-mint{background:#f6fcf2;border-color:#d9eecd}
+.codesec.c-mint .cname{color:#3d7a2c}
+.codesec.c-sky{background:#f4faff;border-color:#d3e7fa}
+.codesec.c-sky .cname{color:#2f6a99}
+.codesec.c-sun{background:#fffdf5;border-color:#f6e3bd}
+.codesec.c-sun .cname{color:#a97a12}
+.codesec.c-sky .cname i{background:#4a95d8}
+.codesec.c-sun .cname i{background:#e0a800}
+.codesec.c-mint .points li::before{color:#5fb84a}
+.codesec.c-sky .points li::before{color:#4a95d8}
+.codesec.c-sun .points li::before{color:#e0a800}
