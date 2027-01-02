@@ -1,259 +1,267 @@
-/* 第 15 课 · 猜错了要罚多少 — 功能主线版 */
+/* 第 15 课 · 一个神经元在算什么 — 功能主线版 */
 (function () {
   window.LESSON_15 = {
   "id": "L15",
   "no": "第 15 课",
-  "title": "猜错了要罚多少",
-  "desc": "扣分 / 越错越罚 / 越小越好",
-  "animal": "sheep",
+  "title": "一个神经元在算什么",
+  "desc": "加权和 / 偏置 / sigmoid",
+  "animal": "turtle",
   "teach": {
     "pages": [
       {
-        "t": "老师拿红笔扣分",
+        "t": "一个小评委",
         "p": [
-          "学生给照片打分，老师看照片背面的答案。",
-          "分数和答案越远，红笔扣得越多。",
-          "这个扣分就是损失，像错题本上的扣分。"
+          "把网络想成一个学生小组，先从一个最小的小评委开始。",
+          "它拿到一张16格照片，每个观察点有自己的权重。",
+          "先乘权重、再相加、加起评分，最后过0~1开关，给出一个印象分。"
         ],
-        "demo": "<svg viewBox=\"0 0 320 100\">\n            <rect x=\"20\" y=\"18\" width=\"130\" height=\"60\" rx=\"12\" fill=\"#eaf8e3\" stroke=\"#a8d894\" stroke-width=\"2\"/>\n            <text x=\"85\" y=\"43\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"900\" fill=\"#3f6b4a\">猜得准</text>\n            <text x=\"85\" y=\"65\" text-anchor=\"middle\" font-size=\"19\" font-weight=\"900\" fill=\"#2f7d1f\">损失小</text>\n            <rect x=\"170\" y=\"18\" width=\"130\" height=\"60\" rx=\"12\" fill=\"#ffedeb\" stroke=\"#f5b3ae\" stroke-width=\"2\"/>\n            <text x=\"235\" y=\"43\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"900\" fill=\"#a3332c\">猜得离谱</text>\n            <text x=\"235\" y=\"65\" text-anchor=\"middle\" font-size=\"19\" font-weight=\"900\" fill=\"#c03a34\">损失大</text>\n          </svg>",
-        "note": "损失 = 这次被扣了多少分。",
-        "tip": "训练就是想办法让扣分变少。",
-        "board": "main1"
+        "demo": "<svg viewBox=\"0 0 320 108\">\n            <circle cx=\"40\" cy=\"30\" r=\"15\" fill=\"#4a9fdf\"/><circle cx=\"40\" cy=\"78\" r=\"15\" fill=\"#4a9fdf\"/>\n            <text x=\"40\" y=\"34\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"900\" fill=\"#fff\">x1</text>\n            <text x=\"40\" y=\"82\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"900\" fill=\"#fff\">x2</text>\n            <circle cx=\"160\" cy=\"54\" r=\"24\" fill=\"#f6a623\"/><text x=\"160\" y=\"59\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"900\" fill=\"#fff\">Σ</text>\n            <line x1=\"56\" y1=\"31\" x2=\"136\" y2=\"48\" stroke=\"#8bc34a\" stroke-width=\"2\"/><line x1=\"56\" y1=\"78\" x2=\"136\" y2=\"60\" stroke=\"#e8615a\" stroke-width=\"2\"/>\n            <text x=\"92\" y=\"34\" font-size=\"10\" font-weight=\"800\" fill=\"#3f6b4a\">× w1</text><text x=\"92\" y=\"80\" font-size=\"10\" font-weight=\"800\" fill=\"#c03a34\">× w2</text>\n            <line x1=\"184\" y1=\"54\" x2=\"238\" y2=\"54\" stroke=\"#e0a800\" stroke-width=\"2\"/>\n            <rect x=\"238\" y=\"34\" width=\"66\" height=\"40\" rx=\"10\" fill=\"#fff8dc\" stroke=\"#f0c93c\" stroke-width=\"2\"/>\n            <text x=\"271\" y=\"59\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"900\" fill=\"#8a6a00\">sigmoid</text>\n            <text x=\"160\" y=\"100\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"800\" fill=\"#78907c\">乘权重 → 求和 → 按开关</text>\n          </svg>",
+        "note": "16个数 × 各自权重，相加，过开关，得到一个分数。",
+        "tip": "先学会一个小评委，再看12个人怎么开会。",
+        "board": "main"
       },
       {
-        "t": "为什么不能只看差多少",
+        "t": "权重：小本本上的重视程度",
         "p": [
-          "只看差多少，不够狠。",
-          "猜得很自信却猜错，应该扣得更重。",
-          "像考试时把“一定对”写成“一定错”，比犹豫着猜错更该扣。"
+          "每个观察点对应一个权重。",
+          "正数=喜欢，负数=反对，绝对值越大越看重。",
+          "像评委看棋：有人特别看重活三，有人特别看重对手的冲四。"
         ],
-        "demo": "<svg viewBox=\"0 0 320 108\">\n            <line x1=\"24\" y1=\"92\" x2=\"300\" y2=\"92\" stroke=\"#a9b8a4\" stroke-width=\"1.5\"/>\n            <path d=\"M34 18 C110 22, 150 42, 180 92\" fill=\"none\" stroke=\"#e8615a\" stroke-width=\"4\" stroke-linecap=\"round\"/>\n            <path d=\"M180 92 C210 42, 250 22, 286 18\" fill=\"none\" stroke=\"#4a9fdf\" stroke-width=\"4\" stroke-linecap=\"round\"/>\n            <text x=\"160\" y=\"104\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"800\" fill=\"#78907c\">输出越接近 0 或 1，罚得越陡</text>\n          </svg>",
-        "note": "错得越确定，扣得越狠。",
-        "tip": "重点不是差一点，而是有没有站错边。"
+        "note": "权重 = 小本本上写的“这个观察点有多重要”。",
+        "tip": "权重不是固定的，刷题时要改它。"
       },
       {
-        "t": "扣分规则：越离谱扣得越多",
+        "t": "偏置：起评分",
         "p": [
-          "答案1、输出0.9，扣得少；输出0.1，扣得多。",
-          "答案0反过来。",
-          "这套扣分规则先不用记名字，理解成红笔扣分就行。"
+          "偏置是最后加的基础分。",
+          "起评分高，稍微有点好就愿意打高分；起评分低，要求更严。",
+          "像老师给作文的基准分：有的老师起点松，有的起点严。"
         ],
-        "demo": "<svg viewBox=\"0 0 320 92\">\n            <rect x=\"24\" y=\"16\" width=\"272\" height=\"58\" rx=\"12\" fill=\"#f4faf0\" stroke=\"#cfe3c6\" stroke-width=\"2\"/>\n            <text x=\"160\" y=\"38\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"900\" fill=\"#3f6b4a\">猜得越接近答案</text>\n            <text x=\"160\" y=\"62\" text-anchor=\"middle\" font-size=\"18\" font-weight=\"900\" fill=\"#2f7d1f\">扣分越少</text>\n          </svg>",
-        "note": "答案在哪边，就往哪边扣得少。",
-        "tip": "不用记公式，先看方向。"
+        "demo": "<svg viewBox=\"0 0 320 92\">\n            <rect x=\"28\" y=\"22\" width=\"264\" height=\"48\" rx=\"12\" fill=\"#f4faf0\" stroke=\"#cfe3c6\" stroke-width=\"2\"/>\n            <text x=\"160\" y=\"52\" text-anchor=\"middle\" font-size=\"14\" font-family=\"Consolas,monospace\" font-weight=\"900\" fill=\"#3f6b4a\">z = x1*w1 + ... + x16*w16 + b</text>\n          </svg>",
+        "note": "偏置 = 起评分，决定门槛高低。",
+        "tip": "起评分高一点，小评委更容易说“像”。"
       },
       {
-        "t": "看几张错题",
+        "t": "0~1开关：sigmoid",
         "p": [
-          "答案1：0.90扣0.105，0.10扣2.303。",
-          "训练前0.553扣0.592，训练后0.870扣0.139。",
-          "越接近答案，扣得越少。"
+          "加权和可以是任意大、任意小，sigmoid把它压到0~1。",
+          "接近1=很像好棋，接近0=不像。",
+          "像水龙头，拧来拧去，出水只能在0~1之间。"
         ],
-        "demo": "<svg viewBox=\"0 0 320 106\">\n            <rect x=\"22\" y=\"18\" width=\"274\" height=\"68\" rx=\"12\" fill=\"#fffdf6\" stroke=\"#e2eedb\" stroke-width=\"2\"/>\n            <text x=\"42\" y=\"42\" font-size=\"12\" font-weight=\"900\" fill=\"#3f6b4a\">标签=1, 输出=0.90 → 0.105</text>\n            <text x=\"42\" y=\"66\" font-size=\"12\" font-weight=\"900\" fill=\"#c03a34\">标签=1, 输出=0.10 → 2.303</text>\n          </svg>",
-        "note": "扣分是连续的，不是简单的对错计数。",
-        "tip": "看趋势：扣分在变小，说明在学。",
-        "board": "both"
+        "demo": "<svg viewBox=\"0 0 320 106\">\n            <path d=\"M30 86 C90 86, 105 20, 160 20 C215 20, 230 86, 290 86\" fill=\"none\" stroke=\"#5fb84a\" stroke-width=\"4\" stroke-linecap=\"round\"/>\n            <line x1=\"22\" y1=\"86\" x2=\"300\" y2=\"86\" stroke=\"#a9b8a4\" stroke-width=\"1.5\"/>\n            <line x1=\"160\" y1=\"12\" x2=\"160\" y2=\"94\" stroke=\"#d7e2d5\" stroke-width=\"1\" stroke-dasharray=\"4 4\"/>\n            <text x=\"160\" y=\"103\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"800\" fill=\"#78907c\">z = 0 时输出 0.5</text>\n          </svg>",
+        "note": "sigmoid = 把分数压到0~1的开关。",
+        "tip": "这个开关是弯的，网络才能拐弯。"
       },
       {
-        "t": "一轮的平均扣分",
+        "t": "一个小评委不够，就组小组",
         "p": [
-          "一张题卡一个扣分，一页练习册取平均。",
-          "平均扣分下降，说明整页做得更好了。",
-          "本课程里，它从0.72左右降到0.28左右。"
+          "一个小评委只有一种看法。",
+          "让12个小评委盯同一张照片，每人小本本不同。",
+          "有人看横、有人看斜、有人盯对手，意见才丰富。",
+          "输出再把这12个意见汇总。"
         ],
-        "note": "平均损失 = 这一页练习册的成绩单。",
-        "tip": "看趋势，不要只看某一张题卡。"
+        "note": "12个小评委 = 12种看棋角度。",
+        "tip": "不是12个网络，是一个小组里的12个意见。"
       },
       {
-        "t": "扣分低就棋下得好吗",
+        "t": "补充：sigmoid 的公式、数值和名字",
         "p": [
-          "扣分低，只说明越来越会猜老师答案。",
-          "期末考（测试集）也要好，才算真学到。",
-          "会背答案，不等于会下棋。"
+          "sigmoid 的公式是 <code>1 / (1 + e^(-z))</code>；e≈2.71828。代码里用 <code>exp(-z)</code> 算。",
+          "z=0 → 0.5；z=2 → 0.881；z=-2 → 0.119；z=10 → 约0.99995；z=-10 → 约0.000045。它把任何实数压到0~1之间。",
+          "它的曲线是S形，名字叫sigmoid（S型函数）。0.5表示没主意，越接近1/0表示越有倾向；本课的输出是“像不像好棋”，不是胜率。",
+          "z本身就是加权和加偏置，是网络算出来的；sigmoid只负责把z压成0~1。",
+          "为什么用e？e^x有方便的性质，特别是第22、23课会看到它的斜率；本课先用它把分数压到0~1。"
         ],
-        "tip": "练习册上会做，不等于期末会做。",
-        "note": "练习看扣分，考试看测试准确率。"
+        "note": "sigmoid(z)=1/(1+e^(-z))，值域0~1，z=0时是0.5。",
+        "tip": "把输出读成“把握程度”，不要读成赢棋概率。"
+      },
+      {
+        "t": "用 C 代码写一个小评委",
+        "p": [
+          "用循环把 <code>x[i]*w[i]</code> 加起来，加上起评分 <code>b</code>。",
+          "最后调用 <code>sigmoid(z)</code>，把结果压到0~1。",
+          "代码就是乘、加、过开关，像按计算器。"
+        ],
+        "tip": "先看懂一个，再看一层。",
+        "note": "一个小评委：乘、加、过开关。"
       }
     ]
   },
   "walk": {
-    "lead": "这段程序用扣分函数算了四种情况：标签 1/0 各两种输出。",
+    "lead": "这段程序用 4 个输入代替 16 个，完整算一遍一个神经元。",
     "steps": [
       {
         "t": "先看整段程序",
-        "code": "#include <iostream>                 // 使用 cout，需要这个头文件\n#include <iomanip>                  // 使用 fixed、setprecision\n#include <cmath>                    // 使用 log，需要这个头文件\n\nusing namespace std;                // 直接写 cout、setprecision\n\ndouble cross_entropy(double out, int label) // 交叉熵损失：答案 label，网络输出 out\n{\n    if (out < 1e-12) out = 1e-12;           // 如果输出太小，先抬到 1e-12，防止 log(0)\n    if (out > 1.0 - 1e-12) out = 1.0 - 1e-12; // 如果输出太大，先压到 1-1e-12\n    return -(label * log(out) + (1 - label) * log(1.0 - out)); // 交叉熵公式\n}\n\nint main(void)                      // 主函数：对比四种情况的损失\n{\n    cout << fixed << setprecision(3); // 后面的小数都保留 3 位\n    cout << \"label=1, out=0.90 -> \" << cross_entropy(0.90, 1) << endl; // 标签 1，猜得很接近 1\n    cout << \"label=1, out=0.10 -> \" << cross_entropy(0.10, 1) << endl; // 标签 1，却猜了 0.10\n    cout << \"label=0, out=0.90 -> \" << cross_entropy(0.90, 0) << endl; // 标签 0，却猜了 0.90\n    cout << \"label=0, out=0.10 -> \" << cross_entropy(0.10, 0) << endl; // 标签 0，猜得很接近 0\n    return 0;                       // 程序正常结束\n}",
-        "note": "这段程序用扣分函数算了四种情况：标签 1/0 各两种输出。"
+        "code": "#include <iostream>                 // 使用 cout，需要这个头文件\n#include <iomanip>                  // 使用 fixed、setprecision\n#include <cmath>                    // 使用 exp，需要这个头文件\n\nusing namespace std;                // 直接写 cout、setprecision\n\ndouble sigmoid(double z)            // sigmoid 函数：把任意数压到 0~1 之间\n{\n    return 1.0 / (1.0 + exp(-z));   // sigmoid 的数学公式\n}\n\nint main(void)                      // 主函数：算一个神经元\n{\n    double x[4] = {0.8, 1.0, 0.2, 0.5};       // 4 个输入（示例用 4 个）\n    double w[4] = {0.30, -0.20, 0.10, 0.40};  // 4 个输入各自的权重\n    double b = -0.10, z = b, out;              // b 是偏置，z 是加权和，out 是输出\n    int i;                          // 循环变量\n\n    for (i = 0; i < 4; i++)         // 循环 4 次\n        z += x[i] * w[i];           // 每个输入乘权重，累加到 z\n\n    out = sigmoid(z);               // 把加权和 z 压到 0~1，得到输出\n    cout << fixed << setprecision(3); // 后面的小数都保留 3 位\n    cout << \"z   = \" << z << endl;   // 打印加权和\n    cout << \"out = \" << out << endl; // 打印神经元的输出\n    return 0;                       // 程序正常结束\n}",
+        "note": "这段程序用 4 个输入代替 16 个，完整算一遍一个神经元。"
       },
       {
-        "t": "防止 log(0) 出错",
-        "code": "    if (out < 1e-12) out = 1e-12;           // 如果输出太小，先抬到 1e-12，防止 log(0)\n    if (out > 1.0 - 1e-12) out = 1.0 - 1e-12; // 如果输出太大，先压到 1-1e-12",
-        "note": "代码里先防止 log(0) 出错，避免算出无穷大。",
-        "tip": "这就是一个小保护，真实程序里也要有。"
+        "t": "准备输入和权重",
+        "code": "    double x[4] = {0.8, 1.0, 0.2, 0.5};       // 4 个输入（示例用 4 个）\n    double w[4] = {0.30, -0.20, 0.10, 0.40};  // 4 个输入各自的权重\n    double b = -0.10, z = b, out;              // b 是偏置，z 是加权和，out 是输出",
+        "note": "输入、权重、偏置都是带小数的数。"
       },
       {
-        "t": "扣分规则",
-        "code": "    return -(label * log(out) + (1 - label) * log(1.0 - out)); // 交叉熵公式",
-        "note": "这一行就是扣分规则；先看“输出越接近答案，扣分越小”。",
-        "tip": "C/C++ 里 log 是自然对数。"
+        "t": "加权和",
+        "code": "    for (i = 0; i < 4; i++)         // 循环 4 次\n        z += x[i] * w[i];           // 每个输入乘权重，累加到 z",
+        "note": "循环把每个输入乘权重，累加到 <code>z</code>。"
       },
       {
-        "t": "比较四种输出",
-        "code": "    cout << \"label=1, out=0.90 -> \" << cross_entropy(0.90, 1) << endl; // 标签 1，猜得很接近 1",
-        "note": "比较四种输出，就能看出扣分怎么随错误变大。"
+        "t": "按 sigmoid 开关",
+        "code": "    out = sigmoid(z);               // 把加权和 z 压到 0~1，得到输出",
+        "note": "最后用 <code>sigmoid</code> 把 <code>z</code> 压到 0~1。",
+        "tip": "sigmoid 函数写在程序最上面，用了 math.h 里的 exp()。"
       }
     ]
   },
   "tf": [
     {
-      "q": "损失越小，说明网络对这条样本的预测越接近正确标签。",
+      "q": "神经元的第一步是把每个输入乘上对应的权重。",
       "a": true,
-      "why": "损失就是惩罚，越准惩罚越小。"
+      "why": "加权和就是“输入 × 权重”再相加。"
     },
     {
-      "q": "标签是 1、输出是 0.01 时，交叉熵损失会很大。",
+      "q": "权重的绝对值越大，这个输入对结果的影响通常越大。",
       "a": true,
-      "why": "-ln(0.01) ≈ 4.6，很大。"
+      "why": "权重绝对值大，输入变化时结果变化更大。"
     },
     {
-      "q": "标签是 1、输出是 0.99 时，损失会接近 0。",
+      "q": "偏置 b 必须乘在某个输入上。",
+      "a": false,
+      "why": "偏置是直接加上的常数，不乘任何输入。"
+    },
+    {
+      "q": "sigmoid 的输出范围是 0~1。",
       "a": true,
-      "why": "-ln(0.99) ≈ 0.01，很小。"
+      "why": "sigmoid 的定义就是 1/(1+e^-z)，结果在 0 到 1 之间。"
     },
     {
-      "q": "计算交叉熵时，标签 0 的情况只看输出 out，不看 1-out。",
+      "q": "一个神经元就能完成整个 16→12→1 网络的工作。",
       "a": false,
-      "why": "标签 0 时用 -ln(1-out)。"
+      "why": "一个神经元只输出一个数，需要多个神经元组合。"
     },
     {
-      "q": "损失函数可以直接告诉我们该怎么改每一个权重。",
-      "a": false,
-      "why": "损失只给出“有多错”，改权重需要梯度/反向传播。"
-    },
-    {
-      "q": "只要训练集损失下降，网络就一定在测试集上也变好。",
-      "a": false,
-      "why": "可能过拟合，训练好测试不一定好。"
+      "q": "隐藏层的 12 个神经元看的是同一组 16 个输入。",
+      "a": true,
+      "why": "它们各自有不同权重，但输入来自同一层。"
     }
   ],
   "mc": [
     {
-      "q": "标签是 1，网络输出 0.95，损失大约是多少？",
+      "q": "一个输入 x=0，权重 w=5，它对加权和的贡献是多少？",
       "opts": [
-        "等于 0.95",
-        "很大，接近 3",
-        "很小，接近 0.05"
-      ],
-      "a": 2,
-      "why": "-ln(0.95) ≈ 0.05。"
-    },
-    {
-      "q": "标签是 1，网络却输出 0.02，会发生什么？",
-      "opts": [
-        "损失很大，网络会被狠狠纠正",
-        "损失很小，继续这样",
-        "标签会自动变成 0"
+        "0",
+        "5",
+        "-5"
       ],
       "a": 0,
-      "why": "-ln(0.02) ≈ 3.9，损失大，梯度也大。"
+      "why": "0 × 5 = 0，输入为 0 就不贡献。"
     },
     {
-      "q": "如果标签是 0，输出是 0.9，交叉熵会怎么算？",
+      "q": "某个输入的权重是 -0.8，这说明什么？",
       "opts": [
-        "-ln(0.9)",
-        "-ln(0.1)",
-        "0"
+        "这个输入完全不重要",
+        "输入越大，总分越往下拉",
+        "偏置会变大"
       ],
       "a": 1,
-      "why": "标签 0 时用 -ln(1-out)。"
+      "why": "负权重表示反对方向，输入越大，贡献越负。"
     },
     {
-      "q": "为什么交叉熵能用来训练网络？",
+      "q": "如果没有偏置 b，加权和就是 x·w；加上 b 后，神经元会发生什么变化？",
       "opts": [
-        "因为它会输出 0 或 1",
-        "因为它比准确率简单",
-        "因为它把“错得多离谱”变成连续的损失，可以求梯度"
+        "sigmoid 会变成直线",
+        "输入数量会变化",
+        "整体更容易或更不容易被激活"
       ],
       "a": 2,
-      "why": "连续可导的损失才能指导权重更新。"
+      "why": "b 改变激活的“门槛”。"
     },
     {
-      "q": "一轮训练后平均损失从 0.7 降到 0.3，说明什么？",
+      "q": "z=0 时，sigmoid(z) 等于多少？",
       "opts": [
-        "网络在训练集上的预测变好了",
-        "棋盘变大了",
-        "测试集一定全对"
+        "0.5",
+        "0",
+        "1"
       ],
       "a": 0,
-      "why": "平均损失下降表示训练集拟合变好，测试效果还要另外验证。"
+      "why": "1/(1+e^0)=1/2=0.5。"
     },
     {
-      "q": "下面哪一句是正确的？",
+      "q": "一个隐藏神经元有 16 个输入，它输出的是什么？",
       "opts": [
-        "损失函数在生成棋盘",
-        "损失函数在衡量预测和正确答案之间的差距",
-        "损失函数就是神经网络的层数"
+        "16 个数",
+        "1 个 0~1 的数",
+        "棋盘"
       ],
       "a": 1,
-      "why": "损失用来评价预测有多差。"
+      "why": "一个神经元把所有输入合成一个输出。"
+    },
+    {
+      "q": "为什么隐藏层要有多个神经元，而不是只有一个？",
+      "opts": [
+        "为了让棋盘变大",
+        "因为 C/C++ 不支持一个神经元",
+        "为了能表示更多种不同的特征组合"
+      ],
+      "a": 2,
+      "why": "多个神经元有不同的权重，可以同时关注不同棋型。"
     }
   ],
   "fill": [
     {
-      "ask": "计算交叉熵要用哪个对数",
-      "code": "return -(label * ____(out) + (1 - label) * log(1.0 - out));",
+      "ask": "加权和：输入乘权重",
+      "code": "z += x[i] * ____;",
       "answers": [
-        "log"
+        "w[i]"
       ],
-      "hint": "自然对数函数"
+      "hint": "第 i 个权重"
     },
     {
-      "ask": "防止 log(0)",
-      "code": "if (out < ____) out = 1e-12;",
+      "ask": "先放入偏置",
+      "code": "double b = -0.10, z = ____, out;",
       "answers": [
-        "1e-12"
+        "b"
       ],
-      "hint": "一个很小的正数"
+      "hint": "z 从偏置开始"
     },
     {
-      "ask": "标签 1、输出 0.9 的损失",
-      "code": "cout << cross_entropy(____, 1) << endl;",
+      "ask": "计算 sigmoid",
+      "code": "out = ____(z);",
       "answers": [
-        "0.90",
-        "0.9"
+        "sigmoid"
       ],
-      "hint": "网络输出是 0.90"
+      "hint": "激活函数名"
     },
     {
-      "ask": "标签 0 时看的是哪一边",
-      "code": "return -((1 - label) * log(1.0 - ____));",
+      "ask": "输入一共有 4 个",
+      "code": "for (i = 0; i < ____; i++)",
+      "answers": [
+        "4"
+      ],
+      "hint": "这个示例有 4 个输入"
+    },
+    {
+      "ask": "输出保留 3 位小数",
+      "code": "cout << \"out = \" << ____ << endl;",
       "answers": [
         "out"
       ],
-      "hint": "用 1 减去网络输出"
+      "hint": "打印神经元输出"
     },
     {
-      "ask": "函数接收的标签类型",
-      "code": "double cross_entropy(double out, ____ label)",
+      "ask": "sigmoid 里用哪个数学函数",
+      "code": "return 1.0 / (1.0 + ____(-z));",
       "answers": [
-        "int"
+        "exp"
       ],
-      "hint": "标签是整数 0 或 1"
-    },
-    {
-      "ask": "防止 log(1) 取到 0",
-      "code": "if (out > 1.0 - 1e-12) out = ____ - 1e-12;",
-      "answers": [
-        "1.0",
-        "1"
-      ],
-      "hint": "最大不能超过 1"
+      "hint": "自然指数函数"
     }
   ],
   "program": {
-    "title": "四种情况，四种损失",
-    "note": "右侧拖动“网络输出”滑块；标签 1 表示规则算法选了这一步，标签 0 表示没选它。",
-    "scene": "loss",
-    "code": "#include <iostream>                 // 使用 cout，需要这个头文件\n#include <iomanip>                  // 使用 fixed、setprecision\n#include <cmath>                    // 使用 log，需要这个头文件\n\nusing namespace std;                // 直接写 cout、setprecision\n\ndouble cross_entropy(double out, int label) // 交叉熵损失：答案 label，网络输出 out\n{\n    if (out < 1e-12) out = 1e-12;           // 如果输出太小，先抬到 1e-12，防止 log(0)\n    if (out > 1.0 - 1e-12) out = 1.0 - 1e-12; // 如果输出太大，先压到 1-1e-12\n    return -(label * log(out) + (1 - label) * log(1.0 - out)); // 交叉熵公式\n}\n\nint main(void)                      // 主函数：对比四种情况的损失\n{\n    cout << fixed << setprecision(3); // 后面的小数都保留 3 位\n    cout << \"label=1, out=0.90 -> \" << cross_entropy(0.90, 1) << endl; // 标签 1，猜得很接近 1\n    cout << \"label=1, out=0.10 -> \" << cross_entropy(0.10, 1) << endl; // 标签 1，却猜了 0.10\n    cout << \"label=0, out=0.90 -> \" << cross_entropy(0.90, 0) << endl; // 标签 0，却猜了 0.90\n    cout << \"label=0, out=0.10 -> \" << cross_entropy(0.10, 0) << endl; // 标签 0，猜得很接近 0\n    return 0;                       // 程序正常结束\n}"
+    "title": "一个神经元：4 个输入 → 加权和 → sigmoid",
+    "note": "左边用 (7,8) 的特征前 4 个做例子；右侧用训练好的第 1 号隐藏神经元演示。",
+    "scene": "neuron",
+    "code": "#include <iostream>                 // 使用 cout，需要这个头文件\n#include <iomanip>                  // 使用 fixed、setprecision\n#include <cmath>                    // 使用 exp，需要这个头文件\n\nusing namespace std;                // 直接写 cout、setprecision\n\ndouble sigmoid(double z)            // sigmoid 函数：把任意数压到 0~1 之间\n{\n    return 1.0 / (1.0 + exp(-z));   // sigmoid 的数学公式\n}\n\nint main(void)                      // 主函数：算一个神经元\n{\n    double x[4] = {0.8, 1.0, 0.2, 0.5};       // 4 个输入（示例用 4 个）\n    double w[4] = {0.30, -0.20, 0.10, 0.40};  // 4 个输入各自的权重\n    double b = -0.10, z = b, out;              // b 是偏置，z 是加权和，out 是输出\n    int i;                          // 循环变量\n\n    for (i = 0; i < 4; i++)         // 循环 4 次\n        z += x[i] * w[i];           // 每个输入乘权重，累加到 z\n\n    out = sigmoid(z);               // 把加权和 z 压到 0~1，得到输出\n    cout << fixed << setprecision(3); // 后面的小数都保留 3 位\n    cout << \"z   = \" << z << endl;   // 打印加权和\n    cout << \"out = \" << out << endl; // 打印神经元的输出\n    return 0;                       // 程序正常结束\n}"
   }
 };
 })();

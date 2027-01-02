@@ -1,256 +1,270 @@
-/* 第 11 课 · 自己制造训练数据 — 功能主线版 */
+/* 第 11 课 · 16 个特征慢镜头：从棋盘数到数字 — 功能主线版 */
 (function () {
   window.LESSON_11 = {
   "id": "L11",
   "no": "第 11 课",
-  "title": "自己制造训练数据",
-  "desc": "gen_data / 候选点 / 写数据文件",
-  "animal": "penguin",
+  "title": "16 个特征慢镜头：从棋盘数到数字",
+  "desc": "四个方向 × 四个数",
+  "animal": "otter",
   "teach": {
     "pages": [
       {
-        "t": "老师下棋，顺手拍照片",
+        "t": "照片上的16个格子怎么排",
         "p": [
-          "练习册不是买的，是老师自己下出来的。",
-          "老师一边下，一边给候选点拍照、写答案。",
-          "下很多盘，就有很多页照片。"
+          "照片分四行，每行四个数。",
+          "第一行是横，第二行是竖，后两行是两条斜线。",
+          "每行固定顺序：我方连子、我方活口、对方连子、对方活口。"
         ],
-        "demo": "<svg viewBox=\"0 0 320 104\">\n            <g font-size=\"11\" font-weight=\"900\" fill=\"#5d7361\">\n              <rect x=\"16\" y=\"20\" width=\"86\" height=\"58\" rx=\"11\" fill=\"#eaf6e2\" stroke=\"#bfe0a8\" stroke-width=\"2\"/><text x=\"59\" y=\"43\" text-anchor=\"middle\">下一盘</text><text x=\"59\" y=\"62\" text-anchor=\"middle\">棋</text>\n              <rect x=\"116\" y=\"20\" width=\"86\" height=\"58\" rx=\"11\" fill=\"#fff8dc\" stroke=\"#f0c93c\" stroke-width=\"2\"/><text x=\"159\" y=\"43\" text-anchor=\"middle\">每个候选</text><text x=\"159\" y=\"62\" text-anchor=\"middle\">点算特征</text>\n              <rect x=\"216\" y=\"20\" width=\"86\" height=\"58\" rx=\"11\" fill=\"#ffedeb\" stroke=\"#f5b3ae\" stroke-width=\"2\"/><text x=\"259\" y=\"43\" text-anchor=\"middle\">贴上</text><text x=\"259\" y=\"62\" text-anchor=\"middle\">标签</text>\n            </g>\n          </svg>",
-        "note": "自动对局 → 拍照 → 写答案 → 装订。",
-        "tip": "数据是造出来的，造数据的老师要稳定。",
+        "demo": "<svg viewBox=\"0 0 320 112\">\n            <g font-size=\"11\" font-weight=\"900\" fill=\"#5d7361\">\n              <rect x=\"14\" y=\"18\" width=\"68\" height=\"66\" rx=\"11\" fill=\"#e7f2ff\" stroke=\"#b8d7f5\" stroke-width=\"2\"/><text x=\"48\" y=\"44\" text-anchor=\"middle\" fill=\"#1b5e9e\">横</text><text x=\"48\" y=\"64\" text-anchor=\"middle\">4 个数</text>\n              <rect x=\"86\" y=\"18\" width=\"68\" height=\"66\" rx=\"11\" fill=\"#e7f2ff\" stroke=\"#b8d7f5\" stroke-width=\"2\"/><text x=\"120\" y=\"44\" text-anchor=\"middle\" fill=\"#1b5e9e\">竖</text><text x=\"120\" y=\"64\" text-anchor=\"middle\">4 个数</text>\n              <rect x=\"158\" y=\"18\" width=\"68\" height=\"66\" rx=\"11\" fill=\"#e7f2ff\" stroke=\"#b8d7f5\" stroke-width=\"2\"/><text x=\"192\" y=\"44\" text-anchor=\"middle\" fill=\"#1b5e9e\">撇</text><text x=\"192\" y=\"64\" text-anchor=\"middle\">4 个数</text>\n              <rect x=\"230\" y=\"18\" width=\"68\" height=\"66\" rx=\"11\" fill=\"#e7f2ff\" stroke=\"#b8d7f5\" stroke-width=\"2\"/><text x=\"264\" y=\"44\" text-anchor=\"middle\" fill=\"#1b5e9e\">捺</text><text x=\"264\" y=\"64\" text-anchor=\"middle\">4 个数</text>\n            </g>\n            <text x=\"160\" y=\"102\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"800\" fill=\"#78907c\">4 × 4 = 16</text>\n          </svg>",
+        "note": "横 0~3，竖 4~7，斜线 8~11，另一条斜线 12~15。",
+        "tip": "看到 x[7]，就知道是竖方向的对方活口。",
         "board": "main"
       },
       {
-        "t": "一个局面出两张题",
+        "t": "横方向：X连成四颗",
         "p": [
-          "老师选中一个点，拍一张照片，背面写1。",
-          "再随机抽一个没选中的点，拍一张，背面写0。",
-          "一个局面最多两张题，练习册整整齐齐。"
+          "候选点(7,8)假装放X：左边有三颗X，加自己就是四颗，两头都空。",
+          "所以填 4/5=0.8、2/2=1.0。",
+          "换成O：左边被X挡住，只能填 1/5=0.2、1/2=0.5。",
+          "像同一扇门，自己走和对手走，看到的阻力不一样。"
         ],
-        "tip": "只留一正一负，练习册好检查。",
-        "note": "每个局面最多两张题卡。",
-        "board": "both"
+        "note": "横方向：X 四连、两头空；O 被挡住。",
+        "tip": "同一格、同一方向，换成O来下，照片完全变样。",
+        "board": "main"
       },
       {
-        "t": "练习册第一页写目录",
+        "t": "竖方向：上下都空",
         "p": [
-          "文件第一行写“一共多少张题卡”。",
-          "后面每行：16个小数 + 1个答案。",
-          "像装订前先写总页数。"
+          "X或O放在这里，上下都空。",
+          "连子只有自己1颗，活口2个，所以填 0.2、1.0。",
+          "像一条空走廊，两边都不挡路。"
         ],
-        "demo": "<svg viewBox=\"0 0 320 106\">\n            <rect x=\"18\" y=\"12\" width=\"284\" height=\"82\" rx=\"12\" fill=\"#24302a\"/>\n            <text x=\"32\" y=\"33\" font-size=\"10.5\" font-family=\"Consolas,monospace\" fill=\"#b9e6a0\">1254</text>\n            <text x=\"32\" y=\"49\" font-size=\"10\" font-family=\"Consolas,monospace\" fill=\"#b9e6a0\">0.8 1.0 0.2 1.0 ... 0.2 1.0 1</text>\n            <text x=\"32\" y=\"64\" font-size=\"10\" font-family=\"Consolas,monospace\" fill=\"#b9e6a0\">0.2 0.5 0.2 1.0 ... 0.2 1.0 0</text>\n            <text x=\"32\" y=\"80\" font-size=\"9\" font-weight=\"700\" fill=\"#7fa07f\">第一行是条数，后面一行一条样本</text>\n          </svg>",
-        "note": "第一行数量，后面每行17个数。",
-        "tip": "读文件先读数量，再按数量读。"
+        "note": "竖方向：双方都只有1颗、2个活口。",
+        "tip": "数的是候选点所在的这条线，不是整盘棋。",
+        "board": "main"
       },
       {
-        "t": "用 C++ 的 out << 装订",
+        "t": "两条斜线：也空",
         "p": [
-          "<code>ofstream</code> 打开文件，<code>out &lt;&lt;</code> 把每张题卡写进去。",
-          "每张一行，写完调用 <code>close()</code>。",
-          "像把题卡一张张放进文件夹。"
+          "两条斜线旁边都空。",
+          "不管假设X还是O，都是1颗、2个活口。",
+          "填出来的数都是 0.2、1.0。"
         ],
-        "tip": "写完检查一下，是不是一行一张。",
-        "note": "写文件用 out <<，不是 printf。"
+        "note": "两条斜线在这里情况一样。",
+        "tip": "四行都看完，照片才完整。",
+        "board": "main"
       },
       {
-        "t": "真实练习册有多少页",
+        "t": "把16个数排成一张卡",
         "p": [
-          "完整程序生成1254张题卡。",
-          "标签1和标签0几乎各半。",
-          "示例只写2张，避免覆盖真的练习册。"
+          "横：0.8、1.0、0.2、0.5；竖和两条斜线：都是0.2、1.0、0.2、1.0。",
+          "这16个数排成一行，就是学生看到的题面。",
+          "先按四格一组读，就能看出四个方向。"
         ],
-        "note": "真实数据：1254张题卡，正负几乎各一半。",
-        "tip": "题卡不是越多越好，先要干净。"
+        "note": "四个一组，读照片；十六个数，就是一道题。",
+        "tip": "看到一串小数，先分组，再看每个方向。",
+        "board": "main"
       },
       {
-        "t": "固定种子：同一本练习册",
+        "t": "补充：以后会听到的“卷积”和“PyTorch”",
         "p": [
-          "随机数种子一样，下出来的棋和题卡就一样。",
-          "像用同样的配方，能做出同一锅汤。",
-          "想换味道，就换种子。"
+          "第11课末尾说“以后可以用卷积看整盘棋”。卷积可以先理解成一块小窗口在棋盘上滑动，每到一个位置就问一个局部问题：这里有横三吗？有拐弯的活三吗？",
+          "拿一个3×3的小窗口，从棋盘左上扫到右下；每个位置的棋盘数字都和同一组窗口权重相乘相加。同一组权重在所有位置共用，所以叫卷积（卷积核）。",
+          "本课的16个特征只拍候选点周围的一张局部照片；用了卷积，可以让网络在整盘棋盘上找局部棋形，不再只依赖候选点的16个数。但它需要更多计算、更多数据、更大的网络，也就是CNN（卷积神经网络）。",
+          "PyTorch 是一个用 Python 写神经网络、自动计算梯度的工具。本课程故意用C++普通数组把每一层手算出来，所以每一步都看得见；以后做更大的网络才会用PyTorch。",
+          "这一页只解释名字：N3.1不实现卷积、不写PyTorch；当前主线仍然是16→12→1的C++网络。"
         ],
-        "note": "固定种子，结果能重复。",
-        "tip": "调试和写报告时，这一点很有用。"
+        "note": "卷积=小窗口在整盘上滑；PyTorch=训练大网络的Python工具。",
+        "tip": "先理解16个局部特征和手写反向传播，再学这些工具。"
+      },
+      {
+        "t": "为什么不拍整张棋盘",
+        "p": [
+          "整盘棋也能拍，但入门先拍局部。",
+          "16格照片更小、更聚焦，学生容易先学会看棋形。",
+          "以后可以用卷积看整盘棋；这是取舍，不是唯一答案。"
+        ],
+        "tip": "照片不是越小越好，而是先够用。",
+        "note": "先用局部照片，让学生先学会看棋形。",
+        "board": "main"
       }
     ]
   },
   "walk": {
-    "lead": "这段程序把两条样本写到文本文件里：一条标签 1，一条标签 0。",
+    "lead": "这段程序把候选点 (7,8) 的 16 个特征按四个方向打印出来。",
     "steps": [
       {
         "t": "先看整段程序",
-        "code": "#include <iostream>                 // 使用 cout，需要这个头文件\n#include <fstream>                  // 使用 ofstream，需要这个头文件\n#include <iomanip>                  // 使用 fixed、setprecision，需要这个头文件\n#include \"features.h\"               // 使用 make_features 和 FEATURE_N\n\nusing namespace std;                // 直接写 cout、ofstream、setprecision\n\nint main(void)                      // 主函数：把两条训练样本写进文本文件\n{\n    int board[SIZE][SIZE];          // 15×15 的棋盘数组\n    int br, bc, i;                  // br/bc 是最好一步的坐标，i 是循环变量\n    double x[FEATURE_N];            // 暂存 16 个特征\n\n    clear_board(board);             // 先把棋盘清空\n    drop_stone(board, 7, 5, BLACK); // 第 7 行第 5 列放黑棋\n    drop_stone(board, 7, 6, BLACK); // 第 7 行第 6 列放黑棋\n    drop_stone(board, 7, 7, BLACK); // 第 7 行第 7 列放黑棋\n    drop_stone(board, 6, 6, WHITE); // 第 6 行第 6 列放白棋\n    drop_stone(board, 8, 6, WHITE); // 第 8 行第 6 列放白棋\n\n    /* 规则算法选中的最好一步 */\n    heuristic_move(board, BLACK, &br, &bc); // 规则算法选点，坐标写进 br、bc\n\n    ofstream out(\"data/two_rows.txt\"); // 打开文件，准备写入\n    if (!out) {                     // 文件打不开就报错\n        cout << \"file open error\" << endl; // 打印错误信息\n        return 1;                   // 返回 1，表示程序出错\n    }\n    out << 2 << \"\\n\";              /* 第一行：一共几条 */\n    out << fixed << setprecision(4); // 后面的小数都保留 4 位\n\n    /* 第一条：好棋，标签 1 */\n    make_features(board, br, bc, BLACK, x); // 算最好一步的 16 个特征\n    for (i = 0; i < FEATURE_N; i++)      // 循环 16 次\n        out << x[i] << \" \";              // 每个特征写 4 位小数\n    out << 1 << \"\\n\";                  // 行尾写标签 1，再换行\n\n    /* 第二条：不是最好的一步，标签 0 */\n    make_features(board, 7, 9, BLACK, x); // 算 (7,9) 的 16 个特征\n    for (i = 0; i < FEATURE_N; i++)      // 循环 16 次\n        out << x[i] << \" \";              // 每个特征写 4 位小数\n    out << 0 << \"\\n\";                  // 行尾写标签 0，再换行\n\n    out.close();                    // 关闭文件，确保数据真正写进去\n    cout << \"2 rows written\" << endl; // 打印完成提示\n    return 0;                       // 程序正常结束\n}",
-        "note": "这段程序摆一个局面，让老师选点，再写两条样本。"
+        "code": "#include <iostream>                 // 使用 cout，需要这个头文件\n#include <iomanip>                  // 使用 fixed、setprecision\n#include \"features.h\"               // 使用 make_features 和 FEATURE_N\n\nusing namespace std;                // 直接写 cout、setprecision\n\nint main(void)                      // 主函数：把一个候选点变成 16 个数\n{\n    int board[SIZE][SIZE];          // 15×15 的棋盘\n    double x[FEATURE_N];            // 用来装 16 个特征\n\n    clear_board(board);             // 先把棋盘清空\n    drop_stone(board, 7, 5, BLACK); // X 放在 (7,5)\n    drop_stone(board, 7, 6, BLACK); // X 放在 (7,6)\n    drop_stone(board, 7, 7, BLACK); // X 放在 (7,7)\n    drop_stone(board, 6, 6, WHITE); // O 放在 (6,6)\n    drop_stone(board, 8, 6, WHITE); // O 放在 (8,6)\n\n    make_features(board, 7, 8, BLACK, x); // 假设 X 在 (7,8) 落子，算 16 个特征\n\n    cout << fixed << setprecision(1); // 后面的小数都保留 1 位\n    cout << \"横: \" << x[0] << \" \" << x[1] << \" \" << x[2] << \" \" << x[3] << endl;   // 横方向的 4 个数\n    cout << \"竖: \" << x[4] << \" \" << x[5] << \" \" << x[6] << \" \" << x[7] << endl;   // 竖方向的 4 个数\n    cout << \"撇: \" << x[8] << \" \" << x[9] << \" \" << x[10] << \" \" << x[11] << endl; // 撇方向的 4 个数\n    cout << \"捺: \" << x[12] << \" \" << x[13] << \" \" << x[14] << \" \" << x[15] << endl; // 捺方向的 4 个数\n    return 0;                       // 程序正常结束\n}",
+        "note": "这段程序把候选点 (7,8) 的 16 个特征按四个方向打印出来。"
       },
       {
-        "t": "让规则算法选最好的一步",
-        "code": "    heuristic_move(board, BLACK, &br, &bc); // 规则算法选点，坐标写进 br、bc",
-        "note": "老师选中的点算特征，标签写 1。"
+        "t": "准备棋盘和输出数组",
+        "code": "    int board[SIZE][SIZE];          // 15×15 的棋盘\n    double x[FEATURE_N];            // 用来装 16 个特征",
+        "note": "先摆棋盘，再准备一个长度为 16 的输出数组。",
+        "tip": "特征一定是小数，所以用 <code>double</code>。"
       },
       {
-        "t": "打开数据文件",
-        "code": "    ofstream out(\"data/two_rows.txt\"); // 打开文件，准备写入\n    if (!out) {                     // 文件打不开就报错\n        cout << \"file open error\" << endl; // 打印错误信息\n        return 1;                   // 返回 1，表示程序出错\n    }\n    out << 2 << \"\\n\";              /* 第一行：一共几条 */\n    out << fixed << setprecision(4); // 后面的小数都保留 4 位",
-        "note": "打开文件，先写一共 2 条。",
-        "tip": "<code>data</code> 文件夹要提前存在。"
+        "t": "算这一个候选点",
+        "code": "    make_features(board, 7, 8, BLACK, x); // 假设 X 在 (7,8) 落子，算 16 个特征",
+        "note": "<code>make_features</code> 一次算完四个方向。"
       },
       {
-        "t": "一条样本的写法",
-        "code": "    make_features(board, br, bc, BLACK, x); // 算最好一步的 16 个特征\n    for (i = 0; i < FEATURE_N; i++)      // 循环 16 次\n        out << x[i] << \" \";              // 每个特征写 4 位小数\n    out << 1 << \"\\n\";                  // 行尾写标签 1，再换行",
-        "note": "每条样本写 16 个特征，再写标签和换行。",
-        "tip": "数据文件里每一行的列数必须一致，后面读取才方便。"
+        "t": "按方向打印四行",
+        "code": "    cout << fixed << setprecision(1); // 后面的小数都保留 1 位\n    cout << \"横: \" << x[0] << \" \" << x[1] << \" \" << x[2] << \" \" << x[3] << endl;   // 横方向的 4 个数\n    cout << \"竖: \" << x[4] << \" \" << x[5] << \" \" << x[6] << \" \" << x[7] << endl;   // 竖方向的 4 个数\n    cout << \"撇: \" << x[8] << \" \" << x[9] << \" \" << x[10] << \" \" << x[11] << endl; // 撇方向的 4 个数\n    cout << \"捺: \" << x[12] << \" \" << x[13] << \" \" << x[14] << \" \" << x[15] << endl; // 捺方向的 4 个数",
+        "note": "四行正好 16 个数，每行是“我方连子、我方活口、对方连子、对方活口”。"
       }
     ]
   },
   "tf": [
     {
-      "q": "这门课的训练数据由规则算法自动对局生成。",
+      "q": "一个候选点的 16 个特征，来自 4 个方向，每个方向 4 个数。",
       "a": true,
-      "why": "规则算法会选点、会打分，正好用来当数据生成器。"
+      "why": "4 × 4 = 16。"
     },
     {
-      "q": "每个局面都会贡献 1 条标签 1 和 1 条标签 0 的样本。",
+      "q": "横方向的四个数，顺序是：我方连子、我方活口、对方连子、对方活口。",
       "a": true,
-      "why": "这是本课保持正负平衡的做法。"
+      "why": "这是本课程固定的顺序。"
     },
     {
-      "q": "数据文件第一行写样本数量，读程序时可以不读它。",
+      "q": "候选点 (7,8) 横方向，假设 O 落在这里时，O 的连子数是 4。",
       "a": false,
-      "why": "必须先读数量，后面才知道要循环多少次。"
+      "why": "O 在横方向左边被 X 挡住，只连 1 颗。"
     },
     {
-      "q": "<code>out &lt;&lt; x[i]</code> 会把数据写进文件，不是屏幕。",
+      "q": "x[7] 表示竖方向的“对方活口数”。",
       "a": true,
-      "why": "out 是文件流，<< 写到文件里。"
+      "why": "竖方向是 4~7，第四个数是对方活口。"
     },
     {
-      "q": "一条样本的 16 个特征和标签之间，应该用换行隔开。",
+      "q": "连子数除以 5、活口数除以 2，是为了把特征归一化到 0~1。",
+      "a": true,
+      "why": "归一化让输入大小整齐。"
+    },
+    {
+      "q": "16 个特征能完整保留棋盘上所有 225 个格子的信息。",
       "a": false,
-      "why": "16 个特征和标签在同一行，用空格隔开；行尾才换行。"
-    },
-    {
-      "q": "改变随机种子，可以让生成的数据更多样。",
-      "a": true,
-      "why": "不同种子会走出不同棋局，数据也不一样。"
+      "why": "它只保留候选点四个方向的局部信息，远处信息被丢掉了。"
     }
   ],
   "mc": [
     {
-      "q": "你写数据文件时，每打印完一条样本，最后忘了写 <code>\\n</code>，会发生什么？",
+      "q": "x[0]~x[3] 对应哪个方向？",
       "opts": [
-        "程序会编译失败",
-        "所有样本会挤在同一行",
-        "标签会自动变成 1"
+        "竖",
+        "横",
+        "撇"
       ],
       "a": 1,
-      "why": "没有换行，下一条样本还会接在后面。"
+      "why": "0~3 是横方向。"
     },
     {
-      "q": "规则算法的完整生成器跑出了 1254 条数据，其中标签 1 有 628 条。这个比例说明什么？",
+      "q": "x[6] 和 x[7] 属于竖方向的哪两个数？",
       "opts": [
-        "数据全部是噪声",
-        "正样本严重不足",
-        "正负样本几乎平衡"
+        "我方连子、我方活口",
+        "我方活口、对方活口",
+        "对方连子、对方活口"
       ],
       "a": 2,
-      "why": "628 对 626，几乎一半一半。"
+      "why": "每个方向四个数依次是：我连、我活、对连、对活。"
     },
     {
-      "q": "一条样本里有 16 个特征、1 个标签，写进文件时应该怎么排？",
+      "q": "候选点 (7,8) 横方向，假设 X 落子时，X 的活口为什么是 2？",
       "opts": [
-        "16 个特征和标签放在同一行",
-        "16 个特征一行，标签另起一行",
-        "只写标签"
+        "因为左右两端 (7,4)、(7,9) 都是空的",
+        "因为 X 连了 4 颗",
+        "因为棋盘很大"
       ],
       "a": 0,
-      "why": "一行一条样本，标签放在行尾。"
+      "why": "两端的下一格都是空位，所以有两个活口。"
     },
     {
-      "q": "如果数据文件第一行不是数量，读取程序会怎样？",
+      "q": "把连子数 4 归一化，得到多少？",
       "opts": [
-        "照样能正确读取",
-        "可能把第一条特征当成数量读，整个读错",
-        "自动跳过去"
+        "0.4",
+        "0.8",
+        "4.0"
       ],
       "a": 1,
-      "why": "读取格式必须先约定好，第一行读错后面全乱。"
+      "why": "4/5 = 0.8。"
     },
     {
-      "q": "为什么生成完数据后还要保存文件，不直接一直留在内存里？",
+      "q": "为什么 O 在 (7,8) 的横方向活口只有 1 个？",
       "opts": [
-        "保存后数据会自动变多",
-        "内存里不能存数组",
-        "文件可以长期保存，训练和检查都能用"
+        "O 没有落子",
+        "右边是棋盘边界",
+        "左边是 X，右边是空"
       ],
       "a": 2,
-      "why": "文件是持久保存的数据，训练程序可以反复读取。"
+      "why": "左端被 X 挡住，只有右端是空位。"
     },
     {
-      "q": "本课“随机挑一个其它候选点当负样本”，主要目的是？",
+      "q": "竖方向的四个特征，在这个例子里是多少？",
       "opts": [
-        "让正负样本数量平衡",
-        "让标签全部变成 1",
-        "让棋盘变小"
+        "0.2 1.0 0.2 1.0",
+        "0.8 1.0 0.2 0.5",
+        "0.2 1.0 0.8 1.0"
       ],
       "a": 0,
-      "why": "每个局面正负各一条，避免类别失衡。"
+      "why": "X、O 在竖方向都只有 1 颗、2 个活口。"
     }
   ],
   "fill": [
     {
-      "ask": "以写入方式打开数据文件",
-      "code": "____ out(\"data/two_rows.txt\");",
+      "ask": "横方向我方连子数归一化",
+      "code": "x[0] = mine / ____.0;",
       "answers": [
-        "ofstream"
+        "5"
       ],
-      "hint": "输出文件流"
+      "hint": "最多 5 颗"
     },
     {
-      "ask": "设置保留 4 位小数",
-      "code": "out << fixed << setprecision(____);",
+      "ask": "横方向我方活口数归一化",
+      "code": "x[1] = myopen / ____.0;",
       "answers": [
-        "4"
+        "2"
       ],
-      "hint": "保留几位小数"
+      "hint": "最多 2 个活口"
     },
     {
-      "ask": "遍历 16 个特征",
-      "code": "for (i = 0; i < ____; i++)",
+      "ask": "竖方向“对方连子”的下标",
+      "code": "x[____]",
       "answers": [
-        "FEATURE_N",
+        "6"
+      ],
+      "hint": "竖方向是 4~7，第三个是对方连子"
+    },
+    {
+      "ask": "捺方向的起始下标",
+      "code": "x[____]",
+      "answers": [
+        "12"
+      ],
+      "hint": "横 0、竖 4、撇 8、捺 12"
+    },
+    {
+      "ask": "计算 (7,8) 的特征",
+      "code": "make_features(board, 7, 8, ____, x);",
+      "answers": [
+        "BLACK"
+      ],
+      "hint": "从 X 的角度看"
+    },
+    {
+      "ask": "特征总数",
+      "code": "#define FEATURE_N ____",
+      "answers": [
         "16"
       ],
-      "hint": "特征数量常量"
-    },
-    {
-      "ask": "关闭文件",
-      "code": "out.____();",
-      "answers": [
-        "close"
-      ],
-      "hint": "关闭文件的函数"
-    },
-    {
-      "ask": "规则算法选中的标签为",
-      "code": "out << ____ << endl;",
-      "answers": [
-        "1"
-      ],
-      "hint": "最好的一步"
-    },
-    {
-      "ask": "计算第二条样本的 16 个特征",
-      "code": "make_features(board, 7, 9, BLACK, ____);",
-      "answers": [
-        "x"
-      ],
-      "hint": "输出数组叫 x"
+      "hint": "4 × 4"
     }
   ],
   "program": {
-    "title": "把两条样本写进 data/two_rows.txt",
-    "note": "右侧演示了完整生成器一遍又一遍下棋、收集样本、最后得到 1254 条数据的过程。",
-    "scene": "dataset",
-    "code": "#include <iostream>                 // 使用 cout，需要这个头文件\n#include <fstream>                  // 使用 ofstream，需要这个头文件\n#include <iomanip>                  // 使用 fixed、setprecision，需要这个头文件\n#include \"features.h\"               // 使用 make_features 和 FEATURE_N\n\nusing namespace std;                // 直接写 cout、ofstream、setprecision\n\nint main(void)                      // 主函数：把两条训练样本写进文本文件\n{\n    int board[SIZE][SIZE];          // 15×15 的棋盘数组\n    int br, bc, i;                  // br/bc 是最好一步的坐标，i 是循环变量\n    double x[FEATURE_N];            // 暂存 16 个特征\n\n    clear_board(board);             // 先把棋盘清空\n    drop_stone(board, 7, 5, BLACK); // 第 7 行第 5 列放黑棋\n    drop_stone(board, 7, 6, BLACK); // 第 7 行第 6 列放黑棋\n    drop_stone(board, 7, 7, BLACK); // 第 7 行第 7 列放黑棋\n    drop_stone(board, 6, 6, WHITE); // 第 6 行第 6 列放白棋\n    drop_stone(board, 8, 6, WHITE); // 第 8 行第 6 列放白棋\n\n    /* 规则算法选中的最好一步 */\n    heuristic_move(board, BLACK, &br, &bc); // 规则算法选点，坐标写进 br、bc\n\n    ofstream out(\"data/two_rows.txt\"); // 打开文件，准备写入\n    if (!out) {                     // 文件打不开就报错\n        cout << \"file open error\" << endl; // 打印错误信息\n        return 1;                   // 返回 1，表示程序出错\n    }\n    out << 2 << \"\\n\";              /* 第一行：一共几条 */\n    out << fixed << setprecision(4); // 后面的小数都保留 4 位\n\n    /* 第一条：好棋，标签 1 */\n    make_features(board, br, bc, BLACK, x); // 算最好一步的 16 个特征\n    for (i = 0; i < FEATURE_N; i++)      // 循环 16 次\n        out << x[i] << \" \";              // 每个特征写 4 位小数\n    out << 1 << \"\\n\";                  // 行尾写标签 1，再换行\n\n    /* 第二条：不是最好的一步，标签 0 */\n    make_features(board, 7, 9, BLACK, x); // 算 (7,9) 的 16 个特征\n    for (i = 0; i < FEATURE_N; i++)      // 循环 16 次\n        out << x[i] << \" \";              // 每个特征写 4 位小数\n    out << 0 << \"\\n\";                  // 行尾写标签 0，再换行\n\n    out.close();                    // 关闭文件，确保数据真正写进去\n    cout << \"2 rows written\" << endl; // 打印完成提示\n    return 0;                       // 程序正常结束\n}"
+    "title": "把 (7,8) 的 16 个特征按四个方向打印出来",
+    "note": "右侧点任意空位，会看到四个方向各自的连子、活口和这一格完整的 16 个数。",
+    "scene": "features",
+    "code": "#include <iostream>                 // 使用 cout，需要这个头文件\n#include <iomanip>                  // 使用 fixed、setprecision\n#include \"features.h\"               // 使用 make_features 和 FEATURE_N\n\nusing namespace std;                // 直接写 cout、setprecision\n\nint main(void)                      // 主函数：把一个候选点变成 16 个数\n{\n    int board[SIZE][SIZE];          // 15×15 的棋盘\n    double x[FEATURE_N];            // 用来装 16 个特征\n\n    clear_board(board);             // 先把棋盘清空\n    drop_stone(board, 7, 5, BLACK); // X 放在 (7,5)\n    drop_stone(board, 7, 6, BLACK); // X 放在 (7,6)\n    drop_stone(board, 7, 7, BLACK); // X 放在 (7,7)\n    drop_stone(board, 6, 6, WHITE); // O 放在 (6,6)\n    drop_stone(board, 8, 6, WHITE); // O 放在 (8,6)\n\n    make_features(board, 7, 8, BLACK, x); // 假设 X 在 (7,8) 落子，算 16 个特征\n\n    cout << fixed << setprecision(1); // 后面的小数都保留 1 位\n    cout << \"横: \" << x[0] << \" \" << x[1] << \" \" << x[2] << \" \" << x[3] << endl;   // 横方向的 4 个数\n    cout << \"竖: \" << x[4] << \" \" << x[5] << \" \" << x[6] << \" \" << x[7] << endl;   // 竖方向的 4 个数\n    cout << \"撇: \" << x[8] << \" \" << x[9] << \" \" << x[10] << \" \" << x[11] << endl; // 撇方向的 4 个数\n    cout << \"捺: \" << x[12] << \" \" << x[13] << \" \" << x[14] << \" \" << x[15] << endl; // 捺方向的 4 个数\n    return 0;                       // 程序正常结束\n}"
   }
 };
 })();

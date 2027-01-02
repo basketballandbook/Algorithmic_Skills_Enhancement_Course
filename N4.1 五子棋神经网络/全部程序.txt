@@ -1,5 +1,5 @@
 五子棋神经网络闯关 · 全部程序（30 课）
-C/C++ 基础 + 五子棋 + 16 特征神经网络 + 规则算法 + 战术保险。
+C/C++ 基础 + 五子棋 + 16 特征神经网络 + 规则老师 v2（先赢、堵四、做活四、堵三）。
 ================================================================
 
 /* ===== 第 1 课 · C 基础：数组、循环、函数 ===== */
@@ -262,7 +262,364 @@ int main(void)                      // 主函数：给几个候选点打分
     return 0;                       // 程序正常结束
 }
 
-/* ===== 第 7 课 · 电脑自己下一整盘 ===== */
+/* ===== 第 7 课 · 规则算法的优先级：先赢、堵四、做活四、堵三 ===== */
+#include <iostream>                 // 使用 cout，需要这个头文件
+#include <iomanip>                  // 使用 fixed、setprecision
+#include "gomoku.h"                 // 使用棋盘、落子、判赢、打分和规则老师
+
+using namespace std;                // 直接写 cout、setprecision
+
+int main(void)                      // 主函数：同一个局面，让 v1 和 v2 各选一次
+{
+    int board[SIZE][SIZE];          // 15×15 的棋盘
+    int r1, c1, r2, c2;             // v1 和 v2 选中的坐标
+
+    clear_board(board);             // 先把棋盘清空
+
+    /* X 横着三颗，竖着三颗；O 堵住各一头，再摆一条活三 */
+    drop_stone(board, 7, 5, BLACK); // X 横三：第 7 行第 5 列
+    drop_stone(board, 7, 6, BLACK); // X 横三：第 7 行第 6 列
+    drop_stone(board, 7, 7, BLACK); // X 横三：第 7 行第 7 列
+    drop_stone(board, 4, 8, BLACK); // X 竖三：第 4 行第 8 列
+    drop_stone(board, 5, 8, BLACK); // X 竖三：第 5 行第 8 列
+    drop_stone(board, 6, 8, BLACK); // X 竖三：第 6 行第 8 列
+    drop_stone(board, 7, 4, WHITE); // O 堵住横三的左头
+    drop_stone(board, 3, 8, WHITE); // O 堵住竖三的上头
+    drop_stone(board, 10, 10, WHITE); // O 活三：第 10 行第 10 列
+    drop_stone(board, 10, 11, WHITE); // O 活三：第 10 行第 11 列
+    drop_stone(board, 10, 12, WHITE); // O 活三：第 10 行第 12 列
+
+    heuristic_move_v1(board, BLACK, &r1, &c1); // 旧打分 v1 选点
+    heuristic_move(board, BLACK, &r2, &c2);    // 新规则 v2 选点
+
+    cout << "v1 picks (" << r1 << "," << c1 << "), score = "
+         << score_point(board, r1, c1, BLACK) << endl; // 打印 v1 的选择和分数
+    cout << "v2 picks (" << r2 << "," << c2 << "), score = "
+         << score_point(board, r2, c2, BLACK) << endl; // 打印 v2 的选择和分数
+    cout << "v1 blocks O's open three; v2 makes its own double four." << endl;
+    return 0;                       // 程序正常结束
+}
+
+/* ===== 第 8 课 · 规则算法升级：把优先级写进程序 ===== */
+#include <iostream>                 // 使用 cout、cin，需要这个头文件
+#include "gomoku.h"                 // 使用棋盘、打分和威胁判断的基础函数
+
+using namespace std;                // 直接写 cout、cin
+
+
+/* 把所有候选点（空位、周围 2 格内有棋子）收集到 rows/cols，返回数量 */
+static int collect_candidates(int board[SIZE][SIZE], int rows[], int cols[])
+{
+    int r, c, n = 0;                // n 是候选点数量
+    for (r = 0; r < SIZE; r++) {    // 遍历每一行
+        for (c = 0; c < SIZE; c++) { // 遍历每一列
+            if (board[r][c] != EMPTY) continue; // 有棋的格子跳过
+            if (!near_stone(board, r, c)) continue; // 不是候选点就跳过
+            rows[n] = r;            // 记下行号
+            cols[n] = c;            // 记下列号
+            n++;                    // 数量加 1
+        }
+    }
+    return n;                       // 返回候选点数量
+}
+
+/* 找出所有“下一步马上连五”的候选点：把 player 假设放上去，看是不是直接赢 */
+int list_winning_moves(int board[SIZE][SIZE], int player, // 棋盘、玩家
+                       int rows[], int cols[])            // 输出坐标
+{
+    int cr[225], cc[225];           // 候选点坐标
+    int cn, i, r, c, old, n = 0;    // cn 是候选点数量，n 是赢点数量
+    cn = collect_candidates(board, cr, cc); // 只查棋子附近的候选点
+    for (i = 0; i < cn; i++) {      // 逐个候选点试
+        r = cr[i];                  // 行号
+        c = cc[i];                  // 列号
+        old = board[r][c];          // 保存原来的值（一定是 EMPTY）
+        board[r][c] = player;       // 假设 player 下在这里
+        if (check_win(board, r, c, player)) { // 这一步直接连五
+            rows[n] = r;            // 记下行号
+            cols[n] = c;            // 记下列号
+            n++;                    // 赢点数量加 1
+        }
+        board[r][c] = old;          // 把假设的棋拿走
+    }
+    return n;                       // 返回赢点数量
+}
+
+/* 找出所有“下了会形成活四/双四”的候选点：下一步至少有两个赢点 */
+int list_open_four_moves(int board[SIZE][SIZE], int player, // 棋盘、玩家
+                         int rows[], int cols[])             // 输出坐标
+{
+    int cr[225], cc[225];           // 候选点坐标
+    int tr[225], tc[225];           // 临时存下一步的赢点
+    int cn, i, r, c, old, wins_now, next_wins, n = 0; // 各种计数
+    cn = collect_candidates(board, cr, cc); // 只查棋子附近的候选点
+    for (i = 0; i < cn; i++) {      // 逐个候选点试
+        r = cr[i];                  // 行号
+        c = cc[i];                  // 列号
+        old = board[r][c];          // 保存原来的值
+        board[r][c] = player;       // 假设 player 下在这里
+        wins_now = check_win(board, r, c, player); // 这一步直接赢了吗
+        next_wins = 0;              // 下一步有几个赢点
+        if (!wins_now)              // 不是直接连五，才检查活四
+            next_wins = list_winning_moves(board, player, tr, tc); // 数下一步赢点
+        board[r][c] = old;          // 把假设的棋拿走
+        if (!wins_now && next_wins >= 2) { // 没有直接赢，但下一步至少两个赢点
+            rows[n] = r;            // 记下行号
+            cols[n] = c;            // 记下列号
+            n++;                    // 数量加 1
+        }
+    }
+    return n;                       // 返回能形成活四的点数量
+}
+
+/* 把一组候选点按原软打分从高到低排好；分数相同保持原来顺序 */
+static void rank_by_score(int board[SIZE][SIZE], int player, // 棋盘、玩家
+                          int rows[], int cols[], int n)     // 这组点的坐标和数量
+{
+    int scores[225];                // 每个点的原软打分
+    int i, j, r, c, s;              // 循环变量和临时值
+    for (i = 0; i < n; i++)         // 先把每个点的分数算出来
+        scores[i] = score_point(board, rows[i], cols[i], player);
+    for (i = 1; i < n; i++) {       // 插入排序，按分数从高到低
+        r = rows[i];                // 保存当前点
+        c = cols[i];                // 保存当前点
+        s = scores[i];              // 保存当前分数
+        j = i - 1;                  // 从前面已排好的最后一个开始比
+        while (j >= 0 && scores[j] < s) { // 前面的分数更小，就往后挪
+            rows[j + 1] = rows[j];  // 挪行号
+            cols[j + 1] = cols[j];  // 挪列号
+            scores[j + 1] = scores[j]; // 挪分数
+            j--;                    // 继续往前比
+        }
+        rows[j + 1] = r;            // 把当前点放进空位
+        cols[j + 1] = c;            // 把当前点放进空位
+        scores[j + 1] = s;          // 把当前分数放进空位
+    }
+}
+
+/* 抓出第 tier 层的候选点：1=自己马上赢，2=对手马上赢，3=自己做活四，4=对手做活四 */
+static int collect_tier(int board[SIZE][SIZE], int player, int tier, // 棋盘、玩家、层号
+                        int rows[], int cols[])                    // 输出坐标
+{
+    if (tier == 1) return list_winning_moves(board, player, rows, cols); // 自己马上赢
+    if (tier == 2) return list_winning_moves(board, 3 - player, rows, cols); // 对手马上赢
+    if (tier == 3) return list_open_four_moves(board, player, rows, cols); // 自己做活四
+    if (tier == 4) return list_open_four_moves(board, 3 - player, rows, cols); // 对手做活四
+    return collect_candidates(board, rows, cols); // 第 5 层：所有候选点
+}
+
+/* 规则老师 v1：只看软打分，在候选点里挑分数最高的一个 */
+int heuristic_move_v1(int board[SIZE][SIZE], int player, int *out_r, int *out_c)
+{
+    int rows[225], cols[225];       // 候选点坐标
+    int n;                          // 候选点数量
+    n = collect_candidates(board, rows, cols); // 收集候选点
+    if (n == 0) {                   // 棋盘还是空的
+        *out_r = 7;                 // 下天元
+        *out_c = 7;                 // 下天元
+        return 1;                   // 选好了
+    }
+    rank_by_score(board, player, rows, cols, n); // 按原软打分排序
+    *out_r = rows[0];               // 最高分的行号
+    *out_c = cols[0];               // 最高分的列号
+    return 1;                       // 选好了
+}
+
+/* 规则老师 v2：先按硬优先级找层，同一层里再用原软打分选最高 */
+int heuristic_move(int board[SIZE][SIZE], int player, int *out_r, int *out_c)
+{
+    int rows[225], cols[225];       // 这一层的候选点坐标
+    int tier, n;                    // 层号和这一层的数量
+    for (tier = 1; tier <= 4; tier++) { // 按顺序找第 1~4 层
+        n = collect_tier(board, player, tier, rows, cols); // 收集这一层的点
+        if (n > 0) {                // 这一层有棋可下，就停在这一层
+            rank_by_score(board, player, rows, cols, n); // 同一层里按原软打分排序
+            *out_r = rows[0];       // 这一层最高分的行号
+            *out_c = cols[0];       // 这一层最高分的列号
+            return 1;               // 选好了
+        }
+    }
+    return heuristic_move_v1(board, player, out_r, out_c); // 四层都没有，回原软打分
+}
+
+/* 给每个格子标上它实际属于哪一层；不在前 4 层的都算第 5 层 */
+static void compute_tier_map(int board[SIZE][SIZE], int player, int tier_map[SIZE][SIZE])
+{
+    int rows[225], cols[225], n, i, r, c; // 临时坐标和数量
+    for (r = 0; r < SIZE; r++)      // 先把所有格子都设成第 5 层
+        for (c = 0; c < SIZE; c++) tier_map[r][c] = 5;
+    n = list_winning_moves(board, player, rows, cols); // 自己马上赢
+    for (i = 0; i < n; i++) tier_map[rows[i]][cols[i]] = 1;
+    n = list_winning_moves(board, 3 - player, rows, cols); // 对手马上赢
+    for (i = 0; i < n; i++) {
+        r = rows[i]; c = cols[i];
+        if (tier_map[r][c] == 5) tier_map[r][c] = 2; // 已经标过 1 层的不要改
+    }
+    n = list_open_four_moves(board, player, rows, cols); // 自己做活四
+    for (i = 0; i < n; i++) {
+        r = rows[i]; c = cols[i];
+        if (tier_map[r][c] == 5) tier_map[r][c] = 3; // 已经标过更高层的不要改
+    }
+    n = list_open_four_moves(board, 3 - player, rows, cols); // 对手做活四
+    for (i = 0; i < n; i++) {
+        r = rows[i]; c = cols[i];
+        if (tier_map[r][c] == 5) tier_map[r][c] = 4;
+    }
+}
+
+/* 取出某一层里原软打分最高的前 max_n 个点，返回实际个数 */
+int heuristic_tier_top_moves(int board[SIZE][SIZE], int player, // 棋盘、玩家
+                             int tier, int out_r[], int out_c[], int max_n) // 层号、输出、最多几个
+{
+    int tier_map[SIZE][SIZE];       // 每个格子属于哪一层
+    int rows[225], cols[225], n = 0; // 这一层的点、数量
+    int r, c, i;                    // 循环变量
+    if (max_n > 225) max_n = 225;   // 最多不超过棋盘空位数量
+    compute_tier_map(board, player, tier_map); // 先给每个格子分层
+    for (r = 0; r < SIZE; r++)      // 找出正好属于这一层的候选点
+        for (c = 0; c < SIZE; c++)
+            if (board[r][c] == EMPTY && near_stone(board, r, c) &&
+                tier_map[r][c] == tier) {
+                rows[n] = r; cols[n] = c; n++;
+            }
+    if (n == 0) return 0;           // 这一层没有点
+    rank_by_score(board, player, rows, cols, n); // 同一层里按原软打分排序
+    if (n > max_n) n = max_n;       // 只取前 max_n 个
+    for (i = 0; i < n; i++) {       // 复制结果
+        out_r[i] = rows[i];         // 行号
+        out_c[i] = cols[i];         // 列号
+    }
+    return n;                       // 返回实际个数
+}
+
+/* 取当前最高层以及这一层的所有点；第 5 层就是所有候选点 */
+int heuristic_top_tier_moves(int board[SIZE][SIZE], int player, // 棋盘、玩家
+                             int rows[], int cols[], int *out_tier) // 输出坐标、层号
+{
+    int tier_map[SIZE][SIZE];       // 每个格子属于哪一层
+    int r, c, tier, count = 0;      // 循环变量、最高层号、数量
+    compute_tier_map(board, player, tier_map); // 先给每个格子分层
+    tier = 5;                       // 先假设是第 5 层
+    for (r = 0; r < SIZE; r++)      // 在候选点里找最小层号
+        for (c = 0; c < SIZE; c++)
+            if (board[r][c] == EMPTY && near_stone(board, r, c) &&
+                tier_map[r][c] < tier) tier = tier_map[r][c];
+    for (r = 0; r < SIZE; r++)      // 把这一层的所有点收集起来
+        for (c = 0; c < SIZE; c++)
+            if (board[r][c] == EMPTY && near_stone(board, r, c) &&
+                tier_map[r][c] == tier) {
+                rows[count] = r; cols[count] = c; count++;
+            }
+    *out_tier = tier;               // 写回层号
+    return count;                   // 返回这一层的点数
+}
+
+/* 在比 tier 更低的层里，找原软打分最高的一个点；找不到返回 0 */
+int heuristic_best_below_tier(int board[SIZE][SIZE], int player, int tier, // 棋盘、玩家、当前层
+                              int *out_r, int *out_c, int *out_tier)       // 输出坐标、层号
+{
+    int tier_map[SIZE][SIZE];       // 每个格子属于哪一层
+    int rows[225], cols[225], n = 0; // 这一层的点、数量
+    int r, c, best_tier;            // 循环变量、找最下层号
+    compute_tier_map(board, player, tier_map); // 先给每个格子分层
+    best_tier = 6;                  // 比第 5 层还大的数，表示还没找到
+    for (r = 0; r < SIZE; r++)      // 在候选点里找比 tier 更低的最小层号
+        for (c = 0; c < SIZE; c++)
+            if (board[r][c] == EMPTY && near_stone(board, r, c) &&
+                tier_map[r][c] > tier && tier_map[r][c] < best_tier)
+                best_tier = tier_map[r][c];
+    if (best_tier == 6) return 0;   // 没有更低层了
+    for (r = 0; r < SIZE; r++)      // 把这一层所有点收集起来
+        for (c = 0; c < SIZE; c++)
+            if (board[r][c] == EMPTY && near_stone(board, r, c) &&
+                tier_map[r][c] == best_tier) {
+                rows[n] = r; cols[n] = c; n++;
+            }
+    rank_by_score(board, player, rows, cols, n); // 按原软打分排序
+    *out_r = rows[0];               // 最高分的行号
+    *out_c = cols[0];               // 最高分的列号
+    *out_tier = best_tier;          // 写回层号
+    return 1;                       // 找到了
+}
+
+/* 规则老师 v2 的前几名：第 1 名是正样本，后面的名次可以用来当难负样本 */
+int heuristic_top_moves(int board[SIZE][SIZE], int player, // 棋盘、玩家
+                        int out_r[], int out_c[], int out_tier[], int max_n) // 输出坐标、层号、最多几个
+{
+    int tier_map[SIZE][SIZE];       // 每个格子属于哪一层
+    int rows[225], cols[225];       // 这一层的候选点坐标
+    int r, c, tier, n, i, count = 0; // 各种循环变量和数量
+    if (max_n > 225) max_n = 225;   // 最多不超过棋盘空位数量
+    compute_tier_map(board, player, tier_map); // 先给每个格子分层
+    for (tier = 1; tier <= 5 && count < max_n; tier++) { // 从第 1 层到第 5 层
+        n = 0;
+        for (r = 0; r < SIZE; r++)  // 找出属于这一层的候选点
+            for (c = 0; c < SIZE; c++)
+                if (board[r][c] == EMPTY && near_stone(board, r, c) &&
+                    tier_map[r][c] == tier) {
+                    rows[n] = r; cols[n] = c; n++;
+                }
+        if (n == 0) continue;       // 这一层没有点，看下一层
+        rank_by_score(board, player, rows, cols, n); // 同一层里按原软打分排序
+        for (i = 0; i < n && count < max_n; i++) { // 把这一层的前几名记下来
+            out_r[count] = rows[i]; // 行号
+            out_c[count] = cols[i]; // 列号
+            out_tier[count] = tier; // 层号
+            count++;                // 已记录数量加 1
+        }
+    }
+    return count;                   // 返回一共找到几个
+}
+
+
+int main(void)                      // 主函数：你拿 X，规则老师 v2 拿 O
+{
+    int board[SIZE][SIZE];          // 15×15 的棋盘
+    int r, c, ar, ac;               // 你输入的行列、老师选中的行列
+
+    clear_board(board);             // 先把棋盘清空
+    cout << "You are X, rule teacher v2 is O." << endl;
+    cout << "Enter: row col   (-1 -1 quits)" << endl;
+
+    while (1) {                     // 一直下
+        print_board(board);         // 打印棋盘
+
+        cout << "Your move: ";      // 提示输入
+        if (!(cin >> r >> c)) break; // 输入失败就结束
+        if (r == -1 && c == -1) break; // 输入 -1 -1 也结束
+        if (!drop_stone(board, r, c, BLACK)) { // 落子失败
+            cout << "Invalid move, try again." << endl;
+            continue;
+        }
+        if (check_win(board, r, c, BLACK)) { // 你赢了
+            print_board(board);
+            cout << "You win!" << endl;
+            break;
+        }
+        if (board_full(board)) {    // 棋盘满了
+            print_board(board);
+            cout << "It is a draw." << endl;
+            break;
+        }
+
+        heuristic_move(board, WHITE, &ar, &ac); // 规则老师 v2 选点
+        drop_stone(board, ar, ac, WHITE); // 老师落子
+        cout << "Rule teacher v2 moves (" << ar << "," << ac << ")" << endl;
+        if (check_win(board, ar, ac, WHITE)) { // 老师赢了
+            print_board(board);
+            cout << "Rule teacher v2 wins!" << endl;
+            break;
+        }
+        if (board_full(board)) {    // 棋盘满了
+            print_board(board);
+            cout << "It is a draw." << endl;
+            break;
+        }
+    }
+    return 0;                       // 正常结束
+}
+
+/* ===== 第 9 课 · 电脑自己下一整盘 ===== */
 #include <iostream>                 // 使用 cout，需要这个头文件
 #include <iomanip>                  // 使用 setw，让棋谱对齐
 #include <cstdlib>                  // 使用 srand，需要这个头文件
@@ -301,7 +658,7 @@ int main(void)                      // 主函数：让两个规则算法自己�
     return 0;                       // 程序正常结束
 }
 
-/* ===== 第 8 课 · 把空位变成 16 个数字 ===== */
+/* ===== 第 10 课 · 把空位变成 16 个数字 ===== */
 #include <iostream>                 // 使用 cout，需要这个头文件
 #include <iomanip>                  // 使用 fixed、setprecision
 #include "features.h"               // 使用 make_features 和 FEATURE_N
@@ -331,7 +688,7 @@ int main(void)                      // 主函数：把 (7,8) 这个空位变成 
     return 0;                       // 程序正常结束
 }
 
-/* ===== 第 9 课 · 16 个特征慢镜头：从棋盘数到数字 ===== */
+/* ===== 第 11 课 · 16 个特征慢镜头：从棋盘数到数字 ===== */
 #include <iostream>                 // 使用 cout，需要这个头文件
 #include <iomanip>                  // 使用 fixed、setprecision
 #include "features.h"               // 使用 make_features 和 FEATURE_N
@@ -360,7 +717,7 @@ int main(void)                      // 主函数：把一个候选点变成 16 �
     return 0;                       // 程序正常结束
 }
 
-/* ===== 第 10 课 · 给每一步贴标签 ===== */
+/* ===== 第 12 课 · 给每一步贴标签 ===== */
 #include <iostream>                 // 使用 cout，需要这个头文件
 #include "features.h"               // 使用 make_features 和 FEATURE_N
 
@@ -392,56 +749,66 @@ int main(void)                      // 主函数：给一步好棋贴 1，给一
     return 0;                       // 程序正常结束
 }
 
-/* ===== 第 11 课 · 自己制造训练数据 ===== */
+/* ===== 第 13 课 · 自己制造训练数据 ===== */
 #include <iostream>                 // 使用 cout，需要这个头文件
 #include <fstream>                  // 使用 ofstream，需要这个头文件
 #include <iomanip>                  // 使用 fixed、setprecision，需要这个头文件
+#include "gomoku.h"                 // 使用棋盘、落子、规则老师函数
 #include "features.h"               // 使用 make_features 和 FEATURE_N
 
 using namespace std;                // 直接写 cout、ofstream、setprecision
 
-int main(void)                      // 主函数：把两条训练样本写进文本文件
+int main(void)                      // 主函数：一个盘面写 2~3 条样本
 {
-    int board[SIZE][SIZE];          // 15×15 的棋盘数组
-    int br, bc, i;                  // br/bc 是最好一步的坐标，i 是循环变量
+    int board[SIZE][SIZE];          // 15×15 的棋盘
     double x[FEATURE_N];            // 暂存 16 个特征
+    int top_r[225], top_c[225], tier, n_top; // 最高层、最高层的点
+    int pos_r[2], pos_c[2], n_pos, i, j; // 这一层最多取 2 个好点
+    int nr, nc, nt, has_neg;        // 下一层最难点、有没有负样本
 
     clear_board(board);             // 先把棋盘清空
-    drop_stone(board, 7, 5, BLACK); // 第 7 行第 5 列放黑棋
-    drop_stone(board, 7, 6, BLACK); // 第 7 行第 6 列放黑棋
-    drop_stone(board, 7, 7, BLACK); // 第 7 行第 7 列放黑棋
-    drop_stone(board, 6, 6, WHITE); // 第 6 行第 6 列放白棋
-    drop_stone(board, 8, 6, WHITE); // 第 8 行第 6 列放白棋
+    drop_stone(board, 7, 5, BLACK); // X 放在 (7,5)
+    drop_stone(board, 7, 6, BLACK); // X 放在 (7,6)
+    drop_stone(board, 7, 7, BLACK); // X 放在 (7,7)
+    drop_stone(board, 6, 6, WHITE); // O 放在 (6,6)
+    drop_stone(board, 8, 6, WHITE); // O 放在 (8,6)
 
-    /* 规则算法选中的最好一步 */
-    heuristic_move(board, BLACK, &br, &bc); // 规则算法选点，坐标写进 br、bc
-
-    ofstream out("data/two_rows.txt"); // 打开文件，准备写入
-    if (!out) {                     // 文件打不开就报错
-        cout << "file open error" << endl; // 打印错误信息
-        return 1;                   // 返回 1，表示程序出错
+    /* 第一步：找这一盘的最高层，再取这一层最多 2 个好点 */
+    n_top = heuristic_top_tier_moves(board, BLACK, top_r, top_c, &tier);
+    if (n_top < 1) {                // 没有候选点
+        cout << "no candidate" << endl;
+        return 1;
     }
-    out << 2 << "\n";              /* 第一行：一共几条 */
-    out << fixed << setprecision(4); // 后面的小数都保留 4 位
+    n_pos = heuristic_tier_top_moves(board, BLACK, tier, pos_r, pos_c, 2);
+    /* 第二步：从下一层找 1 个最难点当负样本 */
+    has_neg = heuristic_best_below_tier(board, BLACK, tier, &nr, &nc, &nt);
 
-    /* 第一条：好棋，标签 1 */
-    make_features(board, br, bc, BLACK, x); // 算最好一步的 16 个特征
-    for (i = 0; i < FEATURE_N; i++)      // 循环 16 次
-        out << x[i] << " ";              // 每个特征写 4 位小数
-    out << 1 << "\n";                  // 行尾写标签 1，再换行
+    ofstream out("data/three_rows.txt"); // 打开文件
+    if (!out) {                     // 打不开就报错
+        cout << "file open error" << endl;
+        return 1;
+    }
+    out << (n_pos + has_neg) << "\n"; // 第一行：一共几条
+    out << fixed << setprecision(4); // 特征保留 4 位小数
 
-    /* 第二条：不是最好的一步，标签 0 */
-    make_features(board, 7, 9, BLACK, x); // 算 (7,9) 的 16 个特征
-    for (i = 0; i < FEATURE_N; i++)      // 循环 16 次
-        out << x[i] << " ";              // 每个特征写 4 位小数
-    out << 0 << "\n";                  // 行尾写标签 0，再换行
-
-    out.close();                    // 关闭文件，确保数据真正写进去
-    cout << "2 rows written" << endl; // 打印完成提示
-    return 0;                       // 程序正常结束
+    /* 好样本：这一层最多 2 个，每个都贴 1 */
+    for (i = 0; i < n_pos; i++) {
+        make_features(board, pos_r[i], pos_c[i], BLACK, x);
+        for (j = 0; j < FEATURE_N; j++) out << x[j] << " ";
+        out << 1 << "\n";
+    }
+    /* 差样本：下一层最难点，贴 0；没有就空着 */
+    if (has_neg) {
+        make_features(board, nr, nc, BLACK, x);
+        for (j = 0; j < FEATURE_N; j++) out << x[j] << " ";
+        out << 0 << "\n";
+    }
+    out.close();                    // 关闭文件
+    cout << (n_pos + has_neg) << " rows written" << endl;
+    return 0;
 }
 
-/* ===== 第 12 课 · 训练集和测试集 ===== */
+/* ===== 第 14 课 · 训练集和测试集 ===== */
 #include <iostream>                 // 使用 cout，需要这个头文件
 #include <cstdlib>                  // 使用 rand、srand，需要这个头文件
 
@@ -473,7 +840,7 @@ int main(void)                      // 主函数：模拟把 10 条数据打乱�
     return 0;                       // 程序正常结束
 }
 
-/* ===== 第 13 课 · 一个神经元在算什么 ===== */
+/* ===== 第 15 课 · 一个神经元在算什么 ===== */
 #include <iostream>                 // 使用 cout，需要这个头文件
 #include <iomanip>                  // 使用 fixed、setprecision
 #include <cmath>                    // 使用 exp，需要这个头文件
@@ -502,7 +869,7 @@ int main(void)                      // 主函数：算一个神经元
     return 0;                       // 程序正常结束
 }
 
-/* ===== 第 14 课 · 为什么要有激活函数 ===== */
+/* ===== 第 16 课 · 为什么要有激活函数 ===== */
 #include <iostream>                 // 使用 cout，需要这个头文件
 #include <iomanip>                  // 使用 fixed、setprecision
 #include <cmath>                    // 使用 exp，需要这个头文件
@@ -523,7 +890,7 @@ int main(void)                      // 主函数：打印几个 z 的 sigmoid �
     return 0;                       // 程序正常结束
 }
 
-/* ===== 第 15 课 · 猜错了要罚多少 ===== */
+/* ===== 第 17 课 · 猜错了要罚多少 ===== */
 #include <iostream>                 // 使用 cout，需要这个头文件
 #include <iomanip>                  // 使用 fixed、setprecision
 #include <cmath>                    // 使用 log，需要这个头文件
@@ -547,7 +914,7 @@ int main(void)                      // 主函数：对比四种情况的损失
     return 0;                       // 程序正常结束
 }
 
-/* ===== 第 16 课 · 误差怎样改权重 ===== */
+/* ===== 第 18 课 · 误差怎样改权重 ===== */
 #include <iostream>                 // 使用 cout，需要这个头文件
 #include <iomanip>                  // 使用 fixed、setprecision
 #include <cmath>                    // 使用 exp，需要这个头文件
@@ -585,7 +952,7 @@ int main(void)                      // 主函数：训练一次，看输出怎�
     return 0;                                 // 程序正常结束
 }
 
-/* ===== 第 17 课 · 一层一层算过去 ===== */
+/* ===== 第 19 课 · 一层一层算过去 ===== */
 #include <iostream>                 // 使用 cout，需要这个头文件
 #include <iomanip>                  // 使用 fixed、setprecision
 #include <cmath>                    // 使用 exp，需要这个头文件
@@ -630,7 +997,7 @@ int main(void)                      // 主函数：一个 4 -> 3 -> 1 的小网�
     return 0;                       // 程序正常结束
 }
 
-/* ===== 第 18 课 · 为什么中间要加一层 ===== */
+/* ===== 第 20 课 · 为什么中间要加一层 ===== */
 #include <iostream>                 // 使用 cout，需要这个头文件
 #include <iomanip>                  // 使用 fixed、setprecision
 #include <cmath>                    // 使用 exp，需要这个头文件
@@ -660,7 +1027,7 @@ int main(void)                      // 主函数：用两个隐藏神经元算 X
     return 0;                       // 程序正常结束
 }
 
-/* ===== 第 19 课 · 用 C 数组搭网络 ===== */
+/* ===== 第 21 课 · 用 C 数组搭网络 ===== */
 #include <iostream>                 // 使用 cout，需要这个头文件
 #include <iomanip>                  // 使用 fixed、setprecision
 #include "nn.h"                     // 使用 Net 结构体和网络函数
@@ -686,7 +1053,7 @@ int main(void)                      // 主函数：初始化网络并算一次�
     return 0;                       // 程序正常结束
 }
 
-/* ===== 第 20 课 · 从答案往回分责任 ===== */
+/* ===== 第 22 课 · 从答案往回分责任 ===== */
 #include <iostream>                 // 使用 cout，需要这个头文件
 #include <iomanip>                  // 使用 fixed、setprecision
 #include "nn.h"                     // 使用 Net 结构体和训练函数
@@ -718,7 +1085,7 @@ int main(void)                      // 主函数：训练一条样本，看输�
     return 0;                       // 程序正常结束
 }
 
-/* ===== 第 21 课 · 反向传播慢镜头：一个权重改多少 ===== */
+/* ===== 第 23 课 · 反向传播慢镜头：一个权重改多少 ===== */
 #include <iostream>                 // 使用 cout，需要这个头文件
 #include <iomanip>                  // 使用 fixed、setprecision
 #include "nn.h"                     // 使用 Net 和网络函数
@@ -754,7 +1121,7 @@ int main(void)                      // 主函数：训练一条样本，观察�
     return 0;                       // 程序正常结束
 }
 
-/* ===== 第 22 课 · 用棋局数据训练网络 ===== */
+/* ===== 第 24 课 · 用棋局数据训练网络 ===== */
 #include <iostream>                 // 使用 cout，需要这个头文件
 #include <fstream>                  // 使用 ifstream，需要这个头文件
 #include <iomanip>                  // 使用 fixed、setprecision
@@ -763,9 +1130,9 @@ int main(void)                      // 主函数：训练一条样本，观察�
 
 using namespace std;                // 直接写 cout、ifstream、setprecision
 
-#define MAX_ROWS 3000               // 最多读入 3000 条数据
+#define MAX_ROWS 8000               // 最多读入 3000 条数据
 #define EPOCHS 80                   // 训练 80 轮
-#define LR 0.5                      // 学习率 0.5
+#define LR 0.3                      // 学习率 0.3
 
 struct Sample {                    // 一条训练样本
     double x[FEATURE_N];            // 16 个特征
@@ -821,7 +1188,7 @@ int main(void)                      // 主函数：读数据、切分、训练
     return 0;                       // 程序正常结束
 }
 
-/* ===== 第 23 课 · 训练曲线慢镜头：损失、准确率、过拟合 ===== */
+/* ===== 第 25 课 · 训练曲线慢镜头：损失、准确率、过拟合 ===== */
 #include <iostream>                 // 使用 cout，需要这个头文件
 #include <fstream>                  // 使用 ifstream，需要这个头文件
 #include <iomanip>                  // 使用 setw、fixed、setprecision
@@ -830,9 +1197,9 @@ int main(void)                      // 主函数：读数据、切分、训练
 
 using namespace std;                // 直接写 cout、ifstream、setprecision
 
-#define MAX_ROWS 3000               // 最多读入 3000 条数据
+#define MAX_ROWS 8000               // 最多读入 3000 条数据
 #define EPOCHS 80                   // 训练 80 轮
-#define LR 0.5                      // 学习率 0.5
+#define LR 0.3                      // 学习率 0.3
 
 struct Sample {                    // 一条训练样本
     double x[16];                   // 16 个特征
@@ -902,7 +1269,7 @@ int main(void)                      // 主函数：训练并打印训练集/测�
     return 0;                       // 程序正常结束
 }
 
-/* ===== 第 24 课 · 验收：它变聪明了吗 ===== */
+/* ===== 第 26 课 · 验收：它变聪明了吗 ===== */
 #include <iostream>                 // 使用 cout，需要这个头文件
 #include <iomanip>                  // 使用 fixed、setprecision
 #include "nn.h"                     // 使用 Net 结构体和网络函数
@@ -931,7 +1298,7 @@ int main(void)                      // 主函数：读取训练好的权重，�
     return 0;                       // 程序正常结束
 }
 
-/* ===== 第 25 课 · 神经网络棋手：给每个候选点打分 ===== */
+/* ===== 第 27 课 · 神经网络棋手：给每个候选点打分 ===== */
 #include <iostream>                 // 使用 cout，需要这个头文件
 #include <iomanip>                  // 使用 fixed、setprecision
 #include "gomoku.h"                 // 使用棋盘、候选点、落子函数
@@ -989,7 +1356,7 @@ int main(void)                      // 主函数：看神经网络怎样给候�
 }
 
 
-/* ===== 第 26 课 · 完整人机对弈：你拿 X，网络拿 O ===== */
+/* ===== 第 28 课 · 完整人机对弈：你拿 X，网络拿 O ===== */
 #include <iostream>                 // 使用 cout、cin，需要这个头文件
 #include <iomanip>                  // 使用 fixed、setprecision
 #include "gomoku.h"                 // 使用棋盘、落子、判赢函数
@@ -1094,7 +1461,7 @@ int main(void)                      // 主函数：人机对弈
 }
 
 
-/* ===== 第 27 课 · 改进：全部空位都打分，训练完再下一盘 ===== */
+/* ===== 第 29 课 · 改进：全部空位都打分，训练完再下一盘 ===== */
 #include <iostream>                 // 使用 cout、cin，需要这个头文件
 #include <iomanip>                  // 使用 fixed、setprecision
 #include "gomoku.h"                 // 使用棋盘、落子、判赢函数
@@ -1200,231 +1567,13 @@ int main(void)                      // 主函数：人机对弈
 }
 
 
-/* ===== 第 28 课 · 诊断：活四为什么一手堵不完 ===== */
-#include <iostream>                 // 使用 cout，需要这个头文件
-#include <iomanip>                  // 使用 fixed、setprecision
-#include "gomoku.h"                 // 使用棋盘、落子、判赢函数
-#include "tactics.h"                // 使用威胁点检查函数
-#include "features.h"               // 使用 make_features
-#include "nn.h"                     // 使用 Net 和 net_forward
-
-using namespace std;                // 直接写 cout、setprecision
-
-int main(void)                      // 主函数：分析“活四为什么堵不住”
-{
-    int board[SIZE][SIZE];          // 15×15 的棋盘
-    int xr[225], xc[225], orow[225], ocol[225]; // X、O 的赢点
-    int nx, no;                     // X、O 各有多少个马上赢的点
-    int r, c, br = 7, bc = 7;       // 遍历坐标、网络选点
-    double best = -1.0, out;        // 网络最高分、当前分数
-    double x[FEATURE_N], hidden[NN_HID]; // 16 个特征、12 个隐藏输出
-    Net net;                        // 训练好的网络
-
-    clear_board(board);             // 清空棋盘
-    drop_stone(board, 7, 5, BLACK); // X 在 (7,5)
-    drop_stone(board, 7, 6, BLACK); // X 在 (7,6)
-    drop_stone(board, 7, 7, BLACK); // X 在 (7,7)
-    drop_stone(board, 7, 8, BLACK); // X 在 (7,8)，横着四颗
-    drop_stone(board, 6, 6, WHITE); // O 在 (6,6)
-    drop_stone(board, 8, 6, WHITE); // O 在 (8,6)
-
-    nx = list_winning_moves(board, BLACK, xr, xc); // 找 X 马上能赢的点
-    no = list_winning_moves(board, WHITE, orow, ocol); // 找 O 马上能赢的点
-    cout << "X immediate winning points: " << nx << endl; // 打印 X 的赢点数量
-    for (int i = 0; i < nx; i++)    // 逐个打印 X 的赢点
-        cout << "  (" << xr[i] << "," << xc[i] << ")" << endl; // 打印坐标
-    cout << "O immediate winning points: " << no << endl; // 打印 O 的赢点数量
-
-    if (!net_load(&net, "data/weights.txt")) { // 读取训练好的网络
-        cout << "cannot load data/weights.txt, run train first" << endl; // 读不到就提示
-        return 1;                   // 出错退出
-    }
-
-    for (r = 0; r < SIZE; r++) {    // 遍历每一行
-        for (c = 0; c < SIZE; c++) { // 遍历每一列
-            if (board[r][c] != EMPTY) continue; // 有棋的格子跳过
-            make_features(board, r, c, WHITE, x); // 算全盘版的 16 个特征
-            out = net_forward(&net, x, hidden); // 网络给这个空位打分
-            if (out > best) {       // 分数比目前最高还高
-                best = out;         // 记下最高分
-                br = r;             // 记下最好的行号
-                bc = c;             // 记下最好的列号
-            }
-        }
-    }
-
-    cout << fixed << setprecision(3); // 输出保留 3 位小数
-    cout << "Network (O) picks (" << br << "," << bc // 打印网络选点
-         << "), score = " << best << endl; // 打印分数
-    if (nx >= 2) {                  // X 有两个赢点
-        cout << "X has two winning points: O can only block one." << endl; // 说明堵不完
-        cout << "After O blocks one, X wins at the other." << endl; // 说明结果
-    }
-    return 0;                       // 程序正常结束
-}
-
-
-/* ===== 第 29 课 · 战术版：先赢、再堵、再防活四 ===== */
-#include <iostream>                 // 使用 cout、cin，需要这个头文件
-#include <iomanip>                  // 使用 fixed、setprecision
-#include "gomoku.h"                 // 使用棋盘、落子、判赢函数
-#include "features.h"               // 使用 make_features
-#include "nn.h"                     // 使用 Net 和 net_forward
-#include "tactics.h"                // 使用威胁点检查函数
-
-using namespace std;                // 直接写 cout、cin、setprecision
-
-/* 全盘版网络选点：所有空位都打分 */
-static int network_move_all(Net *net, int board[SIZE][SIZE], int player, // 网络、棋盘、玩家
-                            int *out_r, int *out_c, double *out_score)     // 输出：坐标和分数
-{
-    int r, c, count = 0;            // 遍历坐标、空位数量
-    int br = 7, bc = 7;             // 最好的坐标
-    double best = -1.0;             // 目前最高分
-    double x[FEATURE_N], hidden[NN_HID]; // 16 个特征、12 个隐藏输出
-
-    for (r = 0; r < SIZE; r++) {    // 每一行
-        for (c = 0; c < SIZE; c++) { // 每一列
-            if (board[r][c] != EMPTY) continue; // 有棋的格子跳过
-            count++;                // 空位数量加 1
-            make_features(board, r, c, player, x); // 算这个空位的 16 个特征
-            double out = net_forward(net, x, hidden); // 网络给这一步打分
-            if (out > best) {       // 比目前最高还高
-                best = out;         // 更新最高分
-                br = r;             // 更新最好行号
-                bc = c;             // 更新最好列号
-            }
-        }
-    }
-
-    *out_r = br;                    // 写回坐标
-    *out_c = bc;                    // 写回坐标
-    *out_score = count ? best : 0.0; // 写回分数
-    return count;                   // 返回比较了多少个空位
-}
-
-/* 战术版选点：先赢、再堵、再防活四，最后才问网络 */
-static int smart_move(Net *net, int board[SIZE][SIZE], int player, // 网络、棋盘、玩家
-                      int *out_r, int *out_c, double *out_score, int *out_reason) // 结果
-{
-    int rows[225], cols[225];       // 找出来的点
-    int n;                          // 找到的数量
-    int other = 3 - player;         // 对手
-
-    n = list_winning_moves(board, player, rows, cols); // 我能马上赢吗
-    if (n > 0) {                    // 有，直接赢
-        *out_r = rows[0];           // 行号
-        *out_c = cols[0];           // 列号
-        *out_score = 1.0;           // 赢棋分数
-        *out_reason = 0;            // 原因：马上赢
-        return 1;                   // 选好了
-    }
-
-    n = list_winning_moves(board, other, rows, cols); // 对手能马上赢吗
-    if (n > 0) {                    // 有，必须堵
-        *out_r = rows[0];           // 堵第一个赢点
-        *out_c = cols[0];           // 列号
-        *out_score = 1.0;           // 打法分数
-        *out_reason = n > 1 ? 5 : 1; // 两个赢点就堵不完，标成 5
-        return 1;                   // 选好了
-    }
-
-    n = list_open_four_moves(board, player, rows, cols); // 我能形成活四吗
-    if (n > 0) {                    // 有，形成活四
-        *out_r = rows[0];           // 行号
-        *out_c = cols[0];           // 列号
-        *out_score = 1.0;           // 打法分数
-        *out_reason = 2;            // 原因：自己形成活四
-        return 1;                   // 选好了
-    }
-
-    n = list_open_four_moves(board, other, rows, cols); // 对手能形成活四吗
-    if (n > 0) {                    // 有，提前堵住这个点
-        *out_r = rows[0];           // 行号
-        *out_c = cols[0];           // 列号
-        *out_score = 1.0;           // 打法分数
-        *out_reason = 3;            // 原因：防止对手形成活四
-        return 1;                   // 选好了
-    }
-
-    network_move_all(net, board, player, out_r, out_c, out_score); // 没有紧急威胁，问网络
-    *out_reason = 4;                // 原因：网络选点
-    return 1;                       // 选好了
-}
-
-int main(void)                      // 主函数：和战术版下一盘
-{
-    int board[SIZE][SIZE];          // 15×15 的棋盘
-    int r, c, ar, ac, reason;       // 输入坐标、选点坐标、战术原因
-    double score;                   // 打分
-    Net net;                        // 训练好的网络
-
-    if (!net_load(&net, "data/weights.txt")) { // 读取权重
-        cout << "cannot load data/weights.txt, run train first" << endl; // 提示
-        return 1;                   // 出错退出
-    }
-
-    clear_board(board);             // 清空棋盘
-    cout << "You are X, tactical network is O." << endl; // 说明身份
-    cout << "Enter: row col   (-1 -1 quits)" << endl;    // 输入提示
-
-    while (1) {                     // 一直下
-        print_board(board);         // 打印棋盘
-
-        cout << "Your move: ";     // 提示输入
-        if (!(cin >> r >> c)) break; // 输入失败结束
-        if (r == -1 && c == -1) break; // 退出
-        if (!drop_stone(board, r, c, BLACK)) { // 落子失败
-            cout << "Invalid move, try again." << endl; // 提示
-            continue;               // 重新输入
-        }
-
-        if (check_win(board, r, c, BLACK)) { // 你赢了
-            print_board(board);     // 打印最后棋盘
-            cout << "You win!" << endl; // 打印结果
-            break;                  // 结束
-        }
-        if (board_full(board)) {    // 平局
-            print_board(board);     // 打印最后棋盘
-            cout << "It is a draw." << endl; // 打印结果
-            break;                  // 结束
-        }
-
-        smart_move(&net, board, WHITE, &ar, &ac, &score, &reason); // 战术版选点
-        drop_stone(board, ar, ac, WHITE); // 落子
-        if (reason == 0) cout << "Smart O: win now at "; // 马上赢
-        else if (reason == 1) cout << "Smart O: block immediate win at "; // 堵五
-        else if (reason == 2) cout << "Smart O: make open four at "; // 做活四
-        else if (reason == 3) cout << "Smart O: prevent open four at "; // 防活四
-        else if (reason == 5) cout << "Smart O: block one of two wins at "; // 两个赢点
-        else cout << "Smart O: network move at "; // 网络选点
-        cout << "(" << ar << "," << ac << ")" << endl; // 打印坐标
-        if (reason == 4) cout << "  network score = " << fixed << setprecision(3) << score << endl; // 打印网络分数
-
-        if (check_win(board, ar, ac, WHITE)) { // 网络赢了
-            print_board(board);     // 打印最后棋盘
-            cout << "Tactical network wins!" << endl; // 打印结果
-            break;                  // 结束
-        }
-        if (board_full(board)) {    // 平局
-            print_board(board);     // 打印最后棋盘
-            cout << "It is a draw." << endl; // 打印结果
-            break;                  // 结束
-        }
-    }
-
-    cout << "Game over." << endl;  // 结束
-    return 0;                       // 正常结束
-}
-
-
 /* ===== 第 30 课 · 全部代码与总流程 ===== */
 /* ============================================================
    五子棋神经网络 · 全部主线代码
    按运行阶段排列：
    第 1 段：棋盘、规则老师、特征、数据
    第 2 段：网络、训练、测试
-   第 3 段：对弈、战术、构建
+   第 3 段：对弈、验证、构建
 
    说明：这里把 code/ 里的主线文件按阶段汇总展示；实际运行时分别编译对应的 .cpp。
    ============================================================ */
@@ -1464,8 +1613,35 @@ int score_point(int board[SIZE][SIZE], int r, int c, int player); // 声明打�
 /* 周围 2 格内有没有棋子：有就说明这个空位是候选点 */
 int near_stone(int board[SIZE][SIZE], int r, int c); // 声明候选点判断函数
 
-/* 规则算法：在候选点里挑分数最高的一个，找不到返回 0 */
-int heuristic_move(int board[SIZE][SIZE], int player, int *out_r, int *out_c); // 声明选点函数
+/* 规则老师 v1：只看软打分，在候选点里挑分数最高的一个 */
+int heuristic_move_v1(int board[SIZE][SIZE], int player, int *out_r, int *out_c); // 声明旧版选点函数
+
+/* 规则老师 v2：先按硬优先级分层，同一层里再用软打分选最高 */
+int heuristic_move(int board[SIZE][SIZE], int player, int *out_r, int *out_c); // 声明升级版选点函数
+
+/* 规则老师 v2 的前几名：给造数据时当难负样本，返回找到几个 */
+int heuristic_top_moves(int board[SIZE][SIZE], int player, // 棋盘、当前玩家
+                        int out_r[], int out_c[], int out_tier[], int max_n); // 输出坐标、层号、最多几个
+
+/* 当前最高层是第几层，这一层都有哪些点 */
+int heuristic_top_tier_moves(int board[SIZE][SIZE], int player, // 棋盘、当前玩家
+                             int rows[], int cols[], int *out_tier); // 输出坐标、层号
+
+/* 指定层里原软打分最高的前 max_n 个点 */
+int heuristic_tier_top_moves(int board[SIZE][SIZE], int player, // 棋盘、当前玩家
+                             int tier, int out_r[], int out_c[], int max_n); // 层号、输出、最多几个
+
+/* 比 tier 更低的层里，原软打分最高的一个点 */
+int heuristic_best_below_tier(int board[SIZE][SIZE], int player, int tier, // 棋盘、玩家、当前层
+                              int *out_r, int *out_c, int *out_tier);       // 输出坐标、层号
+
+/* 找出所有“下一步马上连五”的候选点 */
+int list_winning_moves(int board[SIZE][SIZE], int player, // 棋盘、玩家
+                       int rows[], int cols[]);           // 输出坐标
+
+/* 找出所有“下了会形成活四/双四”的候选点：下一步至少两个赢点 */
+int list_open_four_moves(int board[SIZE][SIZE], int player, // 棋盘、玩家
+                         int rows[], int cols[]);           // 输出坐标
 
 #endif                              // 头文件结束
 
@@ -1633,32 +1809,271 @@ int near_stone(int board[SIZE][SIZE], int r, int c)
     return 0;                       // 附近没有棋，不是候选点
 }
 
-int heuristic_move(int board[SIZE][SIZE], int player, int *out_r, int *out_c) // 规则算法选点
-{
-    int r, c, best = -1, count = 0; // best 是当前最高分，count 是候选点数量
+/* ===== teacher.cpp ===== */
+#include "gomoku.h"                 // 使用棋盘、打分和威胁判断的基础函数
 
+/* 把所有候选点（空位、周围 2 格内有棋子）收集到 rows/cols，返回数量 */
+static int collect_candidates(int board[SIZE][SIZE], int rows[], int cols[])
+{
+    int r, c, n = 0;                // n 是候选点数量
     for (r = 0; r < SIZE; r++) {    // 遍历每一行
         for (c = 0; c < SIZE; c++) { // 遍历每一列
             if (board[r][c] != EMPTY) continue; // 有棋的格子跳过
             if (!near_stone(board, r, c)) continue; // 不是候选点就跳过
-            count++;                // 候选点数量加 1
-            {
-                int s = score_point(board, r, c, player); // 算这个候选点的分数
-                if (s > best) {     // 分数比目前最高还高
-                    best = s;       // 更新最高分
-                    *out_r = r;     // 把行号写回主程序
-                    *out_c = c;     // 把列号写回主程序
-                }
-            }
+            rows[n] = r;            // 记下行号
+            cols[n] = c;            // 记下列号
+            n++;                    // 数量加 1
         }
     }
+    return n;                       // 返回候选点数量
+}
 
-    if (count == 0) {               /* 棋盘还是空的，就下天元 */
-        *out_r = 7;                 // 天元的行号
-        *out_c = 7;                 // 天元的列号
+/* 找出所有“下一步马上连五”的候选点：把 player 假设放上去，看是不是直接赢 */
+int list_winning_moves(int board[SIZE][SIZE], int player, // 棋盘、玩家
+                       int rows[], int cols[])            // 输出坐标
+{
+    int cr[225], cc[225];           // 候选点坐标
+    int cn, i, r, c, old, n = 0;    // cn 是候选点数量，n 是赢点数量
+    cn = collect_candidates(board, cr, cc); // 只查棋子附近的候选点
+    for (i = 0; i < cn; i++) {      // 逐个候选点试
+        r = cr[i];                  // 行号
+        c = cc[i];                  // 列号
+        old = board[r][c];          // 保存原来的值（一定是 EMPTY）
+        board[r][c] = player;       // 假设 player 下在这里
+        if (check_win(board, r, c, player)) { // 这一步直接连五
+            rows[n] = r;            // 记下行号
+            cols[n] = c;            // 记下列号
+            n++;                    // 赢点数量加 1
+        }
+        board[r][c] = old;          // 把假设的棋拿走
+    }
+    return n;                       // 返回赢点数量
+}
+
+/* 找出所有“下了会形成活四/双四”的候选点：下一步至少有两个赢点 */
+int list_open_four_moves(int board[SIZE][SIZE], int player, // 棋盘、玩家
+                         int rows[], int cols[])             // 输出坐标
+{
+    int cr[225], cc[225];           // 候选点坐标
+    int tr[225], tc[225];           // 临时存下一步的赢点
+    int cn, i, r, c, old, wins_now, next_wins, n = 0; // 各种计数
+    cn = collect_candidates(board, cr, cc); // 只查棋子附近的候选点
+    for (i = 0; i < cn; i++) {      // 逐个候选点试
+        r = cr[i];                  // 行号
+        c = cc[i];                  // 列号
+        old = board[r][c];          // 保存原来的值
+        board[r][c] = player;       // 假设 player 下在这里
+        wins_now = check_win(board, r, c, player); // 这一步直接赢了吗
+        next_wins = 0;              // 下一步有几个赢点
+        if (!wins_now)              // 不是直接连五，才检查活四
+            next_wins = list_winning_moves(board, player, tr, tc); // 数下一步赢点
+        board[r][c] = old;          // 把假设的棋拿走
+        if (!wins_now && next_wins >= 2) { // 没有直接赢，但下一步至少两个赢点
+            rows[n] = r;            // 记下行号
+            cols[n] = c;            // 记下列号
+            n++;                    // 数量加 1
+        }
+    }
+    return n;                       // 返回能形成活四的点数量
+}
+
+/* 把一组候选点按原软打分从高到低排好；分数相同保持原来顺序 */
+static void rank_by_score(int board[SIZE][SIZE], int player, // 棋盘、玩家
+                          int rows[], int cols[], int n)     // 这组点的坐标和数量
+{
+    int scores[225];                // 每个点的原软打分
+    int i, j, r, c, s;              // 循环变量和临时值
+    for (i = 0; i < n; i++)         // 先把每个点的分数算出来
+        scores[i] = score_point(board, rows[i], cols[i], player);
+    for (i = 1; i < n; i++) {       // 插入排序，按分数从高到低
+        r = rows[i];                // 保存当前点
+        c = cols[i];                // 保存当前点
+        s = scores[i];              // 保存当前分数
+        j = i - 1;                  // 从前面已排好的最后一个开始比
+        while (j >= 0 && scores[j] < s) { // 前面的分数更小，就往后挪
+            rows[j + 1] = rows[j];  // 挪行号
+            cols[j + 1] = cols[j];  // 挪列号
+            scores[j + 1] = scores[j]; // 挪分数
+            j--;                    // 继续往前比
+        }
+        rows[j + 1] = r;            // 把当前点放进空位
+        cols[j + 1] = c;            // 把当前点放进空位
+        scores[j + 1] = s;          // 把当前分数放进空位
+    }
+}
+
+/* 抓出第 tier 层的候选点：1=自己马上赢，2=对手马上赢，3=自己做活四，4=对手做活四 */
+static int collect_tier(int board[SIZE][SIZE], int player, int tier, // 棋盘、玩家、层号
+                        int rows[], int cols[])                    // 输出坐标
+{
+    if (tier == 1) return list_winning_moves(board, player, rows, cols); // 自己马上赢
+    if (tier == 2) return list_winning_moves(board, 3 - player, rows, cols); // 对手马上赢
+    if (tier == 3) return list_open_four_moves(board, player, rows, cols); // 自己做活四
+    if (tier == 4) return list_open_four_moves(board, 3 - player, rows, cols); // 对手做活四
+    return collect_candidates(board, rows, cols); // 第 5 层：所有候选点
+}
+
+/* 规则老师 v1：只看软打分，在候选点里挑分数最高的一个 */
+int heuristic_move_v1(int board[SIZE][SIZE], int player, int *out_r, int *out_c)
+{
+    int rows[225], cols[225];       // 候选点坐标
+    int n;                          // 候选点数量
+    n = collect_candidates(board, rows, cols); // 收集候选点
+    if (n == 0) {                   // 棋盘还是空的
+        *out_r = 7;                 // 下天元
+        *out_c = 7;                 // 下天元
         return 1;                   // 选好了
     }
+    rank_by_score(board, player, rows, cols, n); // 按原软打分排序
+    *out_r = rows[0];               // 最高分的行号
+    *out_c = cols[0];               // 最高分的列号
     return 1;                       // 选好了
+}
+
+/* 规则老师 v2：先按硬优先级找层，同一层里再用原软打分选最高 */
+int heuristic_move(int board[SIZE][SIZE], int player, int *out_r, int *out_c)
+{
+    int rows[225], cols[225];       // 这一层的候选点坐标
+    int tier, n;                    // 层号和这一层的数量
+    for (tier = 1; tier <= 4; tier++) { // 按顺序找第 1~4 层
+        n = collect_tier(board, player, tier, rows, cols); // 收集这一层的点
+        if (n > 0) {                // 这一层有棋可下，就停在这一层
+            rank_by_score(board, player, rows, cols, n); // 同一层里按原软打分排序
+            *out_r = rows[0];       // 这一层最高分的行号
+            *out_c = cols[0];       // 这一层最高分的列号
+            return 1;               // 选好了
+        }
+    }
+    return heuristic_move_v1(board, player, out_r, out_c); // 四层都没有，回原软打分
+}
+
+/* 给每个格子标上它实际属于哪一层；不在前 4 层的都算第 5 层 */
+static void compute_tier_map(int board[SIZE][SIZE], int player, int tier_map[SIZE][SIZE])
+{
+    int rows[225], cols[225], n, i, r, c; // 临时坐标和数量
+    for (r = 0; r < SIZE; r++)      // 先把所有格子都设成第 5 层
+        for (c = 0; c < SIZE; c++) tier_map[r][c] = 5;
+    n = list_winning_moves(board, player, rows, cols); // 自己马上赢
+    for (i = 0; i < n; i++) tier_map[rows[i]][cols[i]] = 1;
+    n = list_winning_moves(board, 3 - player, rows, cols); // 对手马上赢
+    for (i = 0; i < n; i++) {
+        r = rows[i]; c = cols[i];
+        if (tier_map[r][c] == 5) tier_map[r][c] = 2; // 已经标过 1 层的不要改
+    }
+    n = list_open_four_moves(board, player, rows, cols); // 自己做活四
+    for (i = 0; i < n; i++) {
+        r = rows[i]; c = cols[i];
+        if (tier_map[r][c] == 5) tier_map[r][c] = 3; // 已经标过更高层的不要改
+    }
+    n = list_open_four_moves(board, 3 - player, rows, cols); // 对手做活四
+    for (i = 0; i < n; i++) {
+        r = rows[i]; c = cols[i];
+        if (tier_map[r][c] == 5) tier_map[r][c] = 4;
+    }
+}
+
+/* 取出某一层里原软打分最高的前 max_n 个点，返回实际个数 */
+int heuristic_tier_top_moves(int board[SIZE][SIZE], int player, // 棋盘、玩家
+                             int tier, int out_r[], int out_c[], int max_n) // 层号、输出、最多几个
+{
+    int tier_map[SIZE][SIZE];       // 每个格子属于哪一层
+    int rows[225], cols[225], n = 0; // 这一层的点、数量
+    int r, c, i;                    // 循环变量
+    if (max_n > 225) max_n = 225;   // 最多不超过棋盘空位数量
+    compute_tier_map(board, player, tier_map); // 先给每个格子分层
+    for (r = 0; r < SIZE; r++)      // 找出正好属于这一层的候选点
+        for (c = 0; c < SIZE; c++)
+            if (board[r][c] == EMPTY && near_stone(board, r, c) &&
+                tier_map[r][c] == tier) {
+                rows[n] = r; cols[n] = c; n++;
+            }
+    if (n == 0) return 0;           // 这一层没有点
+    rank_by_score(board, player, rows, cols, n); // 同一层里按原软打分排序
+    if (n > max_n) n = max_n;       // 只取前 max_n 个
+    for (i = 0; i < n; i++) {       // 复制结果
+        out_r[i] = rows[i];         // 行号
+        out_c[i] = cols[i];         // 列号
+    }
+    return n;                       // 返回实际个数
+}
+
+/* 取当前最高层以及这一层的所有点；第 5 层就是所有候选点 */
+int heuristic_top_tier_moves(int board[SIZE][SIZE], int player, // 棋盘、玩家
+                             int rows[], int cols[], int *out_tier) // 输出坐标、层号
+{
+    int tier_map[SIZE][SIZE];       // 每个格子属于哪一层
+    int r, c, tier, count = 0;      // 循环变量、最高层号、数量
+    compute_tier_map(board, player, tier_map); // 先给每个格子分层
+    tier = 5;                       // 先假设是第 5 层
+    for (r = 0; r < SIZE; r++)      // 在候选点里找最小层号
+        for (c = 0; c < SIZE; c++)
+            if (board[r][c] == EMPTY && near_stone(board, r, c) &&
+                tier_map[r][c] < tier) tier = tier_map[r][c];
+    for (r = 0; r < SIZE; r++)      // 把这一层的所有点收集起来
+        for (c = 0; c < SIZE; c++)
+            if (board[r][c] == EMPTY && near_stone(board, r, c) &&
+                tier_map[r][c] == tier) {
+                rows[count] = r; cols[count] = c; count++;
+            }
+    *out_tier = tier;               // 写回层号
+    return count;                   // 返回这一层的点数
+}
+
+/* 在比 tier 更低的层里，找原软打分最高的一个点；找不到返回 0 */
+int heuristic_best_below_tier(int board[SIZE][SIZE], int player, int tier, // 棋盘、玩家、当前层
+                              int *out_r, int *out_c, int *out_tier)       // 输出坐标、层号
+{
+    int tier_map[SIZE][SIZE];       // 每个格子属于哪一层
+    int rows[225], cols[225], n = 0; // 这一层的点、数量
+    int r, c, best_tier;            // 循环变量、找最下层号
+    compute_tier_map(board, player, tier_map); // 先给每个格子分层
+    best_tier = 6;                  // 比第 5 层还大的数，表示还没找到
+    for (r = 0; r < SIZE; r++)      // 在候选点里找比 tier 更低的最小层号
+        for (c = 0; c < SIZE; c++)
+            if (board[r][c] == EMPTY && near_stone(board, r, c) &&
+                tier_map[r][c] > tier && tier_map[r][c] < best_tier)
+                best_tier = tier_map[r][c];
+    if (best_tier == 6) return 0;   // 没有更低层了
+    for (r = 0; r < SIZE; r++)      // 把这一层所有点收集起来
+        for (c = 0; c < SIZE; c++)
+            if (board[r][c] == EMPTY && near_stone(board, r, c) &&
+                tier_map[r][c] == best_tier) {
+                rows[n] = r; cols[n] = c; n++;
+            }
+    rank_by_score(board, player, rows, cols, n); // 按原软打分排序
+    *out_r = rows[0];               // 最高分的行号
+    *out_c = cols[0];               // 最高分的列号
+    *out_tier = best_tier;          // 写回层号
+    return 1;                       // 找到了
+}
+
+/* 规则老师 v2 的前几名：第 1 名是正样本，后面的名次可以用来当难负样本 */
+int heuristic_top_moves(int board[SIZE][SIZE], int player, // 棋盘、玩家
+                        int out_r[], int out_c[], int out_tier[], int max_n) // 输出坐标、层号、最多几个
+{
+    int tier_map[SIZE][SIZE];       // 每个格子属于哪一层
+    int rows[225], cols[225];       // 这一层的候选点坐标
+    int r, c, tier, n, i, count = 0; // 各种循环变量和数量
+    if (max_n > 225) max_n = 225;   // 最多不超过棋盘空位数量
+    compute_tier_map(board, player, tier_map); // 先给每个格子分层
+    for (tier = 1; tier <= 5 && count < max_n; tier++) { // 从第 1 层到第 5 层
+        n = 0;
+        for (r = 0; r < SIZE; r++)  // 找出属于这一层的候选点
+            for (c = 0; c < SIZE; c++)
+                if (board[r][c] == EMPTY && near_stone(board, r, c) &&
+                    tier_map[r][c] == tier) {
+                    rows[n] = r; cols[n] = c; n++;
+                }
+        if (n == 0) continue;       // 这一层没有点，看下一层
+        rank_by_score(board, player, rows, cols, n); // 同一层里按原软打分排序
+        for (i = 0; i < n && count < max_n; i++) { // 把这一层的前几名记下来
+            out_r[count] = rows[i]; // 行号
+            out_c[count] = cols[i]; // 列号
+            out_tier[count] = tier; // 层号
+            count++;                // 已记录数量加 1
+        }
+    }
+    return count;                   // 返回一共找到几个
 }
 
 /* ===== features.h ===== */
@@ -1746,13 +2161,16 @@ void make_features(int board[SIZE][SIZE], int r, int c, int player, // 棋盘、
 #include <fstream>                  // 使用 ofstream，需要这个头文件
 #include <iomanip>                  // 使用 fixed、setprecision，需要这个头文件
 #include <cstdlib>                  // 使用 rand、srand，需要这个头文件
-#include "gomoku.h"                 // 使用棋盘和规则算法的函数
+#include "gomoku.h"                 // 使用棋盘和规则老师的函数
 #include "features.h"               // 使用 make_features 和 FEATURE_N
 
 using namespace std;                // 直接写 cout、ofstream、setprecision
 
-#define MAX_ROWS 3000               // 最多保存 3000 条样本
-#define TARGET_POS 600              // 目标正样本数：600 条
+#define MAX_ROWS 8000               // 最多保存 8000 条样本
+#define TARGET_POS 1000             // 自对弈阶段先攒 1000 个正样本
+
+static const int DR[4] = {0, 1, 1, 1}; // 四个方向的行变化：横、竖、撇、捺
+static const int DC[4] = {1, 0, 1, -1}; // 四个方向的列变化：横、竖、撇、捺
 
 struct Sample {                     // 一条训练样本
     double x[FEATURE_N];            // 16 个特征
@@ -1762,9 +2180,10 @@ struct Sample {                     // 一条训练样本
 static Sample data[MAX_ROWS];       // 存所有样本
 static int row_count = 0;           // 已经保存了多少条
 static int pos_count = 0;           // 其中标签 1 有多少条
+static int tier_count[6] = {0, 0, 0, 0, 0, 0}; // 正样本落在第 1~5 层的有多少条
 
 /* 候选点：空位、并且周围 2 格里有棋子 */
-static int list_candidates(int board[SIZE][SIZE], int rows[], int cols[]) // 把所有候选点列出来
+static int list_candidates(int board[SIZE][SIZE], int rows[], int cols[])
 {
     int r, c, n = 0;                // n 是候选点数量
     for (r = 0; r < SIZE; r++) {    // 遍历每一行
@@ -1779,13 +2198,62 @@ static int list_candidates(int board[SIZE][SIZE], int rows[], int cols[]) // 把
     return n;                       // 返回候选点数量
 }
 
-static void add_row(int board[SIZE][SIZE], int r, int c, int player, int label) // 增加一条样本
+/* 增加一条样本，成功返回 1 */
+static int add_row(int board[SIZE][SIZE], int r, int c, int player, int label)
 {
-    if (row_count >= MAX_ROWS) return; // 存满了就不再存
+    if (row_count >= MAX_ROWS) return 0; // 存满了就不再存
     make_features(board, r, c, player, data[row_count].x); // 算 16 个特征存进去
     data[row_count].label = label;  // 保存标签
     row_count++;                    // 样本总数加 1
     if (label == 1) pos_count++;    // 正样本数量加 1
+    return 1;                       // 保存成功
+}
+
+/* 按“层”把局面变成样本：
+   第 1~4 层：这一层的好棋都贴 1，下一层最难的点贴 0；
+   第 5 层：还是用原软打分挑 1 个贴 1，再随便挑 1 个贴 0。 */
+static int add_position(int board[SIZE][SIZE], int player, int want_tier)
+{
+    int top_r[225], top_c[225], tier, n_top; // 最高层、这一层的点
+    int pos_r[2], pos_c[2], n_pos, i; // 这一层的正样本
+    int nr, nc, nt, rows[225], cols[225], n, p, k; // 负样本和候选点
+    int added = 0;                  // 有没有真的加进正样本
+    n_top = heuristic_top_tier_moves(board, player, top_r, top_c, &tier); // 先看最高层
+    if (n_top < 1) return 0;        // 没有候选点
+    if (want_tier != 0 && tier != want_tier) return 0; // 不是指定的层，丢掉
+    if (tier <= 4) {                // 有硬规则：这一层的好棋都算 1
+        n_pos = heuristic_tier_top_moves(board, player, tier, pos_r, pos_c, 2); // 取这一层前 2 个
+        for (i = 0; i < n_pos; i++) // 这一层的点都贴 1
+            added |= add_row(board, pos_r[i], pos_c[i], player, 1); // 同一层可能不止一个好棋
+        if (added) tier_count[tier]++; // 只按局面数计一次
+        if (heuristic_best_below_tier(board, player, tier, &nr, &nc, &nt)) // 下一层最难的点
+            add_row(board, nr, nc, player, 0); // 贴 0
+        else {                      // 没有下一层，就随便补一个负样本
+            n = list_candidates(board, rows, cols); // 列出所有候选点
+            for (i = 0; i < n; i++) { // 逐个找
+                int is_pos = 0;     // 这个点在不在正样本里
+                for (k = 0; k < n_pos; k++) // 和正样本逐个比
+                    if (rows[i] == pos_r[k] && cols[i] == pos_c[k]) is_pos = 1; // 是正样本
+                if (is_pos) continue; // 跳过正样本
+                add_row(board, rows[i], cols[i], player, 0); // 负样本
+                break;              // 只补一个
+            }
+        }
+    } else {                        // 第 5 层：没有硬规则，还用原软打分
+        if (!heuristic_move_v1(board, player, &nr, &nc)) return 0; // 原软打分选一个
+        if (add_row(board, nr, nc, player, 1)) { // 贴 1
+            tier_count[5]++;        // 第 5 层局面数加 1
+            added = 1;              // 记住加过了
+        }
+        n = list_candidates(board, rows, cols); // 列出候选点
+        for (p = 0; p < 30 && n > 1; p++) { // 最多试 30 次
+            i = rand() % n;         // 随机挑一个
+            if (rows[i] == nr && cols[i] == nc) continue; // 跳过正样本
+            add_row(board, rows[i], cols[i], player, 0); // 负样本
+            break;                  // 只补一个
+        }
+    }
+    return added;                   // 返回有没有加进正样本
 }
 
 /* 带一点随机噪声的走法，让每一盘棋不完全一样 */
@@ -1813,41 +2281,200 @@ static void noisy_move(int board[SIZE][SIZE], int player, int noise, // 棋盘�
     *out_c = cols[pick];            // 把选中的列号写回
 }
 
+/* 这个坐标在不在棋盘内 */
+static int in_board(int r, int c)
+{
+    return r >= 0 && r < SIZE && c >= 0 && c < SIZE;
+}
+
+/* 在空棋盘上随机找一条能放 len 颗棋的线，起点写进 r、c */
+static int line_start(int d, int len, int *r, int *c)
+{
+    int tries, rr, cc, er, ec;      // 尝试次数、起点、终点
+    for (tries = 0; tries < 100; tries++) { // 最多试 100 次
+        rr = rand() % SIZE;         // 随机行号
+        cc = rand() % SIZE;         // 随机列号
+        er = rr + DR[d] * (len - 1); // 终点行号
+        ec = cc + DC[d] * (len - 1); // 终点列号
+        if (in_board(er, ec)) {     // 整条线都在棋盘内
+            *r = rr;                // 写回起点
+            *c = cc;                // 写回起点
+            return 1;               // 找到了
+        }
+    }
+    return 0;                       // 没找到
+}
+
+/* 把一串棋放到棋盘上，位置被占了或越界就返回 0 */
+static int place_line(int board[SIZE][SIZE], int r, int c, int d, int len, int player)
+{
+    int i, nr, nc;                  // 循环变量和坐标
+    for (i = 0; i < len; i++) {     // 先检查一遍
+        nr = r + DR[d] * i;         // 行号
+        nc = c + DC[d] * i;         // 列号
+        if (!in_board(nr, nc) || board[nr][nc] != EMPTY) return 0; // 不能放
+    }
+    for (i = 0; i < len; i++) {     // 再真正放上去
+        nr = r + DR[d] * i;         // 行号
+        nc = c + DC[d] * i;         // 列号
+        board[nr][nc] = player;     // 放棋
+    }
+    return 1;                       // 放好了
+}
+
+/* 算出一串棋某一端的坐标：side 是 -1（起点前面）或 len（终点后面） */
+static int line_end(int r, int c, int d, int side, int *er, int *ec)
+{
+    int rr = r + DR[d] * side;      // 端点行号
+    int cc = c + DC[d] * side;      // 端点列号
+    if (!in_board(rr, cc)) return 0; // 出界
+    *er = rr;                       // 写回行号
+    *ec = cc;                       // 写回列号
+    return 1;                       // 在棋盘内
+}
+
+/* 摆一个“自己马上能赢”的局面：4 颗 X，至少一头是空的 */
+static int try_tier1(int open_both)
+{
+    int board[SIZE][SIZE], r, c, d, er, ec, br, bc; // 棋盘、坐标和方向
+    clear_board(board);             // 空棋盘
+    d = rand() % 4;                 // 随机方向
+    if (!line_start(d, 4, &r, &c)) return 0; // 随机找一条 4 格线
+    if (!place_line(board, r, c, d, 4, BLACK)) return 0; // 放 4 颗 X
+    if (open_both) {                // 两头都空
+        if (!line_end(r, c, d, -1, &er, &ec)) return 0; // 左端要在棋盘内
+        if (!line_end(r, c, d, 4, &er, &ec)) return 0; // 右端要在棋盘内
+    } else {                        // 一头堵住，留一头空
+        if (rand() % 2) {           // 堵左端
+            if (!line_end(r, c, d, -1, &br, &bc)) return 0; // 左端要在棋盘内
+            if (!line_end(r, c, d, 4, &er, &ec)) return 0; // 右端要在棋盘内
+        } else {                    // 堵右端
+            if (!line_end(r, c, d, 4, &br, &bc)) return 0; // 右端要在棋盘内
+            if (!line_end(r, c, d, -1, &er, &ec)) return 0; // 左端要在棋盘内
+        }
+        board[br][bc] = WHITE;      // 用一颗 O 堵住一头
+    }
+    return add_position(board, BLACK, 1); // 老师第 1 层就存
+}
+
+/* 摆一个“必须堵对手马上赢”的局面：4 颗 O，留至少一个赢点给 X 去堵 */
+static int try_tier2(int open_both)
+{
+    int board[SIZE][SIZE], r, c, d, er, ec, br, bc; // 棋盘、坐标和方向
+    clear_board(board);             // 空棋盘
+    d = rand() % 4;                 // 随机方向
+    if (!line_start(d, 4, &r, &c)) return 0; // 随机找一条 4 格线
+    if (!place_line(board, r, c, d, 4, WHITE)) return 0; // 放 4 颗 O
+    if (open_both) {                // 两头都空
+        if (!line_end(r, c, d, -1, &er, &ec)) return 0; // 左端要在棋盘内
+        if (!line_end(r, c, d, 4, &er, &ec)) return 0; // 右端要在棋盘内
+    } else {                        // 一头堵住，留一头空
+        if (rand() % 2) {           // 堵左端
+            if (!line_end(r, c, d, -1, &br, &bc)) return 0; // 左端要在棋盘内
+            if (!line_end(r, c, d, 4, &er, &ec)) return 0; // 右端要在棋盘内
+        } else {                    // 堵右端
+            if (!line_end(r, c, d, 4, &br, &bc)) return 0; // 右端要在棋盘内
+            if (!line_end(r, c, d, -1, &er, &ec)) return 0; // 左端要在棋盘内
+        }
+        board[br][bc] = BLACK;      // 用一颗 X 堵住一头
+    }
+    return add_position(board, BLACK, 2); // 老师第 2 层就存
+}
+
+/* 摆一个“自己下一步能形成活四”的局面：3 颗 X，两头都空 */
+static int try_tier3(void)
+{
+    int board[SIZE][SIZE], r, c, d, er, ec; // 棋盘、坐标和方向
+    clear_board(board);             // 空棋盘
+    d = rand() % 4;                 // 随机方向
+    if (!line_start(d, 3, &r, &c)) return 0; // 随机找一条 3 格线
+    if (!place_line(board, r, c, d, 3, BLACK)) return 0; // 放 3 颗 X
+    if (!line_end(r, c, d, -1, &er, &ec)) return 0; // 左端要在棋盘内
+    if (!line_end(r, c, d, 3, &er, &ec)) return 0; // 右端要在棋盘内
+    return add_position(board, BLACK, 3); // 老师第 3 层就存
+}
+
+/* 摆一个“对手下一步能形成活四”的局面：3 颗 O，两头都空 */
+static int try_tier4(void)
+{
+    int board[SIZE][SIZE], r, c, d, er, ec; // 棋盘、坐标和方向
+    clear_board(board);             // 空棋盘
+    d = rand() % 4;                 // 随机方向
+    if (!line_start(d, 3, &r, &c)) return 0; // 随机找一条 3 格线
+    if (!place_line(board, r, c, d, 3, WHITE)) return 0; // 放 3 颗 O
+    if (!line_end(r, c, d, -1, &er, &ec)) return 0; // 左端要在棋盘内
+    if (!line_end(r, c, d, 3, &er, &ec)) return 0; // 右端要在棋盘内
+    return add_position(board, BLACK, 4); // 老师第 4 层就存
+}
+
+/* 优先级冲突：自己有马上赢，对手也有马上赢 → 正样本必须选自己的赢点 */
+static int try_conflict_1_2(void)
+{
+    int board[SIZE][SIZE];          // 棋盘
+    clear_board(board);             // 空棋盘
+    place_line(board, 4, 3, 0, 4, BLACK); // X 在第 4 行连 4 颗
+    board[4][2] = WHITE;            // 左边堵一颗 O，右边 (4,7) 留白
+    place_line(board, 3, 10, 1, 4, WHITE); // O 在第 10 列连 4 颗，两头空
+    return add_position(board, BLACK, 1); // 老师第 1 层就存
+}
+
+/* 优先级冲突：对手有马上赢，自己也能做活四 → 正样本必须去堵对手 */
+static int try_conflict_2_3(void)
+{
+    int board[SIZE][SIZE];          // 棋盘
+    clear_board(board);             // 空棋盘
+    place_line(board, 8, 3, 0, 4, WHITE); // O 在第 8 行连 4 颗
+    board[8][2] = BLACK;            // 左边堵一颗 X，右边 (8,7) 留白
+    place_line(board, 3, 10, 1, 3, BLACK); // X 在第 10 列连 3 颗，两头空
+    return add_position(board, BLACK, 2); // 老师第 2 层就存
+}
+
+/* 优先级冲突：自己能做活四，对手也能做活四 → 正样本先做自己的 */
+static int try_conflict_3_4(void)
+{
+    int board[SIZE][SIZE];          // 棋盘
+    clear_board(board);             // 空棋盘
+    place_line(board, 5, 3, 0, 3, BLACK); // X 在第 5 行连 3 颗，两头空
+    place_line(board, 3, 10, 1, 3, WHITE); // O 在第 10 列连 3 颗，两头空
+    return add_position(board, BLACK, 3); // 老师第 3 层就存
+}
+
+/* 专门补紧急局面，保证四层都有足够的样本 */
+static void add_targeted_positions(void)
+{
+    int attempts;                   // 尝试次数
+    for (attempts = 0; attempts < 20000 && tier_count[1] < 300; attempts++)
+        try_tier1(rand() % 2);      // 补“自己马上赢”
+    for (attempts = 0; attempts < 20000 && tier_count[3] < 300; attempts++)
+        try_tier3();                // 补“自己做活四”
+    for (attempts = 0; attempts < 20000 && tier_count[2] < 350; attempts++)
+        try_tier2(rand() % 2);      // 补“对手马上赢”
+    for (attempts = 0; attempts < 20000 && tier_count[4] < 350; attempts++)
+        try_tier4();                // 补“对手做活四”
+    for (attempts = 0; attempts < 200; attempts++) try_conflict_1_2(); // 冲突 1：先赢
+    for (attempts = 0; attempts < 200; attempts++) try_conflict_2_3(); // 冲突 2：先堵
+    for (attempts = 0; attempts < 200; attempts++) try_conflict_3_4(); // 冲突 3：先做活四
+}
+
 int main(void)                      // 主函数：自动对局，生成训练数据
 {
     int board[SIZE][SIZE];          // 棋盘数组
     int game, player, moves;        // game 是第几盘，player 是当前玩家，moves 是手数
-    int target = TARGET_POS;        // 目标正样本数
 
     srand(20250301);                // 固定随机种子
     clear_board(board);             // 先把棋盘清空
 
-    for (game = 1; game <= 10000 && row_count < target * 2; game++) { // 最多下 10000 盘
+    /* 第一阶段：两个打分的规则算法对弈，攒普通棋局 */
+    for (game = 1; game <= 10000 && pos_count < TARGET_POS; game++) { // 最多下 10000 盘
         clear_board(board);         // 每盘开始先清空
         player = BLACK;             // 黑棋先下
         moves = 0;                  // 手数清零
 
         while (moves < SIZE * SIZE) { // 棋盘没下满就继续
-            int best_r, best_c, rows[225], cols[225], n, i; // 最好点、候选点和循环变量
+            int best_r, best_c;     // 这一手要下的坐标
 
             if (moves >= 4) {       // 前 4 手不收集样本，等棋型出来
-                int k, added[225];  // k 是已经抽到几个负样本，added 用来防重复
-                /* 正样本：规则算法认为最好的那一步 */
-                heuristic_move(board, player, &best_r, &best_c); // 规则算法选最好的一步
-                add_row(board, best_r, best_c, player, 1); // 把这一步存成正样本
-
-                /* 负样本：从其它候选点里随机抽 1 个，保持正负样本一样多 */
-                n = list_candidates(board, rows, cols); // 列出所有候选点
-                for (i = 0; i < n; i++) added[i] = 0; // 初始化“已抽过”标记
-                k = 0;              // 还没有抽到负样本
-                for (i = 0; i < 30 && k < 1 && n > 1; i++) { // 最多试 30 次
-                    int p = rand() % n; // 随机挑一个候选点
-                    if (added[p]) continue; // 已经抽过就跳过
-                    if (rows[p] == best_r && cols[p] == best_c) continue; // 不能和正样本重复
-                    added[p] = 1;   // 标记为已抽过
-                    add_row(board, rows[p], cols[p], player, 0); // 存成负样本
-                    k++;            // 负样本数量加 1
-                }
+                add_position(board, player, 0); // 按老师的最高层贴标签
             }
 
             if (moves == 0) {       // 第一手
@@ -1867,6 +2494,9 @@ int main(void)                      // 主函数：自动对局，生成训练�
             cout << "games=" << game << " rows=" << row_count << endl; // 打印盘数和样本数
     }
 
+    /* 第二阶段：专门摆紧急局面，补足第 1~4 层 */
+    add_targeted_positions();       // 补“先赢、堵四、做活四、堵三”的样本
+
     ofstream out("data/gomoku_data.txt"); // 打开数据文件，准备写入
     if (!out) {                     // 文件打不开
         cout << "cannot open data/gomoku_data.txt" << endl; // 打印错误信息
@@ -1884,6 +2514,11 @@ int main(void)                      // 主函数：自动对局，生成训练�
 
     cout << "done: " << row_count << " rows, positives=" << pos_count // 打印完成统计
          << ", negatives=" << row_count - pos_count << endl; // 总数、正样本数、负样本数
+    cout << "tier positives: 1=" << tier_count[1] // 第 1 层：自己马上赢
+         << " 2=" << tier_count[2]               // 第 2 层：对手马上赢
+         << " 3=" << tier_count[3]               // 第 3 层：自己做活四
+         << " 4=" << tier_count[4]               // 第 4 层：对手做活四
+         << " 5=" << tier_count[5] << endl;      // 第 5 层：普通打分
     return 0;                       // 程序正常结束
 }
 
@@ -2063,9 +2698,9 @@ int net_load(Net *net, const char *path) // 从文件读取权重
 
 using namespace std;                // 直接写 cout、ifstream、ofstream
 
-#define MAX_SAMPLES 6000            // 最多读入 6000 条样本
+#define MAX_SAMPLES 8000            // 最多读入 8000 条样本
 #define EPOCHS 80                   // 训练 80 轮
-#define LEARN_RATE 0.5              // 学习率 0.5
+#define LEARN_RATE 0.3              // 学习率 0.3
 
 struct Sample {                     // 一条训练样本
     double x[FEATURE_N];            // 16 个特征
@@ -2187,7 +2822,7 @@ int main(void)                      // 主函数：读数据、切分、训练�
 
 using namespace std;                // 直接写 cout、ifstream、setprecision
 
-#define MAX_TEST 1500               // 最多读入 1500 条测试样本
+#define MAX_TEST 3000               // 最多读入 3000 条测试样本
 
 struct Sample {                     // 一条测试样本
     double x[FEATURE_N];            // 16 个特征
@@ -2378,7 +3013,7 @@ int main(void)                      // 主函数：读权重，做两组对局
 }
 
 /* ============================================================
-   第 3 段：对弈、战术、构建
+   第 3 段：对弈、验证、构建
    ============================================================ */
 
 /* ===== net_pick.cpp ===== */
@@ -2647,282 +3282,262 @@ int main(void)                      // 主函数：人机对弈
     return 0;                       // 程序正常结束
 }
 
-/* ===== threat_diag.cpp ===== */
+/* ===== tactics_test.cpp ===== */
 #include <iostream>                 // 使用 cout，需要这个头文件
-#include <iomanip>                  // 使用 fixed、setprecision
-#include "gomoku.h"                 // 使用棋盘、落子、判赢函数
-#include "tactics.h"                // 使用威胁点检查函数
+#include <iomanip>                  // 使用 setprecision
+#include <cstdlib>                  // 使用 rand、srand
+#include "gomoku.h"                 // 使用棋盘、特征和规则老师
 #include "features.h"               // 使用 make_features
 #include "nn.h"                     // 使用 Net 和 net_forward
 
-using namespace std;                // 直接写 cout、setprecision
+using namespace std;                // 直接写 cout
 
-int main(void)                      // 主函数：分析“活四为什么堵不住”
+static const int DR[4] = {0, 1, 1, 1}; // 四个方向的行变化
+static const int DC[4] = {1, 0, 1, -1}; // 四个方向的列变化
+
+/* 这个坐标在不在棋盘内 */
+static int in_board(int r, int c)
 {
-    int board[SIZE][SIZE];          // 15×15 的棋盘
-    int xr[225], xc[225], orow[225], ocol[225]; // X、O 的赢点
-    int nx, no;                     // X、O 各有多少个马上赢的点
-    int r, c, br = 7, bc = 7;       // 遍历坐标、网络选点
-    double best = -1.0, out;        // 网络最高分、当前分数
-    double x[FEATURE_N], hidden[NN_HID]; // 16 个特征、12 个隐藏输出
-    Net net;                        // 训练好的网络
+    return r >= 0 && r < SIZE && c >= 0 && c < SIZE;
+}
 
-    clear_board(board);             // 清空棋盘
-    drop_stone(board, 7, 5, BLACK); // X 在 (7,5)
-    drop_stone(board, 7, 6, BLACK); // X 在 (7,6)
-    drop_stone(board, 7, 7, BLACK); // X 在 (7,7)
-    drop_stone(board, 7, 8, BLACK); // X 在 (7,8)，横着四颗
-    drop_stone(board, 6, 6, WHITE); // O 在 (6,6)
-    drop_stone(board, 8, 6, WHITE); // O 在 (8,6)
-
-    nx = list_winning_moves(board, BLACK, xr, xc); // 找 X 马上能赢的点
-    no = list_winning_moves(board, WHITE, orow, ocol); // 找 O 马上能赢的点
-    cout << "X immediate winning points: " << nx << endl; // 打印 X 的赢点数量
-    for (int i = 0; i < nx; i++)    // 逐个打印 X 的赢点
-        cout << "  (" << xr[i] << "," << xc[i] << ")" << endl; // 打印坐标
-    cout << "O immediate winning points: " << no << endl; // 打印 O 的赢点数量
-
-    if (!net_load(&net, "data/weights.txt")) { // 读取训练好的网络
-        cout << "cannot load data/weights.txt, run train first" << endl; // 读不到就提示
-        return 1;                   // 出错退出
+/* 随机找一条能放 len 颗棋的线 */
+static int line_start(int d, int len, int *r, int *c)
+{
+    int tries, rr, cc, er, ec;
+    for (tries = 0; tries < 100; tries++) {
+        rr = rand() % SIZE;
+        cc = rand() % SIZE;
+        er = rr + DR[d] * (len - 1);
+        ec = cc + DC[d] * (len - 1);
+        if (in_board(er, ec)) {
+            *r = rr;
+            *c = cc;
+            return 1;
+        }
     }
+    return 0;
+}
 
-    for (r = 0; r < SIZE; r++) {    // 遍历每一行
-        for (c = 0; c < SIZE; c++) { // 遍历每一列
-            if (board[r][c] != EMPTY) continue; // 有棋的格子跳过
-            make_features(board, r, c, WHITE, x); // 算全盘版的 16 个特征
-            out = net_forward(&net, x, hidden); // 网络给这个空位打分
-            if (out > best) {       // 分数比目前最高还高
-                best = out;         // 记下最高分
-                br = r;             // 记下最好的行号
-                bc = c;             // 记下最好的列号
+/* 把一串棋放到棋盘上 */
+static int place_line(int board[SIZE][SIZE], int r, int c, int d, int len, int player)
+{
+    int i, nr, nc;
+    for (i = 0; i < len; i++) {
+        nr = r + DR[d] * i;
+        nc = c + DC[d] * i;
+        if (!in_board(nr, nc) || board[nr][nc] != EMPTY) return 0;
+    }
+    for (i = 0; i < len; i++) {
+        nr = r + DR[d] * i;
+        nc = c + DC[d] * i;
+        board[nr][nc] = player;
+    }
+    return 1;
+}
+
+/* 算出一串棋某一端的坐标 */
+static int line_end(int r, int c, int d, int side, int *er, int *ec)
+{
+    int rr = r + DR[d] * side;
+    int cc = c + DC[d] * side;
+    if (!in_board(rr, cc)) return 0;
+    *er = rr;
+    *ec = cc;
+    return 1;
+}
+
+/* 摆一个“自己马上能赢”的局面 */
+static int make_tier1(int board[SIZE][SIZE], int open_both)
+{
+    int r, c, d, er, ec, br, bc;
+    clear_board(board);
+    d = rand() % 4;
+    if (!line_start(d, 4, &r, &c)) return 0;
+    if (!place_line(board, r, c, d, 4, BLACK)) return 0;
+    if (open_both) {
+        if (!line_end(r, c, d, -1, &er, &ec)) return 0;
+        if (!line_end(r, c, d, 4, &er, &ec)) return 0;
+    } else {
+        if (rand() % 2) {
+            if (!line_end(r, c, d, -1, &br, &bc)) return 0;
+            if (!line_end(r, c, d, 4, &er, &ec)) return 0;
+        } else {
+            if (!line_end(r, c, d, 4, &br, &bc)) return 0;
+            if (!line_end(r, c, d, -1, &er, &ec)) return 0;
+        }
+        board[br][bc] = WHITE;
+    }
+    return 1;
+}
+
+/* 摆一个“必须堵对手马上赢”的局面 */
+static int make_tier2(int board[SIZE][SIZE], int open_both)
+{
+    int r, c, d, er, ec, br, bc;
+    clear_board(board);
+    d = rand() % 4;
+    if (!line_start(d, 4, &r, &c)) return 0;
+    if (!place_line(board, r, c, d, 4, WHITE)) return 0;
+    if (open_both) {
+        if (!line_end(r, c, d, -1, &er, &ec)) return 0;
+        if (!line_end(r, c, d, 4, &er, &ec)) return 0;
+    } else {
+        if (rand() % 2) {
+            if (!line_end(r, c, d, -1, &br, &bc)) return 0;
+            if (!line_end(r, c, d, 4, &er, &ec)) return 0;
+        } else {
+            if (!line_end(r, c, d, 4, &br, &bc)) return 0;
+            if (!line_end(r, c, d, -1, &er, &ec)) return 0;
+        }
+        board[br][bc] = BLACK;
+    }
+    return 1;
+}
+
+/* 摆一个“自己下一步能形成活四”的局面 */
+static int make_tier3(int board[SIZE][SIZE])
+{
+    int r, c, d, er, ec;
+    clear_board(board);
+    d = rand() % 4;
+    if (!line_start(d, 3, &r, &c)) return 0;
+    if (!place_line(board, r, c, d, 3, BLACK)) return 0;
+    if (!line_end(r, c, d, -1, &er, &ec)) return 0;
+    if (!line_end(r, c, d, 3, &er, &ec)) return 0;
+    return 1;
+}
+
+/* 摆一个“对手下一步能形成活四”的局面 */
+static int make_tier4(int board[SIZE][SIZE])
+{
+    int r, c, d, er, ec;
+    clear_board(board);
+    d = rand() % 4;
+    if (!line_start(d, 3, &r, &c)) return 0;
+    if (!place_line(board, r, c, d, 3, WHITE)) return 0;
+    if (!line_end(r, c, d, -1, &er, &ec)) return 0;
+    if (!line_end(r, c, d, 3, &er, &ec)) return 0;
+    return 1;
+}
+
+/* 冲突：自己有马上赢，对手也有马上赢 */
+static int make_conflict_1_2(int board[SIZE][SIZE])
+{
+    clear_board(board);
+    place_line(board, 4, 3, 0, 4, BLACK);
+    board[4][2] = WHITE;
+    place_line(board, 3, 10, 1, 4, WHITE);
+    return 1;
+}
+
+/* 冲突：对手有马上赢，自己也能做活四 */
+static int make_conflict_2_3(int board[SIZE][SIZE])
+{
+    clear_board(board);
+    place_line(board, 8, 3, 0, 4, WHITE);
+    board[8][2] = BLACK;
+    place_line(board, 3, 10, 1, 3, BLACK);
+    return 1;
+}
+
+/* 冲突：自己能做活四，对手也能做活四 */
+static int make_conflict_3_4(int board[SIZE][SIZE])
+{
+    clear_board(board);
+    place_line(board, 5, 3, 0, 3, BLACK);
+    place_line(board, 3, 10, 1, 3, WHITE);
+    return 1;
+}
+
+/* 让网络给所有候选点打分，选最高分的那个 */
+static void network_pick(Net *net, int board[SIZE][SIZE], int player,
+                         int *out_r, int *out_c)
+{
+    int r, c, br = 7, bc = 7;
+    double x[FEATURE_N], hidden[NN_HID];
+    double best = -1.0, out;
+    for (r = 0; r < SIZE; r++) {
+        for (c = 0; c < SIZE; c++) {
+            if (board[r][c] != EMPTY || !near_stone(board, r, c)) continue;
+            make_features(board, r, c, player, x);
+            out = net_forward(net, x, hidden);
+            if (out > best) {
+                best = out;
+                br = r;
+                bc = c;
             }
         }
     }
-
-    cout << fixed << setprecision(3); // 输出保留 3 位小数
-    cout << "Network (O) picks (" << br << "," << bc // 打印网络选点
-         << "), score = " << best << endl; // 打印分数
-    if (nx >= 2) {                  // X 有两个赢点
-        cout << "X has two winning points: O can only block one." << endl; // 说明堵不完
-        cout << "After O blocks one, X wins at the other." << endl; // 说明结果
-    }
-    return 0;                       // 程序正常结束
+    *out_r = br;
+    *out_c = bc;
 }
 
-/* ===== tactics.h ===== */
-#ifndef TACTICS_H                    // 防止头文件重复包含
-#define TACTICS_H                    // 定义 TACTICS_H 标记
-
-#include "gomoku.h"                 // 需要棋盘和判赢函数
-
-/* 找出所有“下一步马上连五”的点，返回数量 */
-int list_winning_moves(int board[SIZE][SIZE], int player, // 棋盘、玩家
-                       int rows[], int cols[]);            // 输出：点的行号、列号
-
-/* 找出所有“下了会形成活四”的点，返回数量 */
-int list_open_four_moves(int board[SIZE][SIZE], int player, // 棋盘、玩家
-                         int rows[], int cols[]);            // 输出：点的行号、列号
-
-#endif                              // 头文件结束
-
-/* ===== tactics.cpp ===== */
-#include "tactics.h"                // 使用函数声明和棋盘常量
-
-int list_winning_moves(int board[SIZE][SIZE], int player, // 棋盘、玩家
-                       int rows[], int cols[])            // 输出：点的坐标
+/* 跑一类战术题：生成 samples 个有效局面，看网络选的点在不在最高层 */
+static void test_category(const char *name, int kind, int samples, Net *net)
 {
-    int r, c, n = 0;                // 循环变量和找到的数量
-    for (r = 0; r < SIZE; r++) {    // 遍历每一行
-        for (c = 0; c < SIZE; c++) { // 遍历每一列
-            if (board[r][c] != EMPTY) continue; // 有棋的格子跳过
-            board[r][c] = player;   // 假设玩家下在这里
-            if (check_win(board, r, c, player)) { // 如果这步直接连五
-                rows[n] = r;        // 记下行号
-                cols[n] = c;        // 记下列号
-                n++;                // 数量加 1
-            }
-            board[r][c] = EMPTY;    // 把假设的棋拿走
-        }
-    }
-    return n;                       // 返回能马上赢的点有多少个
-}
+    int ok = 0, valid = 0, attempts = 0;
+    int board[SIZE][SIZE], top_r[225], top_c[225];
+    int tier, top_n, i, br, bc;
+    int expected = kind;
+    if (kind == 5) expected = 1; // 冲突 1-2：最高层是 1
+    if (kind == 6) expected = 2; // 冲突 2-3：最高层是 2
+    if (kind == 7) expected = 3; // 冲突 3-4：最高层是 3
 
-int list_open_four_moves(int board[SIZE][SIZE], int player, // 棋盘、玩家
-                         int rows[], int cols[])            // 输出：点的坐标
-{
-    int r, c, n = 0;                // 循环变量和找到的数量
-    int tr[225], tc[225];           // 临时存下一步的赢点
-    for (r = 0; r < SIZE; r++) {    // 遍历每一行
-        for (c = 0; c < SIZE; c++) { // 遍历每一列
-            if (board[r][c] != EMPTY) continue; // 有棋的格子跳过
-            board[r][c] = player;   // 假设玩家下在这里
-            int winsNow = check_win(board, r, c, player); // 这一步直接赢了吗
-            int nextWins = 0;       // 下一步有几个赢点
-            if (!winsNow)            // 不是直接连五，才检查活四
-                nextWins = list_winning_moves(board, player, tr, tc); // 数下一步赢点
-            board[r][c] = EMPTY;    // 把假设的棋拿走
-            if (!winsNow && nextWins >= 2) { // 没有直接赢，但下一步有两个赢点
-                rows[n] = r;        // 记下行号
-                cols[n] = c;        // 记下列号
-                n++;                // 数量加 1
+    while (valid < samples && attempts < samples * 200) {
+        int made = 0;
+        attempts++;
+        if (kind == 1) made = make_tier1(board, rand() % 2);
+        else if (kind == 2) made = make_tier2(board, rand() % 2);
+        else if (kind == 3) made = make_tier3(board);
+        else if (kind == 4) made = make_tier4(board);
+        else if (kind == 5) made = make_conflict_1_2(board);
+        else if (kind == 6) made = make_conflict_2_3(board);
+        else if (kind == 7) made = make_conflict_3_4(board);
+        if (!made) continue;
+
+        top_n = heuristic_top_tier_moves(board, BLACK, top_r, top_c, &tier);
+        if (top_n < 1 || tier != expected) continue; // 这个局面不是这一类的，跳过
+
+        valid++;
+        network_pick(net, board, BLACK, &br, &bc);
+        for (i = 0; i < top_n; i++) {
+            if (top_r[i] == br && top_c[i] == bc) {
+                ok++;
+                break;
             }
         }
     }
-    return n;                       // 返回能形成活四的点有多少个
+    cout << left << setw(26) << name
+         << "  " << setw(5) << valid << " 题"
+         << "  对 " << setw(5) << ok
+         << "  正确率 " << fixed << setprecision(1)
+         << (valid ? 100.0 * ok / valid : 0.0) << "%" << endl;
 }
 
-/* ===== human_vs_net_smart.cpp ===== */
-#include <iostream>                 // 使用 cout、cin，需要这个头文件
-#include <iomanip>                  // 使用 fixed、setprecision
-#include "gomoku.h"                 // 使用棋盘、落子、判赢函数
-#include "features.h"               // 使用 make_features
-#include "nn.h"                     // 使用 Net 和 net_forward
-#include "tactics.h"                // 使用威胁点检查函数
-
-using namespace std;                // 直接写 cout、cin、setprecision
-
-/* 全盘版网络选点：所有空位都打分 */
-static int network_move_all(Net *net, int board[SIZE][SIZE], int player, // 网络、棋盘、玩家
-                            int *out_r, int *out_c, double *out_score)     // 输出：坐标和分数
+int main(int argc, char *argv[])
 {
-    int r, c, count = 0;            // 遍历坐标、空位数量
-    int br = 7, bc = 7;             // 最好的坐标
-    double best = -1.0;             // 目前最高分
-    double x[FEATURE_N], hidden[NN_HID]; // 16 个特征、12 个隐藏输出
-
-    for (r = 0; r < SIZE; r++) {    // 每一行
-        for (c = 0; c < SIZE; c++) { // 每一列
-            if (board[r][c] != EMPTY) continue; // 有棋的格子跳过
-            count++;                // 空位数量加 1
-            make_features(board, r, c, player, x); // 算这个空位的 16 个特征
-            double out = net_forward(net, x, hidden); // 网络给这一步打分
-            if (out > best) {       // 比目前最高还高
-                best = out;         // 更新最高分
-                br = r;             // 更新最好行号
-                bc = c;             // 更新最好列号
-            }
+    Net net;
+    if (argc > 1 && argv[1][0] == 'r') { // 参数以 r 开头：用随机网络
+        net_init(&net, 12345);      // 和训练前同一个随机种子
+        cout << "weights: random seed 12345" << endl;
+    } else {                        // 否则读权重文件
+        const char *path = (argc > 1) ? argv[1] : "data/weights.txt";
+        if (!net_load(&net, path)) {
+            cout << "cannot load " << path << endl;
+            return 1;
         }
+        cout << "weights: " << path << endl;
     }
-
-    *out_r = br;                    // 写回坐标
-    *out_c = bc;                    // 写回坐标
-    *out_score = count ? best : 0.0; // 写回分数
-    return count;                   // 返回比较了多少个空位
-}
-
-/* 战术版选点：先赢、再堵、再防活四，最后才问网络 */
-static int smart_move(Net *net, int board[SIZE][SIZE], int player, // 网络、棋盘、玩家
-                      int *out_r, int *out_c, double *out_score, int *out_reason) // 结果
-{
-    int rows[225], cols[225];       // 找出来的点
-    int n;                          // 找到的数量
-    int other = 3 - player;         // 对手
-
-    n = list_winning_moves(board, player, rows, cols); // 我能马上赢吗
-    if (n > 0) {                    // 有，直接赢
-        *out_r = rows[0];           // 行号
-        *out_c = cols[0];           // 列号
-        *out_score = 1.0;           // 赢棋分数
-        *out_reason = 0;            // 原因：马上赢
-        return 1;                   // 选好了
-    }
-
-    n = list_winning_moves(board, other, rows, cols); // 对手能马上赢吗
-    if (n > 0) {                    // 有，必须堵
-        *out_r = rows[0];           // 堵第一个赢点
-        *out_c = cols[0];           // 列号
-        *out_score = 1.0;           // 打法分数
-        *out_reason = n > 1 ? 5 : 1; // 两个赢点就堵不完，标成 5
-        return 1;                   // 选好了
-    }
-
-    n = list_open_four_moves(board, player, rows, cols); // 我能形成活四吗
-    if (n > 0) {                    // 有，形成活四
-        *out_r = rows[0];           // 行号
-        *out_c = cols[0];           // 列号
-        *out_score = 1.0;           // 打法分数
-        *out_reason = 2;            // 原因：自己形成活四
-        return 1;                   // 选好了
-    }
-
-    n = list_open_four_moves(board, other, rows, cols); // 对手能形成活四吗
-    if (n > 0) {                    // 有，提前堵住这个点
-        *out_r = rows[0];           // 行号
-        *out_c = cols[0];           // 列号
-        *out_score = 1.0;           // 打法分数
-        *out_reason = 3;            // 原因：防止对手形成活四
-        return 1;                   // 选好了
-    }
-
-    network_move_all(net, board, player, out_r, out_c, out_score); // 没有紧急威胁，问网络
-    *out_reason = 4;                // 原因：网络选点
-    return 1;                       // 选好了
-}
-
-int main(void)                      // 主函数：和战术版下一盘
-{
-    int board[SIZE][SIZE];          // 15×15 的棋盘
-    int r, c, ar, ac, reason;       // 输入坐标、选点坐标、战术原因
-    double score;                   // 打分
-    Net net;                        // 训练好的网络
-
-    if (!net_load(&net, "data/weights.txt")) { // 读取权重
-        cout << "cannot load data/weights.txt, run train first" << endl; // 提示
-        return 1;                   // 出错退出
-    }
-
-    clear_board(board);             // 清空棋盘
-    cout << "You are X, tactical network is O." << endl; // 说明身份
-    cout << "Enter: row col   (-1 -1 quits)" << endl;    // 输入提示
-
-    while (1) {                     // 一直下
-        print_board(board);         // 打印棋盘
-
-        cout << "Your move: ";     // 提示输入
-        if (!(cin >> r >> c)) break; // 输入失败结束
-        if (r == -1 && c == -1) break; // 退出
-        if (!drop_stone(board, r, c, BLACK)) { // 落子失败
-            cout << "Invalid move, try again." << endl; // 提示
-            continue;               // 重新输入
-        }
-
-        if (check_win(board, r, c, BLACK)) { // 你赢了
-            print_board(board);     // 打印最后棋盘
-            cout << "You win!" << endl; // 打印结果
-            break;                  // 结束
-        }
-        if (board_full(board)) {    // 平局
-            print_board(board);     // 打印最后棋盘
-            cout << "It is a draw." << endl; // 打印结果
-            break;                  // 结束
-        }
-
-        smart_move(&net, board, WHITE, &ar, &ac, &score, &reason); // 战术版选点
-        drop_stone(board, ar, ac, WHITE); // 落子
-        if (reason == 0) cout << "Smart O: win now at "; // 马上赢
-        else if (reason == 1) cout << "Smart O: block immediate win at "; // 堵五
-        else if (reason == 2) cout << "Smart O: make open four at "; // 做活四
-        else if (reason == 3) cout << "Smart O: prevent open four at "; // 防活四
-        else if (reason == 5) cout << "Smart O: block one of two wins at "; // 两个赢点
-        else cout << "Smart O: network move at "; // 网络选点
-        cout << "(" << ar << "," << ac << ")" << endl; // 打印坐标
-        if (reason == 4) cout << "  network score = " << fixed << setprecision(3) << score << endl; // 打印网络分数
-
-        if (check_win(board, ar, ac, WHITE)) { // 网络赢了
-            print_board(board);     // 打印最后棋盘
-            cout << "Tactical network wins!" << endl; // 打印结果
-            break;                  // 结束
-        }
-        if (board_full(board)) {    // 平局
-            print_board(board);     // 打印最后棋盘
-            cout << "It is a draw." << endl; // 打印结果
-            break;                  // 结束
-        }
-    }
-
-    cout << "Game over." << endl;  // 结束
-    return 0;                       // 正常结束
+    srand(20250401); // 测试局面用另一套固定随机种子
+    test_category("1 自己马上赢", 1, 200, &net);
+    test_category("2 堵对手马上赢", 2, 200, &net);
+    test_category("3 自己做活四", 3, 200, &net);
+    test_category("4 堵对手做活四", 4, 200, &net);
+    test_category("5 冲突：先赢再堵", 5, 200, &net);
+    test_category("6 冲突：先堵再做", 6, 200, &net);
+    test_category("7 冲突：先做再堵", 7, 200, &net);
+    return 0;
 }
 
 /* ===== game.cpp ===== */
@@ -2985,15 +3600,17 @@ int main(void)                      // 主函数：人机对局
 /* ===== build.bat ===== */
 @echo off
 rem Build the course programs (needs g++ in PATH, for example Dev-C++ MinGW).
-g++ -std=c++11 -O2 -Wall -Wextra -o game.exe game.cpp gomoku.cpp
+g++ -std=c++11 -O2 -Wall -Wextra -o game.exe game.cpp gomoku.cpp teacher.cpp
 if errorlevel 1 exit /b 1
-g++ -std=c++11 -O2 -Wall -Wextra -o gen_data.exe gen_data.cpp gomoku.cpp features.cpp
+g++ -std=c++11 -O2 -Wall -Wextra -o gen_data.exe gen_data.cpp gomoku.cpp teacher.cpp features.cpp
 if errorlevel 1 exit /b 1
 g++ -std=c++11 -O2 -Wall -Wextra -o train.exe train.cpp nn.cpp
 if errorlevel 1 exit /b 1
 g++ -std=c++11 -O2 -Wall -Wextra -o test.exe test.cpp nn.cpp
 if errorlevel 1 exit /b 1
-g++ -std=c++11 -O2 -Wall -Wextra -o play.exe play.cpp nn.cpp gomoku.cpp features.cpp
+g++ -std=c++11 -O2 -Wall -Wextra -o tactics_test.exe tactics_test.cpp gomoku.cpp teacher.cpp features.cpp nn.cpp
+if errorlevel 1 exit /b 1
+g++ -std=c++11 -O2 -Wall -Wextra -o play.exe play.cpp nn.cpp gomoku.cpp teacher.cpp features.cpp
 if errorlevel 1 exit /b 1
 g++ -std=c++11 -O2 -Wall -Wextra -o net_pick.exe net_pick.cpp gomoku.cpp features.cpp nn.cpp
 if errorlevel 1 exit /b 1
@@ -3001,24 +3618,20 @@ g++ -std=c++11 -O2 -Wall -Wextra -o human_vs_net.exe human_vs_net.cpp gomoku.cpp
 if errorlevel 1 exit /b 1
 g++ -std=c++11 -O2 -Wall -Wextra -o human_vs_net_all.exe human_vs_net_all.cpp gomoku.cpp features.cpp nn.cpp
 if errorlevel 1 exit /b 1
-g++ -std=c++11 -O2 -Wall -Wextra -o threat_diag.exe threat_diag.cpp tactics.cpp gomoku.cpp features.cpp nn.cpp
-if errorlevel 1 exit /b 1
-g++ -std=c++11 -O2 -Wall -Wextra -o human_vs_net_smart.exe human_vs_net_smart.cpp tactics.cpp gomoku.cpp features.cpp nn.cpp
-if errorlevel 1 exit /b 1
 echo.
-echo build ok: game.exe gen_data.exe train.exe test.exe play.exe net_pick.exe human_vs_net.exe human_vs_net_all.exe threat_diag.exe human_vs_net_smart.exe
+echo build ok: game.exe gen_data.exe train.exe test.exe tactics_test.exe play.exe net_pick.exe human_vs_net.exe human_vs_net_all.exe
 
 /* ===== Makefile ===== */
 CXX = g++
 CXXFLAGS = -std=c++11 -O2 -Wall -Wextra
 
-all: game gen_data train test play net_pick human_vs_net human_vs_net_all human_vs_net_smart threat_diag
+all: game gen_data train test tactics_test play net_pick human_vs_net human_vs_net_all
 
-game: game.cpp gomoku.cpp gomoku.h
-	$(CXX) $(CXXFLAGS) -o game game.cpp gomoku.cpp
+game: game.cpp gomoku.cpp teacher.cpp gomoku.h
+	$(CXX) $(CXXFLAGS) -o game game.cpp gomoku.cpp teacher.cpp
 
-gen_data: gen_data.cpp gomoku.cpp features.cpp gomoku.h features.h
-	$(CXX) $(CXXFLAGS) -o gen_data gen_data.cpp gomoku.cpp features.cpp
+gen_data: gen_data.cpp gomoku.cpp teacher.cpp features.cpp gomoku.h features.h
+	$(CXX) $(CXXFLAGS) -o gen_data gen_data.cpp gomoku.cpp teacher.cpp features.cpp
 
 train: train.cpp nn.cpp features.h nn.h
 	$(CXX) $(CXXFLAGS) -o train train.cpp nn.cpp
@@ -3026,8 +3639,11 @@ train: train.cpp nn.cpp features.h nn.h
 test: test.cpp nn.cpp features.h nn.h
 	$(CXX) $(CXXFLAGS) -o test test.cpp nn.cpp
 
-play: play.cpp nn.cpp gomoku.cpp features.cpp gomoku.h features.h nn.h
-	$(CXX) $(CXXFLAGS) -o play play.cpp nn.cpp gomoku.cpp features.cpp
+tactics_test: tactics_test.cpp gomoku.cpp teacher.cpp features.cpp nn.cpp gomoku.h features.h nn.h
+	$(CXX) $(CXXFLAGS) -o tactics_test tactics_test.cpp gomoku.cpp teacher.cpp features.cpp nn.cpp
+
+play: play.cpp nn.cpp gomoku.cpp teacher.cpp features.cpp gomoku.h features.h nn.h
+	$(CXX) $(CXXFLAGS) -o play play.cpp nn.cpp gomoku.cpp teacher.cpp features.cpp
 
 net_pick: net_pick.cpp gomoku.cpp features.cpp nn.cpp gomoku.h features.h nn.h
 	$(CXX) $(CXXFLAGS) -o net_pick net_pick.cpp gomoku.cpp features.cpp nn.cpp
@@ -3038,16 +3654,9 @@ human_vs_net: human_vs_net.cpp gomoku.cpp features.cpp nn.cpp gomoku.h features.
 human_vs_net_all: human_vs_net_all.cpp gomoku.cpp features.cpp nn.cpp gomoku.h features.h nn.h
 	$(CXX) $(CXXFLAGS) -o human_vs_net_all human_vs_net_all.cpp gomoku.cpp features.cpp nn.cpp
 
-threat_diag: threat_diag.cpp tactics.cpp tactics.h gomoku.cpp features.cpp nn.cpp gomoku.h features.h nn.h
-	$(CXX) $(CXXFLAGS) -o threat_diag threat_diag.cpp tactics.cpp gomoku.cpp features.cpp nn.cpp
-
-human_vs_net_smart: human_vs_net_smart.cpp tactics.cpp tactics.h gomoku.cpp features.cpp nn.cpp gomoku.h features.h nn.h
-	$(CXX) $(CXXFLAGS) -o human_vs_net_smart human_vs_net_smart.cpp tactics.cpp gomoku.cpp features.cpp nn.cpp
-
 clean:
-	-rm -f game gen_data train test play net_pick human_vs_net human_vs_net_all threat_diag human_vs_net_smart *.exe
+	-rm -f game gen_data train test tactics_test play net_pick human_vs_net human_vs_net_all *.exe
 
 .PHONY: all clean
-
 
 

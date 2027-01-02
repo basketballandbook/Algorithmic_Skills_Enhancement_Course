@@ -6,9 +6,9 @@
 
 using namespace std;                // 直接写 cout、ifstream、ofstream
 
-#define MAX_SAMPLES 6000            // 最多读入 6000 条样本
+#define MAX_SAMPLES 8000            // 最多读入 8000 条样本
 #define EPOCHS 80                   // 训练 80 轮
-#define LEARN_RATE 0.5              // 学习率 0.5
+#define LEARN_RATE 0.3              // 学习率 0.3
 
 struct Sample {                     // 一条训练样本
     double x[FEATURE_N];            // 16 个特征

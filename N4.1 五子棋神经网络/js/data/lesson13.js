@@ -1,255 +1,274 @@
-/* 第 13 课 · 一个神经元在算什么 — 功能主线版 */
+/* 第 13 课 · 自己制造训练数据 — 功能主线版 */
 (function () {
   window.LESSON_13 = {
   "id": "L13",
   "no": "第 13 课",
-  "title": "一个神经元在算什么",
-  "desc": "加权和 / 偏置 / sigmoid",
-  "animal": "turtle",
+  "title": "自己制造训练数据",
+  "desc": "gen_data / 候选点 / 写数据文件",
+  "animal": "penguin",
   "teach": {
     "pages": [
       {
-        "t": "一个小评委",
+        "t": "老师下棋，顺手拍照片",
         "p": [
-          "把网络想成一个学生小组，先从一个最小的小评委开始。",
-          "它拿到一张16格照片，每个观察点有自己的权重。",
-          "先乘权重、再相加、加起评分，最后过0~1开关，给出一个印象分。"
+          "练习册不是买的，是老师自己下出来的。",
+          "老师一边下，一边给候选点拍照、写答案。",
+          "下很多盘，就有很多页照片。"
         ],
-        "demo": "<svg viewBox=\"0 0 320 108\">\n            <circle cx=\"40\" cy=\"30\" r=\"15\" fill=\"#4a9fdf\"/><circle cx=\"40\" cy=\"78\" r=\"15\" fill=\"#4a9fdf\"/>\n            <text x=\"40\" y=\"34\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"900\" fill=\"#fff\">x1</text>\n            <text x=\"40\" y=\"82\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"900\" fill=\"#fff\">x2</text>\n            <circle cx=\"160\" cy=\"54\" r=\"24\" fill=\"#f6a623\"/><text x=\"160\" y=\"59\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"900\" fill=\"#fff\">Σ</text>\n            <line x1=\"56\" y1=\"31\" x2=\"136\" y2=\"48\" stroke=\"#8bc34a\" stroke-width=\"2\"/><line x1=\"56\" y1=\"78\" x2=\"136\" y2=\"60\" stroke=\"#e8615a\" stroke-width=\"2\"/>\n            <text x=\"92\" y=\"34\" font-size=\"10\" font-weight=\"800\" fill=\"#3f6b4a\">× w1</text><text x=\"92\" y=\"80\" font-size=\"10\" font-weight=\"800\" fill=\"#c03a34\">× w2</text>\n            <line x1=\"184\" y1=\"54\" x2=\"238\" y2=\"54\" stroke=\"#e0a800\" stroke-width=\"2\"/>\n            <rect x=\"238\" y=\"34\" width=\"66\" height=\"40\" rx=\"10\" fill=\"#fff8dc\" stroke=\"#f0c93c\" stroke-width=\"2\"/>\n            <text x=\"271\" y=\"59\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"900\" fill=\"#8a6a00\">sigmoid</text>\n            <text x=\"160\" y=\"100\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"800\" fill=\"#78907c\">乘权重 → 求和 → 按开关</text>\n          </svg>",
-        "note": "16个数 × 各自权重，相加，过开关，得到一个分数。",
-        "tip": "先学会一个小评委，再看12个人怎么开会。",
+        "demo": "<svg viewBox=\"0 0 320 104\">\n            <g font-size=\"11\" font-weight=\"900\" fill=\"#5d7361\">\n              <rect x=\"16\" y=\"20\" width=\"86\" height=\"58\" rx=\"11\" fill=\"#eaf6e2\" stroke=\"#bfe0a8\" stroke-width=\"2\"/><text x=\"59\" y=\"43\" text-anchor=\"middle\">下一盘</text><text x=\"59\" y=\"62\" text-anchor=\"middle\">棋</text>\n              <rect x=\"116\" y=\"20\" width=\"86\" height=\"58\" rx=\"11\" fill=\"#fff8dc\" stroke=\"#f0c93c\" stroke-width=\"2\"/><text x=\"159\" y=\"43\" text-anchor=\"middle\">每个候选</text><text x=\"159\" y=\"62\" text-anchor=\"middle\">点算特征</text>\n              <rect x=\"216\" y=\"20\" width=\"86\" height=\"58\" rx=\"11\" fill=\"#ffedeb\" stroke=\"#f5b3ae\" stroke-width=\"2\"/><text x=\"259\" y=\"43\" text-anchor=\"middle\">贴上</text><text x=\"259\" y=\"62\" text-anchor=\"middle\">标签</text>\n            </g>\n          </svg>",
+        "note": "自动对局 → 拍照 → 写答案 → 装订。",
+        "tip": "数据是造出来的，造数据的老师要稳定。",
         "board": "main"
       },
       {
-        "t": "权重：小本本上的重视程度",
+        "t": "一个局面，最多出三条样本",
         "p": [
-          "每个观察点对应一个权重。",
-          "正数=喜欢，负数=反对，绝对值越大越看重。",
-          "像评委看棋：有人特别看重活三，有人特别看重对手的冲四。"
+          "同一个盘面，先用规则老师 v2 找最高层。",
+          "这一层的好棋最多取 2 个，都贴 1；标准局面是 (7,4)、(7,8)。",
+          "再从不是好点的候选里挑 1 个贴 0；标准局面是 (6,7)。普通局面才随机挑，第 1~4 层挑下一层最难点。",
+          "2 条好 + 1 条差 = 3 条样本；如果这一层只有 1 个好点，就是 1+1=2 条。",
+          "每条样本还是 16 个特征 + 1 个标签，同一个棋盘可以写成 2~3 行。"
         ],
-        "note": "权重 = 小本本上写的“这个观察点有多重要”。",
-        "tip": "权重不是固定的，刷题时要改它。"
+        "tip": "差的那条：普通局面随机；第 1~4 层挑下一层最难点。",
+        "note": "最多 2 条正样本 + 1 条负样本 = 最多 3 条。",
+        "board": "rows3",
+        "boardNote": "同一个盘面：(7,4)、(7,8) 都贴 1（橙圈），(6,7) 贴 0（蓝圈）；最多 3 条样本。",
+        "demo": "<div style=\"display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;font-weight:900\"><div style=\"background:#fff8dc;border:2px solid #f0c93c;border-radius:10px;padding:8px\">好样本①<br>(7,4) → 标签 1</div><div style=\"background:#fff8dc;border:2px solid #f0c93c;border-radius:10px;padding:8px\">好样本②<br>(7,8) → 标签 1</div><div style=\"background:#eaf4ff;border:2px solid #b8d7f5;border-radius:10px;padding:8px\">差样本<br>(6,7) → 标签 0</div></div>"
       },
       {
-        "t": "偏置：起评分",
+        "t": "练习册第一页写目录",
         "p": [
-          "偏置是最后加的基础分。",
-          "起评分高，稍微有点好就愿意打高分；起评分低，要求更严。",
-          "像老师给作文的基准分：有的老师起点松，有的起点严。"
+          "文件第一行写“一共多少张题卡”。",
+          "后面每行：16 个小数 + 1 个答案。",
+          "这些小数就是第 10 课归一化后的特征：连子 ÷5、活口 ÷2，都在 0~1。",
+          "最后那个 0/1 才是标签，不是特征，也不除。",
+          "像装订前先写总页数。"
         ],
-        "demo": "<svg viewBox=\"0 0 320 92\">\n            <rect x=\"28\" y=\"22\" width=\"264\" height=\"48\" rx=\"12\" fill=\"#f4faf0\" stroke=\"#cfe3c6\" stroke-width=\"2\"/>\n            <text x=\"160\" y=\"52\" text-anchor=\"middle\" font-size=\"14\" font-family=\"Consolas,monospace\" font-weight=\"900\" fill=\"#3f6b4a\">z = x1*w1 + ... + x16*w16 + b</text>\n          </svg>",
-        "note": "偏置 = 起评分，决定门槛高低。",
-        "tip": "起评分高一点，小评委更容易说“像”。"
+        "demo": "<svg viewBox=\"0 0 320 106\">\n            <rect x=\"18\" y=\"12\" width=\"284\" height=\"82\" rx=\"12\" fill=\"#24302a\"/>\n            <text x=\"32\" y=\"33\" font-size=\"10.5\" font-family=\"Consolas,monospace\" fill=\"#b9e6a0\">6197</text>\n            <text x=\"32\" y=\"49\" font-size=\"10\" font-family=\"Consolas,monospace\" fill=\"#b9e6a0\">0.8 1.0 0.2 1.0 ... 0.2 1.0 1</text>\n            <text x=\"32\" y=\"64\" font-size=\"10\" font-family=\"Consolas,monospace\" fill=\"#b9e6a0\">0.2 0.5 0.2 1.0 ... 0.2 1.0 0</text>\n            <text x=\"32\" y=\"80\" font-size=\"9\" font-weight=\"700\" fill=\"#7fa07f\">第一行是条数，后面一行一条样本</text>\n          </svg>",
+        "note": "第一行数量，后面每行17个数。",
+        "tip": "读文件先读数量，再按数量读。"
       },
       {
-        "t": "0~1开关：sigmoid",
+        "t": "用 C++ 的 out << 装订",
         "p": [
-          "加权和可以是任意大、任意小，sigmoid把它压到0~1。",
-          "接近1=很像好棋，接近0=不像。",
-          "像水龙头，拧来拧去，出水只能在0~1之间。"
+          "<code>ofstream</code> 打开文件，<code>out &lt;&lt;</code> 把每张题卡写进去。",
+          "每张一行，写完调用 <code>close()</code>。",
+          "像把题卡一张张放进文件夹。"
         ],
-        "demo": "<svg viewBox=\"0 0 320 106\">\n            <path d=\"M30 86 C90 86, 105 20, 160 20 C215 20, 230 86, 290 86\" fill=\"none\" stroke=\"#5fb84a\" stroke-width=\"4\" stroke-linecap=\"round\"/>\n            <line x1=\"22\" y1=\"86\" x2=\"300\" y2=\"86\" stroke=\"#a9b8a4\" stroke-width=\"1.5\"/>\n            <line x1=\"160\" y1=\"12\" x2=\"160\" y2=\"94\" stroke=\"#d7e2d5\" stroke-width=\"1\" stroke-dasharray=\"4 4\"/>\n            <text x=\"160\" y=\"103\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"800\" fill=\"#78907c\">z = 0 时输出 0.5</text>\n          </svg>",
-        "note": "sigmoid = 把分数压到0~1的开关。",
-        "tip": "这个开关是弯的，网络才能拐弯。"
+        "tip": "写完检查一下，是不是一行一张。",
+        "note": "写文件用 out <<，不是 printf。"
       },
       {
-        "t": "一个小评委不够，就组小组",
+        "t": "真实练习册有多少页",
         "p": [
-          "一个小评委只有一种看法。",
-          "让12个小评委盯同一张照片，每人小本本不同。",
-          "有人看横、有人看斜、有人盯对手，意见才丰富。",
-          "输出再把这12个意见汇总。"
+          "完整程序生成 6197 张题卡。",
+          "标签 1 有 3572 张，标签 0 有 2625 张，大致平衡。",
+          "示例只写 3 张，避免覆盖真的练习册。"
         ],
-        "note": "12个小评委 = 12种看棋角度。",
-        "tip": "不是12个网络，是一个小组里的12个意见。"
+        "note": "真实数据：6197 张题卡，正样本约六成、负样本约四成。",
+        "tip": "题卡不是越多越好，先要干净。"
       },
       {
-        "t": "用 C 代码写一个小评委",
+        "t": "补充：为什么一个局面最多写2条好样本、1条差样本",
         "p": [
-          "用循环把 <code>x[i]*w[i]</code> 加起来，加上起评分 <code>b</code>。",
-          "最后调用 <code>sigmoid(z)</code>，把结果压到0~1。",
-          "代码就是乘、加、过开关，像按计算器。"
+          "同一个局面的同一层可能有很多好点；如果把所有好点都贴1，正样本会压倒负样本，而且网络只学“这一层全都对”。",
+          "当前生成器最多取这一层的2个好点贴1：既告诉网络“这一层有多个可接受的点”，又给负样本留出空间。好点很多时，也最多取2个。",
+          "负样本选“下一层最难”的点，而不是随便抽一个：这样网络必须分辨“这一层”和“下一层”的边界；抽一个太臭的负点，学不到细腻的区别。",
+          "普通局面（四层都没有）没有明确的层，才随机挑一个候选点当负样本。",
+          "所以一个局面最多2~3条样本；这既让数据不会爆炸，也保持正负都有、边界清楚。"
         ],
-        "tip": "先看懂一个，再看一层。",
-        "note": "一个小评委：乘、加、过开关。"
+        "note": "正样本要表示“多个可接受”；负样本要来自“差一点”的那层。",
+        "tip": "如果全部好点都算，数据会失衡；如果负点随机太臭，又学不到区分。"
+      },
+      {
+        "t": "固定种子：同一本练习册",
+        "p": [
+          "随机数种子一样，下出来的棋和题卡就一样。",
+          "像用同样的配方，能做出同一锅汤。",
+          "想换味道，就换种子。"
+        ],
+        "note": "固定种子，结果能重复。",
+        "tip": "调试和写报告时，这一点很有用。"
       }
     ]
   },
   "walk": {
-    "lead": "这段程序用 4 个输入代替 16 个，完整算一遍一个神经元。",
+    "lead": "同一个局面：老师先找最高层，最多取 2 个好点，再补 1 个差点，写成 3 条样本。",
     "steps": [
       {
         "t": "先看整段程序",
-        "code": "#include <iostream>                 // 使用 cout，需要这个头文件\n#include <iomanip>                  // 使用 fixed、setprecision\n#include <cmath>                    // 使用 exp，需要这个头文件\n\nusing namespace std;                // 直接写 cout、setprecision\n\ndouble sigmoid(double z)            // sigmoid 函数：把任意数压到 0~1 之间\n{\n    return 1.0 / (1.0 + exp(-z));   // sigmoid 的数学公式\n}\n\nint main(void)                      // 主函数：算一个神经元\n{\n    double x[4] = {0.8, 1.0, 0.2, 0.5};       // 4 个输入（示例用 4 个）\n    double w[4] = {0.30, -0.20, 0.10, 0.40};  // 4 个输入各自的权重\n    double b = -0.10, z = b, out;              // b 是偏置，z 是加权和，out 是输出\n    int i;                          // 循环变量\n\n    for (i = 0; i < 4; i++)         // 循环 4 次\n        z += x[i] * w[i];           // 每个输入乘权重，累加到 z\n\n    out = sigmoid(z);               // 把加权和 z 压到 0~1，得到输出\n    cout << fixed << setprecision(3); // 后面的小数都保留 3 位\n    cout << \"z   = \" << z << endl;   // 打印加权和\n    cout << \"out = \" << out << endl; // 打印神经元的输出\n    return 0;                       // 程序正常结束\n}",
-        "note": "这段程序用 4 个输入代替 16 个，完整算一遍一个神经元。"
+        "code": "#include <iostream>                 // 使用 cout，需要这个头文件\n#include <fstream>                  // 使用 ofstream，需要这个头文件\n#include <iomanip>                  // 使用 fixed、setprecision，需要这个头文件\n#include \"gomoku.h\"                 // 使用棋盘、落子、规则老师函数\n#include \"features.h\"               // 使用 make_features 和 FEATURE_N\n\nusing namespace std;                // 直接写 cout、ofstream、setprecision\n\nint main(void)                      // 主函数：一个盘面写 2~3 条样本\n{\n    int board[SIZE][SIZE];          // 15×15 的棋盘\n    double x[FEATURE_N];            // 暂存 16 个特征\n    int top_r[225], top_c[225], tier, n_top; // 最高层、最高层的点\n    int pos_r[2], pos_c[2], n_pos, i, j; // 这一层最多取 2 个好点\n    int nr, nc, nt, has_neg;        // 下一层最难点、有没有负样本\n\n    clear_board(board);             // 先把棋盘清空\n    drop_stone(board, 7, 5, BLACK); // X 放在 (7,5)\n    drop_stone(board, 7, 6, BLACK); // X 放在 (7,6)\n    drop_stone(board, 7, 7, BLACK); // X 放在 (7,7)\n    drop_stone(board, 6, 6, WHITE); // O 放在 (6,6)\n    drop_stone(board, 8, 6, WHITE); // O 放在 (8,6)\n\n    /* 第一步：找这一盘的最高层，再取这一层最多 2 个好点 */\n    n_top = heuristic_top_tier_moves(board, BLACK, top_r, top_c, &tier);\n    if (n_top < 1) {                // 没有候选点\n        cout << \"no candidate\" << endl;\n        return 1;\n    }\n    n_pos = heuristic_tier_top_moves(board, BLACK, tier, pos_r, pos_c, 2);\n    /* 第二步：从下一层找 1 个最难点当负样本 */\n    has_neg = heuristic_best_below_tier(board, BLACK, tier, &nr, &nc, &nt);\n\n    ofstream out(\"data/three_rows.txt\"); // 打开文件\n    if (!out) {                     // 打不开就报错\n        cout << \"file open error\" << endl;\n        return 1;\n    }\n    out << (n_pos + has_neg) << \"\\n\"; // 第一行：一共几条\n    out << fixed << setprecision(4); // 特征保留 4 位小数\n\n    /* 好样本：这一层最多 2 个，每个都贴 1 */\n    for (i = 0; i < n_pos; i++) {\n        make_features(board, pos_r[i], pos_c[i], BLACK, x);\n        for (j = 0; j < FEATURE_N; j++) out << x[j] << \" \";\n        out << 1 << \"\\n\";\n    }\n    /* 差样本：下一层最难点，贴 0；没有就空着 */\n    if (has_neg) {\n        make_features(board, nr, nc, BLACK, x);\n        for (j = 0; j < FEATURE_N; j++) out << x[j] << \" \";\n        out << 0 << \"\\n\";\n    }\n    out.close();                    // 关闭文件\n    cout << (n_pos + has_neg) << \" rows written\" << endl;\n    return 0;\n}",
+        "note": "这段程序先用老师函数找出这一层的好点，再写 3 条样本。"
       },
       {
-        "t": "准备输入和权重",
-        "code": "    double x[4] = {0.8, 1.0, 0.2, 0.5};       // 4 个输入（示例用 4 个）\n    double w[4] = {0.30, -0.20, 0.10, 0.40};  // 4 个输入各自的权重\n    double b = -0.10, z = b, out;              // b 是偏置，z 是加权和，out 是输出",
-        "note": "输入、权重、偏置都是带小数的数。"
+        "t": "老师先找出这一层的好点",
+        "code": "    n_top = heuristic_top_tier_moves(board, BLACK, top_r, top_c, &tier);\n    if (n_top < 1) {                // 没有候选点\n        cout << \"no candidate\" << endl;\n        return 1;\n    }\n    n_pos = heuristic_tier_top_moves(board, BLACK, tier, pos_r, pos_c, 2);\n    /* 第二步：从下一层找 1 个最难点当负样本 */",
+        "note": "先找最高层；这一层最多取 2 个好点。"
       },
       {
-        "t": "加权和",
-        "code": "    for (i = 0; i < 4; i++)         // 循环 4 次\n        z += x[i] * w[i];           // 每个输入乘权重，累加到 z",
-        "note": "循环把每个输入乘权重，累加到 <code>z</code>。"
+        "t": "打开数据文件",
+        "code": "    ofstream out(\"data/three_rows.txt\"); // 打开文件\n    if (!out) {                     // 打不开就报错\n        cout << \"file open error\" << endl;\n        return 1;\n    }\n    out << (n_pos + has_neg) << \"\\n\"; // 第一行：一共几条\n    out << fixed << setprecision(4); // 特征保留 4 位小数\n\n    /* 好样本：这一层最多 2 个，每个都贴 1 */",
+        "note": "打开文件，第一行写总条数。",
+        "tip": "<code>data</code> 文件夹要提前存在。"
       },
       {
-        "t": "按 sigmoid 开关",
-        "code": "    out = sigmoid(z);               // 把加权和 z 压到 0~1，得到输出",
-        "note": "最后用 <code>sigmoid</code> 把 <code>z</code> 压到 0~1。",
-        "tip": "sigmoid 函数写在程序最上面，用了 math.h 里的 exp()。"
+        "t": "两条好 + 一条差，一共三行",
+        "code": "    for (i = 0; i < n_pos; i++) {\n        make_features(board, pos_r[i], pos_c[i], BLACK, x);\n        for (j = 0; j < FEATURE_N; j++) out << x[j] << \" \";\n        out << 1 << \"\\n\";\n    }\n    /* 差样本：下一层最难点，贴 0；没有就空着 */\n    if (has_neg) {\n        make_features(board, nr, nc, BLACK, x);\n        for (j = 0; j < FEATURE_N; j++) out << x[j] << \" \";\n        out << 0 << \"\\n\";\n    }\n    out.close();                    // 关闭文件\n    cout << (n_pos + has_neg) << \" rows written\" << endl;",
+        "note": "最多 2 条好（标签 1）+ 1 条差（标签 0），同一个盘面最多 3 行。",
+        "tip": "第 1~4 层的差点是下一层最难点；普通局面才随机。"
       }
     ]
   },
   "tf": [
     {
-      "q": "神经元的第一步是把每个输入乘上对应的权重。",
+      "q": "这门课的训练数据由规则算法自动对局生成。",
       "a": true,
-      "why": "加权和就是“输入 × 权重”再相加。"
+      "why": "规则算法会选点、会打分，正好用来当数据生成器。"
     },
     {
-      "q": "权重的绝对值越大，这个输入对结果的影响通常越大。",
+      "q": "每个局面至少有一条标签 1 和一条标签 0 的样本。",
       "a": true,
-      "why": "权重绝对值大，输入变化时结果变化更大。"
+      "why": "正样本来自最高层，负样本来自低一层；普通局面也是一正一负。"
     },
     {
-      "q": "偏置 b 必须乘在某个输入上。",
+      "q": "数据文件第一行写样本数量，读程序时可以不读它。",
       "a": false,
-      "why": "偏置是直接加上的常数，不乘任何输入。"
+      "why": "必须先读数量，后面才知道要循环多少次。"
     },
     {
-      "q": "sigmoid 的输出范围是 0~1。",
+      "q": "<code>out &lt;&lt; x[i]</code> 会把数据写进文件，不是屏幕。",
       "a": true,
-      "why": "sigmoid 的定义就是 1/(1+e^-z)，结果在 0 到 1 之间。"
+      "why": "out 是文件流，<< 写到文件里。"
     },
     {
-      "q": "一个神经元就能完成整个 16→12→1 网络的工作。",
+      "q": "一条样本的 16 个特征和标签之间，应该用换行隔开。",
       "a": false,
-      "why": "一个神经元只输出一个数，需要多个神经元组合。"
+      "why": "16 个特征和标签在同一行，用空格隔开；行尾才换行。"
     },
     {
-      "q": "隐藏层的 12 个神经元看的是同一组 16 个输入。",
+      "q": "改变随机种子，可以让生成的数据更多样。",
       "a": true,
-      "why": "它们各自有不同权重，但输入来自同一层。"
+      "why": "不同种子会走出不同棋局，数据也不一样。"
     }
   ],
   "mc": [
     {
-      "q": "一个输入 x=0，权重 w=5，它对加权和的贡献是多少？",
+      "q": "你写数据文件时，每打印完一条样本，最后忘了写 <code>\\n</code>，会发生什么？",
       "opts": [
-        "0",
-        "5",
-        "-5"
-      ],
-      "a": 0,
-      "why": "0 × 5 = 0，输入为 0 就不贡献。"
-    },
-    {
-      "q": "某个输入的权重是 -0.8，这说明什么？",
-      "opts": [
-        "这个输入完全不重要",
-        "输入越大，总分越往下拉",
-        "偏置会变大"
+        "程序会编译失败",
+        "所有样本会挤在同一行",
+        "标签会自动变成 1"
       ],
       "a": 1,
-      "why": "负权重表示反对方向，输入越大，贡献越负。"
+      "why": "没有换行，下一条样本还会接在后面。"
     },
     {
-      "q": "如果没有偏置 b，加权和就是 x·w；加上 b 后，神经元会发生什么变化？",
+      "q": "同一个局面，最多能产生几条样本？",
       "opts": [
-        "sigmoid 会变成直线",
-        "输入数量会变化",
-        "整体更容易或更不容易被激活"
+        "1 条",
+        "2 条",
+        "最多 3 条：2 条好 + 1 条差"
       ],
       "a": 2,
-      "why": "b 改变激活的“门槛”。"
+      "why": "第 1~4 层这一层最多取 2 个好点贴 1，再挑 1 个低层最难点贴 0；普通局面是 1 好 + 1 差 = 2 条。"
     },
     {
-      "q": "z=0 时，sigmoid(z) 等于多少？",
+      "q": "一条样本里有 16 个特征、1 个标签，写进文件时应该怎么排？",
       "opts": [
-        "0.5",
-        "0",
-        "1"
+        "16 个特征和标签放在同一行",
+        "16 个特征一行，标签另起一行",
+        "只写标签"
       ],
       "a": 0,
-      "why": "1/(1+e^0)=1/2=0.5。"
+      "why": "一行一条样本，标签放在行尾。"
     },
     {
-      "q": "一个隐藏神经元有 16 个输入，它输出的是什么？",
+      "q": "如果数据文件第一行不是数量，读取程序会怎样？",
       "opts": [
-        "16 个数",
-        "1 个 0~1 的数",
-        "棋盘"
+        "照样能正确读取",
+        "可能把第一条特征当成数量读，整个读错",
+        "自动跳过去"
       ],
       "a": 1,
-      "why": "一个神经元把所有输入合成一个输出。"
+      "why": "读取格式必须先约定好，第一行读错后面全乱。"
     },
     {
-      "q": "为什么隐藏层要有多个神经元，而不是只有一个？",
+      "q": "为什么生成完数据后还要保存文件，不直接一直留在内存里？",
       "opts": [
-        "为了让棋盘变大",
-        "因为 C/C++ 不支持一个神经元",
-        "为了能表示更多种不同的特征组合"
+        "保存后数据会自动变多",
+        "内存里不能存数组",
+        "文件可以长期保存，训练和检查都能用"
       ],
       "a": 2,
-      "why": "多个神经元有不同的权重，可以同时关注不同棋型。"
+      "why": "文件是持久保存的数据，训练程序可以反复读取。"
+    },
+    {
+      "q": "为什么要挑低一层最难的点当负样本？",
+      "opts": [
+        "让两类都有，而且专门教“第 1 名为什么比第 2 名好”",
+        "让标签全部变成 1",
+        "让棋盘变小"
+      ],
+      "a": 0,
+      "why": "只随机抽负点，网络学不到优先级；挑低一层最像的点，才是在教对比。"
     }
   ],
   "fill": [
     {
-      "ask": "加权和：输入乘权重",
-      "code": "z += x[i] * ____;",
+      "ask": "以写入方式打开数据文件",
+      "code": "____ out(\"data/three_rows.txt\");",
       "answers": [
-        "w[i]"
+        "ofstream"
       ],
-      "hint": "第 i 个权重"
+      "hint": "输出文件流"
     },
     {
-      "ask": "先放入偏置",
-      "code": "double b = -0.10, z = ____, out;",
-      "answers": [
-        "b"
-      ],
-      "hint": "z 从偏置开始"
-    },
-    {
-      "ask": "计算 sigmoid",
-      "code": "out = ____(z);",
-      "answers": [
-        "sigmoid"
-      ],
-      "hint": "激活函数名"
-    },
-    {
-      "ask": "输入一共有 4 个",
-      "code": "for (i = 0; i < ____; i++)",
+      "ask": "设置保留 4 位小数",
+      "code": "out << fixed << setprecision(____);",
       "answers": [
         "4"
       ],
-      "hint": "这个示例有 4 个输入"
+      "hint": "保留几位小数"
     },
     {
-      "ask": "输出保留 3 位小数",
-      "code": "cout << \"out = \" << ____ << endl;",
+      "ask": "遍历 16 个特征",
+      "code": "for (i = 0; i < ____; i++)",
       "answers": [
-        "out"
+        "FEATURE_N",
+        "16"
       ],
-      "hint": "打印神经元输出"
+      "hint": "特征数量常量"
     },
     {
-      "ask": "sigmoid 里用哪个数学函数",
-      "code": "return 1.0 / (1.0 + ____(-z));",
+      "ask": "关闭文件",
+      "code": "out.____();",
       "answers": [
-        "exp"
+        "close"
       ],
-      "hint": "自然指数函数"
+      "hint": "关闭文件的函数"
+    },
+    {
+      "ask": "规则算法选中的标签为",
+      "code": "out << ____ << endl;",
+      "answers": [
+        "1"
+      ],
+      "hint": "最好的一步"
+    },
+    {
+      "ask": "计算第二条样本的 16 个特征",
+      "code": "make_features(board, 7, 8, BLACK, ____);",
+      "answers": [
+        "x"
+      ],
+      "hint": "输出数组叫 x"
     }
   ],
   "program": {
-    "title": "一个神经元：4 个输入 → 加权和 → sigmoid",
-    "note": "左边用 (7,8) 的特征前 4 个做例子；右侧用训练好的第 1 号隐藏神经元演示。",
-    "scene": "neuron",
-    "code": "#include <iostream>                 // 使用 cout，需要这个头文件\n#include <iomanip>                  // 使用 fixed、setprecision\n#include <cmath>                    // 使用 exp，需要这个头文件\n\nusing namespace std;                // 直接写 cout、setprecision\n\ndouble sigmoid(double z)            // sigmoid 函数：把任意数压到 0~1 之间\n{\n    return 1.0 / (1.0 + exp(-z));   // sigmoid 的数学公式\n}\n\nint main(void)                      // 主函数：算一个神经元\n{\n    double x[4] = {0.8, 1.0, 0.2, 0.5};       // 4 个输入（示例用 4 个）\n    double w[4] = {0.30, -0.20, 0.10, 0.40};  // 4 个输入各自的权重\n    double b = -0.10, z = b, out;              // b 是偏置，z 是加权和，out 是输出\n    int i;                          // 循环变量\n\n    for (i = 0; i < 4; i++)         // 循环 4 次\n        z += x[i] * w[i];           // 每个输入乘权重，累加到 z\n\n    out = sigmoid(z);               // 把加权和 z 压到 0~1，得到输出\n    cout << fixed << setprecision(3); // 后面的小数都保留 3 位\n    cout << \"z   = \" << z << endl;   // 打印加权和\n    cout << \"out = \" << out << endl; // 打印神经元的输出\n    return 0;                       // 程序正常结束\n}"
+    "title": "把三条样本写进 data/three_rows.txt",
+    "note": "左侧示例：同一个标准局面，最多 2 条好样本 + 1 条差样本；右侧演示完整生成器一遍又一遍下棋、收集样本、最后得到 6197 条数据。",
+    "scene": "dataset",
+    "code": "#include <iostream>                 // 使用 cout，需要这个头文件\n#include <fstream>                  // 使用 ofstream，需要这个头文件\n#include <iomanip>                  // 使用 fixed、setprecision，需要这个头文件\n#include \"gomoku.h\"                 // 使用棋盘、落子、规则老师函数\n#include \"features.h\"               // 使用 make_features 和 FEATURE_N\n\nusing namespace std;                // 直接写 cout、ofstream、setprecision\n\nint main(void)                      // 主函数：一个盘面写 2~3 条样本\n{\n    int board[SIZE][SIZE];          // 15×15 的棋盘\n    double x[FEATURE_N];            // 暂存 16 个特征\n    int top_r[225], top_c[225], tier, n_top; // 最高层、最高层的点\n    int pos_r[2], pos_c[2], n_pos, i, j; // 这一层最多取 2 个好点\n    int nr, nc, nt, has_neg;        // 下一层最难点、有没有负样本\n\n    clear_board(board);             // 先把棋盘清空\n    drop_stone(board, 7, 5, BLACK); // X 放在 (7,5)\n    drop_stone(board, 7, 6, BLACK); // X 放在 (7,6)\n    drop_stone(board, 7, 7, BLACK); // X 放在 (7,7)\n    drop_stone(board, 6, 6, WHITE); // O 放在 (6,6)\n    drop_stone(board, 8, 6, WHITE); // O 放在 (8,6)\n\n    /* 第一步：找这一盘的最高层，再取这一层最多 2 个好点 */\n    n_top = heuristic_top_tier_moves(board, BLACK, top_r, top_c, &tier);\n    if (n_top < 1) {                // 没有候选点\n        cout << \"no candidate\" << endl;\n        return 1;\n    }\n    n_pos = heuristic_tier_top_moves(board, BLACK, tier, pos_r, pos_c, 2);\n    /* 第二步：从下一层找 1 个最难点当负样本 */\n    has_neg = heuristic_best_below_tier(board, BLACK, tier, &nr, &nc, &nt);\n\n    ofstream out(\"data/three_rows.txt\"); // 打开文件\n    if (!out) {                     // 打不开就报错\n        cout << \"file open error\" << endl;\n        return 1;\n    }\n    out << (n_pos + has_neg) << \"\\n\"; // 第一行：一共几条\n    out << fixed << setprecision(4); // 特征保留 4 位小数\n\n    /* 好样本：这一层最多 2 个，每个都贴 1 */\n    for (i = 0; i < n_pos; i++) {\n        make_features(board, pos_r[i], pos_c[i], BLACK, x);\n        for (j = 0; j < FEATURE_N; j++) out << x[j] << \" \";\n        out << 1 << \"\\n\";\n    }\n    /* 差样本：下一层最难点，贴 0；没有就空着 */\n    if (has_neg) {\n        make_features(board, nr, nc, BLACK, x);\n        for (j = 0; j < FEATURE_N; j++) out << x[j] << \" \";\n        out << 0 << \"\\n\";\n    }\n    out.close();                    // 关闭文件\n    cout << (n_pos + has_neg) << \" rows written\" << endl;\n    return 0;\n}"
   }
 };
 })();

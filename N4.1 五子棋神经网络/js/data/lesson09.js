@@ -1,258 +1,269 @@
-/* 第 9 课 · 16 个特征慢镜头：从棋盘数到数字 — 功能主线版 */
+/* 第 9 课 · 电脑自己下一整盘 — 功能主线版 */
 (function () {
   window.LESSON_09 = {
   "id": "L09",
   "no": "第 9 课",
-  "title": "16 个特征慢镜头：从棋盘数到数字",
-  "desc": "四个方向 × 四个数",
-  "animal": "otter",
+  "title": "电脑自己下一整盘",
+  "desc": "自动对局 / 棋谱 / 随机种子",
+  "animal": "owl",
   "teach": {
     "pages": [
       {
-        "t": "照片上的16个格子怎么排",
+        "t": "两个老师轮流下",
         "p": [
-          "照片分四行，每行四个数。",
-          "第一行是横，第二行是竖，后两行是两条斜线。",
-          "每行固定顺序：我方连子、我方活口、对方连子、对方活口。"
+          "一个拿黑棋，一个拿白棋，都调用同一个规则老师。",
+          "每走一步，打印“第几手、什么颜色、下在哪”，这就是棋谱。",
+          "一局结束，清空棋盘，可以再下一局。"
         ],
-        "demo": "<svg viewBox=\"0 0 320 112\">\n            <g font-size=\"11\" font-weight=\"900\" fill=\"#5d7361\">\n              <rect x=\"14\" y=\"18\" width=\"68\" height=\"66\" rx=\"11\" fill=\"#e7f2ff\" stroke=\"#b8d7f5\" stroke-width=\"2\"/><text x=\"48\" y=\"44\" text-anchor=\"middle\" fill=\"#1b5e9e\">横</text><text x=\"48\" y=\"64\" text-anchor=\"middle\">4 个数</text>\n              <rect x=\"86\" y=\"18\" width=\"68\" height=\"66\" rx=\"11\" fill=\"#e7f2ff\" stroke=\"#b8d7f5\" stroke-width=\"2\"/><text x=\"120\" y=\"44\" text-anchor=\"middle\" fill=\"#1b5e9e\">竖</text><text x=\"120\" y=\"64\" text-anchor=\"middle\">4 个数</text>\n              <rect x=\"158\" y=\"18\" width=\"68\" height=\"66\" rx=\"11\" fill=\"#e7f2ff\" stroke=\"#b8d7f5\" stroke-width=\"2\"/><text x=\"192\" y=\"44\" text-anchor=\"middle\" fill=\"#1b5e9e\">撇</text><text x=\"192\" y=\"64\" text-anchor=\"middle\">4 个数</text>\n              <rect x=\"230\" y=\"18\" width=\"68\" height=\"66\" rx=\"11\" fill=\"#e7f2ff\" stroke=\"#b8d7f5\" stroke-width=\"2\"/><text x=\"264\" y=\"44\" text-anchor=\"middle\" fill=\"#1b5e9e\">捺</text><text x=\"264\" y=\"64\" text-anchor=\"middle\">4 个数</text>\n            </g>\n            <text x=\"160\" y=\"102\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"800\" fill=\"#78907c\">4 × 4 = 16</text>\n          </svg>",
-        "note": "横 0~3，竖 4~7，斜线 8~11，另一条斜线 12~15。",
-        "tip": "看到 x[7]，就知道是竖方向的对方活口。",
+        "note": "同样的规则老师下一整盘，就是自己和自己下。",
+        "tip": "自己下出来的棋局，就是后面出题的原材料。",
         "board": "main"
       },
       {
-        "t": "横方向：X连成四颗",
+        "t": "一局什么时候结束",
         "p": [
-          "候选点(7,8)假装放X：左边有三颗X，加自己就是四颗，两头都空。",
-          "所以填 4/5=0.8、2/2=1.0。",
-          "换成O：左边被X挡住，只能填 1/5=0.2、1/2=0.5。",
-          "像同一扇门，自己走和对手走，看到的阻力不一样。"
+          "每落一颗棋，检查有没有人连五。",
+          "有人连五，马上记录赢家，结束这一局。",
+          "如果下到 225 手还没人赢，棋盘满了，就是平局。"
         ],
-        "note": "横方向：X 四连、两头空；O 被挡住。",
-        "tip": "同一格、同一方向，换成O来下，照片完全变样。",
+        "note": "判赢要放在落子之后、换人之前。",
+        "tip": "顺序错了，会把赢家记成下一个人。",
+        "board": "five"
+      },
+      {
+        "t": "棋谱记什么",
+        "p": [
+          "至少记：手数、谁下的、行、列。",
+          "本课先把走法记下来；后面出题时，再加当时的棋盘、候选点、16 个特征和标签。",
+          "棋谱不只是给人看，它是后面数据的原材料。"
+        ],
+        "demo": "<svg viewBox=\"0 0 320 104\">\n            <rect x=\"22\" y=\"14\" width=\"276\" height=\"76\" rx=\"12\" fill=\"#f7fbf4\" stroke=\"#cfe3c6\" stroke-width=\"2\"/>\n            <text x=\"40\" y=\"40\" font-size=\"12\" font-family=\"Consolas,monospace\" fill=\"#2f5d24\">1. X (7,7)</text>\n            <text x=\"112\" y=\"40\" font-size=\"12\" font-family=\"Consolas,monospace\" fill=\"#2f5d24\">2. O (7,8)</text>\n            <text x=\"184\" y=\"40\" font-size=\"12\" font-family=\"Consolas,monospace\" fill=\"#2f5d24\">3. X (8,8)</text>\n            <text x=\"40\" y=\"70\" font-size=\"11\" font-weight=\"800\" fill=\"#78907c\">手数. 颜色 (行,列)</text>\n          </svg>",
+        "note": "一行一手，简单清楚。",
+        "tip": "先记走法，再记题面。",
         "board": "main"
       },
       {
-        "t": "竖方向：上下都空",
+        "t": "加一点随机，棋局才有变化",
         "p": [
-          "X或O放在这里，上下都空。",
-          "连子只有自己1颗，活口2个，所以填 0.2、1.0。",
-          "像一条空走廊，两边都不挡路。"
+          "如果每次都选最高分，棋局会非常固定，数据也很单调。",
+          "给分数加一点随机噪声，让老师在差不多的点里偶尔换一个。",
+          "用 <code>srand(种子)</code> 固定随机种子，结果又能复现。"
         ],
-        "note": "竖方向：双方都只有1颗、2个活口。",
-        "tip": "数的是候选点所在的这条线，不是整盘棋。",
+        "demo": "<svg viewBox=\"0 0 320 98\">\n            <rect x=\"20\" y=\"20\" width=\"280\" height=\"58\" rx=\"12\" fill=\"#fff8dc\" stroke=\"#f0c93c\" stroke-width=\"2\"/>\n            <text x=\"160\" y=\"45\" text-anchor=\"middle\" font-size=\"13\" font-family=\"Consolas,monospace\" fill=\"#8a6a00\">score = score_point(...) + rand() % 26;</text>\n            <text x=\"160\" y=\"66\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"800\" fill=\"#a8861b\">同样的局面，也会走出不同的棋</text>\n          </svg>",
+        "note": "噪声让棋局有变化，种子让结果能重复。",
+        "tip": "随机不是乱来，是在差不多的棋里换着选。",
         "board": "main"
       },
       {
-        "t": "两条斜线：也空",
+        "t": "把棋谱存到文件里",
         "p": [
-          "两条斜线旁边都空。",
-          "不管假设X还是O，都是1颗、2个活口。",
-          "填出来的数都是 0.2、1.0。"
+          "用 <code>ofstream</code> 打开文件，一行一行写进去。",
+          "写完调用 <code>close()</code>，把数据真正保存好。",
+          "文本文件双击就能看，检查数据对不对也方便。"
         ],
-        "note": "两条斜线在这里情况一样。",
-        "tip": "四行都看完，照片才完整。",
+        "note": "文件就是一行一行的文本。",
+        "tip": "写完记得关文件。",
         "board": "main"
       },
       {
-        "t": "把16个数排成一张卡",
+        "t": "为什么让电脑自己下",
         "p": [
-          "横：0.8、1.0、0.2、0.5；竖和两条斜线：都是0.2、1.0、0.2、1.0。",
-          "这16个数排成一行，就是学生看到的题面。",
-          "先按四格一组读，就能看出四个方向。"
+          "真人下很多盘要花时间，还会累、会走神。",
+          "电脑可以一口气下很多盘，速度稳定，还不会漏记。",
+          "规则老师也有局限，所以它的棋谱只是“模仿教材”，不是绝对正确。"
         ],
-        "note": "四个一组，读照片；十六个数，就是一道题。",
-        "tip": "看到一串小数，先分组，再看每个方向。",
-        "board": "main"
-      },
-      {
-        "t": "为什么不拍整张棋盘",
-        "p": [
-          "整盘棋也能拍，但入门先拍局部。",
-          "16格照片更小、更聚焦，学生容易先学会看棋形。",
-          "以后可以用卷积看整盘棋；这是取舍，不是唯一答案。"
-        ],
-        "tip": "照片不是越小越好，而是先够用。",
-        "note": "先用局部照片，让学生先学会看棋形。",
+        "tip": "数据是造出来的，造数据的老师要稳定。",
+        "note": "自动下棋，是为了大量出题。",
         "board": "main"
       }
     ]
   },
   "walk": {
-    "lead": "这段程序把候选点 (7,8) 的 16 个特征按四个方向打印出来。",
+    "lead": "这段程序从黑棋下中心开始，两个规则老师轮流下，直到有人赢或棋盘满。",
     "steps": [
       {
         "t": "先看整段程序",
-        "code": "#include <iostream>                 // 使用 cout，需要这个头文件\n#include <iomanip>                  // 使用 fixed、setprecision\n#include \"features.h\"               // 使用 make_features 和 FEATURE_N\n\nusing namespace std;                // 直接写 cout、setprecision\n\nint main(void)                      // 主函数：把一个候选点变成 16 个数\n{\n    int board[SIZE][SIZE];          // 15×15 的棋盘\n    double x[FEATURE_N];            // 用来装 16 个特征\n\n    clear_board(board);             // 先把棋盘清空\n    drop_stone(board, 7, 5, BLACK); // X 放在 (7,5)\n    drop_stone(board, 7, 6, BLACK); // X 放在 (7,6)\n    drop_stone(board, 7, 7, BLACK); // X 放在 (7,7)\n    drop_stone(board, 6, 6, WHITE); // O 放在 (6,6)\n    drop_stone(board, 8, 6, WHITE); // O 放在 (8,6)\n\n    make_features(board, 7, 8, BLACK, x); // 假设 X 在 (7,8) 落子，算 16 个特征\n\n    cout << fixed << setprecision(1); // 后面的小数都保留 1 位\n    cout << \"横: \" << x[0] << \" \" << x[1] << \" \" << x[2] << \" \" << x[3] << endl;   // 横方向的 4 个数\n    cout << \"竖: \" << x[4] << \" \" << x[5] << \" \" << x[6] << \" \" << x[7] << endl;   // 竖方向的 4 个数\n    cout << \"撇: \" << x[8] << \" \" << x[9] << \" \" << x[10] << \" \" << x[11] << endl; // 撇方向的 4 个数\n    cout << \"捺: \" << x[12] << \" \" << x[13] << \" \" << x[14] << \" \" << x[15] << endl; // 捺方向的 4 个数\n    return 0;                       // 程序正常结束\n}",
-        "note": "这段程序把候选点 (7,8) 的 16 个特征按四个方向打印出来。"
+        "code": "#include <iostream>                 // 使用 cout，需要这个头文件\n#include <iomanip>                  // 使用 setw，让棋谱对齐\n#include <cstdlib>                  // 使用 srand，需要这个头文件\n#include \"gomoku.h\"                 // 使用棋盘和规则算法的函数\n\nusing namespace std;                // 直接写 cout、setw\n\nint main(void)                      // 主函数：让两个规则算法自己下一盘\n{\n    int board[SIZE][SIZE];          // 15×15 的棋盘数组\n    int player = BLACK, moves = 0;  // player 是当前走棋的人，moves 是已下手数\n    int r, c;                       // 用来接住规则算法选中的坐标\n\n    clear_board(board);             // 先把棋盘清空\n    srand(20250301);                // 固定随机种子，方便重复实验\n\n    /* 黑棋先下天元 */\n    drop_stone(board, 7, 7, BLACK); // 第 7 行第 7 列放黑棋\n    moves++;                        // 手数变成 1\n\n    while (moves < SIZE * SIZE) {   // 棋盘没下满就继续\n        player = 3 - player;        // 换人：1 变 2，2 变 1\n        heuristic_move(board, player, &r, &c); // 规则算法选一个点\n        if (!drop_stone(board, r, c, player)) break; // 落子失败就结束\n        moves++;                    // 手数加 1\n        cout << setw(2) << moves << \". \" // 打印第几手\n             << (player == BLACK ? 'X' : 'O') // 打印颜色\n             << \" (\" << r << \",\" << c << \")\" << endl; // 打印坐标\n        if (check_win(board, r, c, player)) { // 判断刚下的这一手有没有赢\n            cout << (player == BLACK ? 'X' : 'O') // 打印赢家\n                 << \" wins in \" << moves << \" moves\" << endl; // 打印总手数\n            break;                  // 有人赢了，跳出循环\n        }\n    }\n    print_board(board);             // 最后把棋盘打印出来\n    return 0;                       // 程序正常结束\n}",
+        "note": "这段程序让两个规则老师轮流下一整盘。"
       },
       {
-        "t": "准备棋盘和输出数组",
-        "code": "    int board[SIZE][SIZE];          // 15×15 的棋盘\n    double x[FEATURE_N];            // 用来装 16 个特征",
-        "note": "先摆棋盘，再准备一个长度为 16 的输出数组。",
-        "tip": "特征一定是小数，所以用 <code>double</code>。"
+        "t": "黑棋先占天元",
+        "code": "    drop_stone(board, 7, 7, BLACK); // 第 7 行第 7 列放黑棋\n    moves++;                        // 手数变成 1",
+        "note": "黑棋先占中心，然后轮到白棋。"
       },
       {
-        "t": "算这一个候选点",
-        "code": "    make_features(board, 7, 8, BLACK, x); // 假设 X 在 (7,8) 落子，算 16 个特征",
-        "note": "<code>make_features</code> 一次算完四个方向。"
+        "t": "主循环：换人、选点、落子",
+        "code": "        player = 3 - player;        // 换人：1 变 2，2 变 1\n        heuristic_move(board, player, &r, &c); // 规则算法选一个点\n        if (!drop_stone(board, r, c, player)) break; // 落子失败就结束\n        moves++;                    // 手数加 1",
+        "note": "每一步：换人 → 选点 → 落子 → 打印。",
+        "tip": "换人写在落子之前，输出里的 player 才是当前走棋的人。"
       },
       {
-        "t": "按方向打印四行",
-        "code": "    cout << fixed << setprecision(1); // 后面的小数都保留 1 位\n    cout << \"横: \" << x[0] << \" \" << x[1] << \" \" << x[2] << \" \" << x[3] << endl;   // 横方向的 4 个数\n    cout << \"竖: \" << x[4] << \" \" << x[5] << \" \" << x[6] << \" \" << x[7] << endl;   // 竖方向的 4 个数\n    cout << \"撇: \" << x[8] << \" \" << x[9] << \" \" << x[10] << \" \" << x[11] << endl; // 撇方向的 4 个数\n    cout << \"捺: \" << x[12] << \" \" << x[13] << \" \" << x[14] << \" \" << x[15] << endl; // 捺方向的 4 个数",
-        "note": "四行正好 16 个数，每行是“我方连子、我方活口、对方连子、对方活口”。"
+        "t": "判赢并记录赢家",
+        "code": "        if (check_win(board, r, c, player)) { // 判断刚下的这一手有没有赢\n            cout << (player == BLACK ? 'X' : 'O') // 打印赢家\n                 << \" wins in \" << moves << \" moves\" << endl; // 打印总手数\n            break;                  // 有人赢了，跳出循环\n        }",
+        "note": "有人连五就跳出；没人连五，棋盘满了也算结束。",
+        "tip": "别把判赢放到换人之后，否则会记错颜色。"
       }
     ]
   },
   "tf": [
     {
-      "q": "一个候选点的 16 个特征，来自 4 个方向，每个方向 4 个数。",
+      "q": "两个规则算法可以交替使用同一个 <code>heuristic_move</code> 函数。",
       "a": true,
-      "why": "4 × 4 = 16。"
+      "why": "函数只是根据当前玩家选点，黑棋、白棋都能调用。"
     },
     {
-      "q": "横方向的四个数，顺序是：我方连子、我方活口、对方连子、对方活口。",
-      "a": true,
-      "why": "这是本课程固定的顺序。"
-    },
-    {
-      "q": "候选点 (7,8) 横方向，假设 O 落在这里时，O 的连子数是 4。",
+      "q": "自动对局时，应该在换人之后再检查上一手有没有赢。",
       "a": false,
-      "why": "O 在横方向左边被 X 挡住，只连 1 颗。"
+      "why": "应该在落子之后、换人之前检查，否则会把赢家弄错。"
     },
     {
-      "q": "x[7] 表示竖方向的“对方活口数”。",
+      "q": "给评分加一点随机噪声，可以让生成的棋局更多样。",
       "a": true,
-      "why": "竖方向是 4~7，第四个数是对方活口。"
+      "why": "在分数接近的候选点里换着选，棋局就不会千篇一律。"
     },
     {
-      "q": "连子数除以 5、活口数除以 2，是为了把特征归一化到 0~1。",
+      "q": "<code>srand(20250301)</code> 的作用是让随机数每次运行都一样。",
       "a": true,
-      "why": "归一化让输入大小整齐。"
+      "why": "固定种子后，随机数序列可复现，方便检查结果。"
     },
     {
-      "q": "16 个特征能完整保留棋盘上所有 225 个格子的信息。",
+      "q": "文件写完后调用 <code>out.close()</code> 可以把数据真正写出去。",
+      "a": true,
+      "why": "close 会刷新缓冲区并关闭文件。"
+    },
+    {
+      "q": "规则算法下出来的棋谱，质量一定比所有人类棋谱都高。",
       "a": false,
-      "why": "它只保留候选点四个方向的局部信息，远处信息被丢掉了。"
+      "why": "规则算法只看一步，有局限；它的棋谱适合当入门训练数据，不是绝对正确。"
     }
   ],
   "mc": [
     {
-      "q": "x[0]~x[3] 对应哪个方向？",
+      "q": "黑棋刚下完第 15 手，程序接下来第一件事最合理的是？",
       "opts": [
-        "竖",
-        "横",
-        "撇"
+        "马上让白棋走",
+        "先检查黑棋这一手有没有赢，再换白棋",
+        "清空棋盘"
       ],
       "a": 1,
-      "why": "0~3 是横方向。"
+      "why": "先判赢，再换人，否则可能漏掉胜负。"
     },
     {
-      "q": "x[6] 和 x[7] 属于竖方向的哪两个数？",
+      "q": "想让自动对局每次生成的棋谱不完全一样，可以怎么做？",
       "opts": [
-        "我方连子、我方活口",
-        "我方活口、对方活口",
-        "对方连子、对方活口"
+        "把棋盘改成 20×20",
+        "删掉判赢函数",
+        "给评分加一点随机噪声，并更换随机种子"
       ],
       "a": 2,
-      "why": "每个方向四个数依次是：我连、我活、对连、对活。"
+      "why": "随机噪声 + 变化的种子能让棋局有差异。"
     },
     {
-      "q": "候选点 (7,8) 横方向，假设 X 落子时，X 的活口为什么是 2？",
+      "q": "一局棋走满了 225 手，一直没有出现五连，应该判什么？",
       "opts": [
-        "因为左右两端 (7,4)、(7,9) 都是空的",
-        "因为 X 连了 4 颗",
-        "因为棋盘很大"
+        "平局",
+        "白棋赢",
+        "黑棋赢"
       ],
       "a": 0,
-      "why": "两端的下一格都是空位，所以有两个活口。"
+      "why": "棋盘满了且没人连成五子，就是平局。"
     },
     {
-      "q": "把连子数 4 归一化，得到多少？",
+      "q": "为什么循环里要用 <code>3 - player</code> 来换人？",
       "opts": [
-        "0.4",
-        "0.8",
-        "4.0"
+        "它会随机换人",
+        "1 和 2 会互相切换，代码更短",
+        "它会把棋盘清空"
       ],
       "a": 1,
-      "why": "4/5 = 0.8。"
+      "why": "1 表示黑棋、2 表示白棋，3-1=2、3-2=1，正好轮流。"
     },
     {
-      "q": "为什么 O 在 (7,8) 的横方向活口只有 1 个？",
+      "q": "下面哪一项不是自动对局必须记录的内容？",
       "opts": [
-        "O 没有落子",
-        "右边是棋盘边界",
-        "左边是 X，右边是空"
+        "手数",
+        "落子坐标",
+        "玩家今天的心情"
       ],
       "a": 2,
-      "why": "左端被 X 挡住，只有右端是空位。"
+      "why": "棋谱记录和棋局有关的数据，心情不影响棋局。"
     },
     {
-      "q": "竖方向的四个特征，在这个例子里是多少？",
+      "q": "规则算法自动生成的棋谱，最大的用途是什么？",
       "opts": [
-        "0.2 1.0 0.2 1.0",
-        "0.8 1.0 0.2 0.5",
-        "0.2 1.0 0.8 1.0"
+        "给神经网络当训练数据",
+        "直接拿去参加世界比赛",
+        "代替五子棋规则"
       ],
       "a": 0,
-      "why": "X、O 在竖方向都只有 1 颗、2 个活口。"
+      "why": "它的主要价值是产生大量带标签的数据，供后面训练网络。"
     }
   ],
   "fill": [
     {
-      "ask": "横方向我方连子数归一化",
-      "code": "x[0] = mine / ____.0;",
+      "ask": "黑棋先下天元",
+      "code": "drop_stone(board, 7, ____, BLACK);",
       "answers": [
-        "5"
+        "7"
       ],
-      "hint": "最多 5 颗"
+      "hint": "天元列号是 7"
     },
     {
-      "ask": "横方向我方活口数归一化",
-      "code": "x[1] = myopen / ____.0;",
+      "ask": "轮流换人",
+      "code": "player = ____ - player;",
       "answers": [
-        "2"
+        "3"
       ],
-      "hint": "最多 2 个活口"
+      "hint": "1 和 2 互相切换"
     },
     {
-      "ask": "竖方向“对方连子”的下标",
-      "code": "x[____]",
+      "ask": "固定随机种子",
+      "code": "srand(____);",
       "answers": [
-        "6"
+        "20250301"
       ],
-      "hint": "竖方向是 4~7，第三个是对方连子"
+      "hint": "课文里用的种子"
     },
     {
-      "ask": "捺方向的起始下标",
-      "code": "x[____]",
+      "ask": "落子后检查是否获胜",
+      "code": "if (check_win(board, r, c, ____)) { break; }",
       "answers": [
-        "12"
+        "player"
       ],
-      "hint": "横 0、竖 4、撇 8、捺 12"
+      "hint": "检查刚走棋的玩家"
     },
     {
-      "ask": "计算 (7,8) 的特征",
-      "code": "make_features(board, 7, 8, ____, x);",
+      "ask": "一局最多下多少手",
+      "code": "while (moves < SIZE * ____) {",
       "answers": [
-        "BLACK"
+        "SIZE",
+        "15"
       ],
-      "hint": "从 X 的角度看"
+      "hint": "棋盘有 SIZE × SIZE 个格子"
     },
     {
-      "ask": "特征总数",
-      "code": "#define FEATURE_N ____",
+      "ask": "文件写完要关掉",
+      "code": "out.____();",
       "answers": [
-        "16"
+        "close"
       ],
-      "hint": "4 × 4"
+      "hint": "文件流的关闭函数"
     }
   ],
   "program": {
-    "title": "把 (7,8) 的 16 个特征按四个方向打印出来",
-    "note": "右侧点任意空位，会看到四个方向各自的连子、活口和这一格完整的 16 个数。",
-    "scene": "features",
-    "code": "#include <iostream>                 // 使用 cout，需要这个头文件\n#include <iomanip>                  // 使用 fixed、setprecision\n#include \"features.h\"               // 使用 make_features 和 FEATURE_N\n\nusing namespace std;                // 直接写 cout、setprecision\n\nint main(void)                      // 主函数：把一个候选点变成 16 个数\n{\n    int board[SIZE][SIZE];          // 15×15 的棋盘\n    double x[FEATURE_N];            // 用来装 16 个特征\n\n    clear_board(board);             // 先把棋盘清空\n    drop_stone(board, 7, 5, BLACK); // X 放在 (7,5)\n    drop_stone(board, 7, 6, BLACK); // X 放在 (7,6)\n    drop_stone(board, 7, 7, BLACK); // X 放在 (7,7)\n    drop_stone(board, 6, 6, WHITE); // O 放在 (6,6)\n    drop_stone(board, 8, 6, WHITE); // O 放在 (8,6)\n\n    make_features(board, 7, 8, BLACK, x); // 假设 X 在 (7,8) 落子，算 16 个特征\n\n    cout << fixed << setprecision(1); // 后面的小数都保留 1 位\n    cout << \"横: \" << x[0] << \" \" << x[1] << \" \" << x[2] << \" \" << x[3] << endl;   // 横方向的 4 个数\n    cout << \"竖: \" << x[4] << \" \" << x[5] << \" \" << x[6] << \" \" << x[7] << endl;   // 竖方向的 4 个数\n    cout << \"撇: \" << x[8] << \" \" << x[9] << \" \" << x[10] << \" \" << x[11] << endl; // 撇方向的 4 个数\n    cout << \"捺: \" << x[12] << \" \" << x[13] << \" \" << x[14] << \" \" << x[15] << endl; // 捺方向的 4 个数\n    return 0;                       // 程序正常结束\n}"
+    "title": "两个规则算法自己下一整盘",
+    "note": "点「运行演示」，看两个规则算法交替落子。棋盘下面会滚动显示棋谱。",
+    "scene": "selfplay",
+    "code": "#include <iostream>                 // 使用 cout，需要这个头文件\n#include <iomanip>                  // 使用 setw，让棋谱对齐\n#include <cstdlib>                  // 使用 srand，需要这个头文件\n#include \"gomoku.h\"                 // 使用棋盘和规则算法的函数\n\nusing namespace std;                // 直接写 cout、setw\n\nint main(void)                      // 主函数：让两个规则算法自己下一盘\n{\n    int board[SIZE][SIZE];          // 15×15 的棋盘数组\n    int player = BLACK, moves = 0;  // player 是当前走棋的人，moves 是已下手数\n    int r, c;                       // 用来接住规则算法选中的坐标\n\n    clear_board(board);             // 先把棋盘清空\n    srand(20250301);                // 固定随机种子，方便重复实验\n\n    /* 黑棋先下天元 */\n    drop_stone(board, 7, 7, BLACK); // 第 7 行第 7 列放黑棋\n    moves++;                        // 手数变成 1\n\n    while (moves < SIZE * SIZE) {   // 棋盘没下满就继续\n        player = 3 - player;        // 换人：1 变 2，2 变 1\n        heuristic_move(board, player, &r, &c); // 规则算法选一个点\n        if (!drop_stone(board, r, c, player)) break; // 落子失败就结束\n        moves++;                    // 手数加 1\n        cout << setw(2) << moves << \". \" // 打印第几手\n             << (player == BLACK ? 'X' : 'O') // 打印颜色\n             << \" (\" << r << \",\" << c << \")\" << endl; // 打印坐标\n        if (check_win(board, r, c, player)) { // 判断刚下的这一手有没有赢\n            cout << (player == BLACK ? 'X' : 'O') // 打印赢家\n                 << \" wins in \" << moves << \" moves\" << endl; // 打印总手数\n            break;                  // 有人赢了，跳出循环\n        }\n    }\n    print_board(board);             // 最后把棋盘打印出来\n    return 0;                       // 程序正常结束\n}"
+  },
+  "play": {
+    "default": "rule_v2",
+    "options": [
+      "rule_v1",
+      "rule_v2"
+    ],
+    "label": "规则老师 v2（硬优先级）",
+    "hint": "两个老师刚下完一整盘；你自己也来试试 v1 和 v2 的差别。"
   }
 };
 })();

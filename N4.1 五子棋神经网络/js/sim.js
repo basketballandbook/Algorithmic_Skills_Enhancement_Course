@@ -115,7 +115,8 @@
     const center = 14 - (Math.abs(r - 7) + Math.abs(c - 7));
     return mine * 3 + theirs * 2 + center;
   }
-  function heuristicMove(b, p) {
+  /* 规则老师 v1：只看软打分，在候选点里挑分数最高的一个 */
+  function heuristicMoveV1(b, p) {
     const a = candidateList(b);
     if (!a.length) return { r: 7, c: 7, score: scorePoint(b, 7, 7, p) };
     let best = null;
@@ -123,6 +124,71 @@
       const s = scorePoint(b, r, c, p);
       if (!best || s > best.score) best = { r: r, c: c, score: s };
     }
+    return best;
+  }
+  /* 同一层里，还是用原来的软打分挑最高 */
+  function pickBestScore(b, p, points) {
+    let best = null;
+    for (const [r, c] of points) {
+      const s = scorePoint(b, r, c, p);
+      if (!best || s > best.score) best = { r: r, c: c, score: s };
+    }
+    return best;
+  }
+  /* 规则老师 v2：先赢、堵四、做活四、堵三，最后才回原软打分 */
+  function heuristicMove(b, p) {
+    let a = listWinningMoves(b, p), m;
+    if (a.length) { m = pickBestScore(b, p, a); m.tier = 1; m.reason = '先赢'; return m; }
+    a = listWinningMoves(b, 3 - p);
+    if (a.length) { m = pickBestScore(b, p, a); m.tier = 2; m.reason = '堵四'; return m; }
+    a = listOpenFourMoves(b, p);
+    if (a.length) { m = pickBestScore(b, p, a); m.tier = 3; m.reason = '做活四'; return m; }
+    a = listOpenFourMoves(b, 3 - p);
+    if (a.length) { m = pickBestScore(b, p, a); m.tier = 4; m.reason = '堵三'; return m; }
+    m = heuristicMoveV1(b, p);
+    m.tier = 5; m.reason = '普通打分';
+    return m;
+  }
+  /* 给每个格子标上它实际属于哪一层；不在前 4 层的都算第 5 层 */
+  function buildTierMap(b, p) {
+    const map = [];
+    for (let r = 0; r < SIZE; r++) {
+      const row = [];
+      for (let c = 0; c < SIZE; c++) row.push(5);
+      map.push(row);
+    }
+    let a = listWinningMoves(b, p);
+    a.forEach(function (q) { map[q[0]][q[1]] = 1; });
+    a = listWinningMoves(b, 3 - p);
+    a.forEach(function (q) { if (map[q[0]][q[1]] === 5) map[q[0]][q[1]] = 2; });
+    a = listOpenFourMoves(b, p);
+    a.forEach(function (q) { if (map[q[0]][q[1]] === 5) map[q[0]][q[1]] = 3; });
+    a = listOpenFourMoves(b, 3 - p);
+    a.forEach(function (q) { if (map[q[0]][q[1]] === 5) map[q[0]][q[1]] = 4; });
+    return map;
+  }
+  /* 当前最高层是哪一层，这一层都有哪些点 */
+  function topTierPoints(b, p) {
+    const map = buildTierMap(b, p);
+    const cand = candidateList(b);
+    let tier = 5;
+    cand.forEach(function (q) { if (map[q[0]][q[1]] < tier) tier = map[q[0]][q[1]]; });
+    const points = cand.filter(function (q) { return map[q[0]][q[1]] === tier; });
+    return { tier: tier, points: points };
+  }
+  /* 比 tier 更低的层里，原软打分最高的一个点 */
+  function bestBelowTier(b, p, tier) {
+    const map = buildTierMap(b, p);
+    const cand = candidateList(b);
+    let bestTier = 6;
+    cand.forEach(function (q) { const t = map[q[0]][q[1]]; if (t > tier && t < bestTier) bestTier = t; });
+    if (bestTier === 6) return null;
+    let best = null;
+    cand.forEach(function (q) {
+      if (map[q[0]][q[1]] !== bestTier) return;
+      const s = scorePoint(b, q[0], q[1], p);
+      if (!best || s > best.score) best = { r: q[0], c: q[1], score: s, tier: bestTier };
+    });
     return best;
   }
   function noisyMove(b, p, noise, rng) {
@@ -235,19 +301,6 @@
       if (!winsNow && nextWins.length >= 2) a.push([r, c]);
     }
     return a;
-  }
-  /* 战术版：先赢、再堵、再防活四，最后用网络 */
-  function smartBest(b, player, net) {
-    const myWins = listWinningMoves(b, player);
-    if (myWins.length) return { r: myWins[0][0], c: myWins[0][1], score: 1, reason: 0, candidates: 0 };
-    const oppWins = listWinningMoves(b, 3 - player);
-    if (oppWins.length) return { r: oppWins[0][0], c: oppWins[0][1], score: 1, reason: oppWins.length > 1 ? 5 : 1, candidates: 0 };
-    const myOpen = listOpenFourMoves(b, player);
-    if (myOpen.length) return { r: myOpen[0][0], c: myOpen[0][1], score: 1, reason: 2, candidates: 0 };
-    const oppOpen = listOpenFourMoves(b, 3 - player);
-    if (oppOpen.length) return { r: oppOpen[0][0], c: oppOpen[0][1], score: 1, reason: 3, candidates: 0 };
-    const m = netBestAll(b, player, net);
-    return { r: m.r, c: m.c, score: m.score, reason: 4, candidates: m.candidates };
   }
   function netTrainOne(net, x, label, lr) {
     const f = netForward(net, x);
@@ -579,7 +632,7 @@
       sched(timers, () => {
         busy = false;
         if (over) return;
-        const m = heuristicMove(board, 2);
+        const m = heuristicMoveV1(board, 2);
         if (!drop(board, m.r, m.c, 2)) { over = true; return; }
         lastAI = m; ctx.highlight(0);
         if (checkWin(board, m.r, m.c, 2)) { over = true; draw(`电脑下在 (${m.r},${m.c})，得分 ${m.score}，连成五子！`); return; }
@@ -596,7 +649,7 @@
       let p = 1, n = 0;
       function step() {
         if (over || n >= 8) { draw(n >= 8 ? '自动演示了 8 手。点棋盘也可以自己下。' : '自动演示结束。'); return; }
-        const m = heuristicMove(board, p);
+        const m = heuristicMoveV1(board, p);
         if (!drop(board, m.r, m.c, p)) return;
         lastAI = { r: m.r, c: m.c };
         if (checkWin(board, m.r, m.c, p)) { over = true; draw(`${p === 1 ? 'X' : 'O'} 在 (${m.r},${m.c}) 连成五子！`); return; }
@@ -605,7 +658,7 @@
       }
       if (fast) {
         while (!over && n < 8) {
-          const m = heuristicMove(board, p);
+          const m = heuristicMoveV1(board, p);
           if (!drop(board, m.r, m.c, p)) break;
           if (checkWin(board, m.r, m.c, p)) { over = true; break; }
           p = 3 - p; n++;
@@ -614,7 +667,7 @@
       } else {
         const id = setInterval(() => {
           if (over || n >= 8) { clearInterval(id); return; }
-          const m = heuristicMove(board, p);
+          const m = heuristicMoveV1(board, p);
           if (!drop(board, m.r, m.c, p)) { clearInterval(id); return; }
           lastAI = { r: m.r, c: m.c };
           const marks = [{ r: m.r, c: m.c, ring: true, color: '#1e88e5' }];
@@ -652,7 +705,7 @@
     }
     function run(fast) {
       stopTimers(timers);
-      const b = newBoard(), rng = { v: 20250301 };
+      const b = newBoard();
       let p = 1, moves = 0, log = '', over = false, last = null;
       function step() {
         if (over || moves >= 225) { draw(b, last, over ? '这一盘下完了。棋谱里的每一步，都可以做成训练数据。' : '棋盘满了，平局。', log, true); return; }
@@ -660,7 +713,7 @@
         const c = (moves === 0) ? 7 : (moves === 1 ? 8 : 0);
         let m;
         if (moves < 2) m = { r: r, c: c };
-        else m = noisyMove(b, p, 25, rng);
+        else m = heuristicMove(b, p);
         if (!drop(b, m.r, m.c, p)) { over = true; draw(b, last, '落子冲突，演示结束。', log, true); return; }
         last = { r: m.r, c: m.c, p: p };
         moves++;
@@ -682,7 +735,7 @@
         while (!over && moves < 225) {
           let m;
           if (moves < 2) m = { r: moves === 0 ? 7 : 7, c: moves === 0 ? 7 : 8 };
-          else m = noisyMove(b, p, 25, rng);
+          else m = heuristicMove(b, p);
           if (!drop(b, m.r, m.c, p)) break;
           last = { r: m.r, c: m.c, p: p };
           moves++;
@@ -741,28 +794,35 @@
      场景 6：给候选点打分、贴标签
      ============================================================ */
   function sceneLabels(el, lesson, ctx) {
-    let board, picked, top;
+    let board, picked, top, neg;
     function initBoard() {
       board = newBoard();
       drop(board, 7, 5, 1); drop(board, 7, 6, 1); drop(board, 7, 7, 1);
       drop(board, 6, 6, 2); drop(board, 8, 6, 2);
-      top = candidateList(board).map(([r, c]) => ({ r: r, c: c, score: scorePoint(board, r, c, 1) }))
-        .sort((a, b) => b.score - a.score);
-      picked = top[0];
+      top = topTierPoints(board, 1); // 最高层和这一层的所有好棋
+      neg = bestBelowTier(board, 1, top.tier); // 下一层里原分数最高的点
+      picked = { r: 7, c: 8 };
+      if (!top.points.some(function (q) { return q[0] === 7 && q[1] === 8; }))
+        picked = { r: top.points[0][0], c: top.points[0][1] };
     }
+    function isTop(r, c) { return top.points.some(function (q) { return q[0] === r && q[1] === c; }); }
     function draw(msg) {
-      const best = top[0];
-      const marks = [
-        { r: best.r, c: best.c, ring: true, color: '#e0a800', star: true },
-        { r: picked.r, c: picked.c, ring: true, color: '#1e88e5' }
-      ];
-      const list = top.slice(0, 4).map((m, i) => `<div class="scoreline${m.r === picked.r && m.c === picked.c ? ' on' : ''}">
-        <span>${i + 1}. (${m.r},${m.c})</span><b>${m.score}</b></div>`).join('');
-      const label = (picked.r === best.r && picked.c === best.c) ? 1 : 0;
-      el.innerHTML = head('规则算法说哪一步最好，就给它贴 1', '其它候选点贴 0；一行数据 = 16 个特征 + 1 个标签') +
+      const marks = [];
+      top.points.forEach(function (q) {
+        marks.push({ r: q[0], c: q[1], ring: true, color: '#e0a800', star: true, label: '1' });
+      });
+      if (neg) marks.push({ r: neg.r, c: neg.c, ring: true, color: '#1e88e5', label: '0' });
+      marks.push({ r: picked.r, c: picked.c, ring: true, color: '#7b1fa2' });
+      let list = top.points.slice(0, 4).map(function (q, i) {
+        return `<div class="scoreline${q[0] === picked.r && q[1] === picked.c ? ' on' : ''}">
+          <span>第 ${top.tier} 层：(${q[0]},${q[1]})</span><b>${scorePoint(board, q[0], q[1], 1)}</b></div>`;
+      }).join('');
+      if (neg) list += `<div class="scoreline"><span>下一层最难：(${neg.r},${neg.c})</span><b>${neg.score}</b></div>`;
+      const label = isTop(picked.r, picked.c) ? 1 : 0;
+      el.innerHTML = head('规则老师这一层的好棋贴 1，低一层的点贴 0', '同一层可能不止一个 1；低一层里原分数最高的点当 0') +
         `<div class="goboardwrap">${boardSVG(board, marks, {})}</div>
         <div class="siminfo">
-          <div class="simmsg">${msg || '金黄色是规则算法选的最好一步；点别的候选点看它的标签。'}</div>
+          <div class="simmsg">${msg || `这一盘最高是第 ${top.tier} 层：金色星星都算好棋；蓝色是下一层最想下的点。点别的候选点看它的标签。`}</div>
           <div class="scorelist">${list}</div>
           <div class="datarow"><b>这一行：</b>${esc(makeFeatures(board, picked.r, picked.c, 1).map(v => v.toFixed(1)).join(' '))} → <b class="lab">${label}</b></div>
         </div>`;
@@ -774,7 +834,7 @@
       });
     }
     function reset() { initBoard(); draw(); }
-    function run(fast) { initBoard(); draw('最好的一步贴 1，其它候选点贴 0。'); }
+    function run(fast) { initBoard(); draw('同一层的好棋都贴 1，下一层最想下的点贴 0。'); }
     reset();
     return { run: run, reset: reset };
   }
@@ -792,22 +852,22 @@
       const q = Math.min(neg, n - p);
       const samples = fullRows().slice(0, 3).map((r, i) =>
         `<div class="dline"><span>#${i + 1}</span><code>[${r.slice(0, 8).join(',')}, …]</code><b>${r[16]}</b></div>`).join('');
-      el.innerHTML = head('规则算法当老师，自己制造教材', '它每走一步，都把“候选点 + 正确答案”记下来') +
+      el.innerHTML = head('规则算法当老师，自己制造教材', '它每走一步，都把“候选点 + 正确答案”记下来；一个盘面最多 2 条好 + 1 条差') +
         `<div class="pipe">
           <div class="pstep"><b>①</b><span>两个规则算法<br>下一整盘</span></div><i>→</i>
           <div class="pstep"><b>②</b><span>每一手<br>找候选点</span></div><i>→</i>
-          <div class="pstep"><b>③</b><span>算 16 个特征<br>最好的一步贴 1</span></div><i>→</i>
+          <div class="pstep"><b>③</b><span>算 16 个特征<br>这一层好棋贴 1（最多 2 个）</span></div><i>→</i>
           <div class="pstep"><b>④</b><span>写进<br>数据文件</span></div>
         </div>
         <div class="bigcounters">
           <div><span>样本总数</span><b>${n}</b></div>
           <div class="pos"><span>标签 1（好棋）</span><b>${p}</b></div>
-          <div class="neg"><span>标签 0（其它）</span><b>${q}</b></div>
+          <div class="neg"><span>标签 0（低一层）</span><b>${q}</b></div>
         </div>
         <div class="balance"><i style="width:${n ? p / Math.max(1, p + q) * 100 : 0}%"></i></div>
-        <div class="simmsg">标签 1 和标签 0 差不多各一半，网络才不会靠“全猜 0”混过去。</div>
+        <div class="simmsg">标签 1 有 ${p} 张，标签 0 有 ${q} 张；大致平衡，网络才不会靠“全猜 1”或“全猜 0”混过去。</div>
         <div class="datalist">${samples}</div>
-        <div class="log">C/C++ 程序真实输出：done: 1254 rows, positives=628, negatives=626</div>`;
+        <div class="log">C/C++ 程序真实输出：done: ${n} rows, positives=${p}, negatives=${q}</div>`;
     }
     function reset() { stopTimers(timers); draw(0); }
     function run(fast) {
@@ -1258,7 +1318,7 @@
     const timers = [];
     let token = 0, net, split, epoch, lossHist, accHist, trainAccHist, untrained, lastTest, lastTrain, running;
     let t0 = 0, elapsed = 0;
-    const EPOCHS = 80, LR = 0.5;
+    const EPOCHS = 80, LR = 0.3;
 
     function init() {
       split = seededSplit();
@@ -1345,7 +1405,7 @@
       </div>` : '';
       const games = reveal >= 2 ? `<div class="matchbox">
         <div><b>对随机乱下的对手</b><span class="wins">20 胜　0 负</span></div>
-        <div><b>对规则算法</b><span class="loses">0 胜　20 负</span></div>
+        <div><b>对规则老师 v2</b><span class="loses">0 胜　20 负</span></div>
       </div>` : '';
       el.innerHTML = head('训练后，真的聪明了一点', '同一批候选点，训练前后各判断一次') +
         `<div class="bars">
@@ -1353,8 +1413,9 @@
           <div class="barrow"><span>训练后</span><div class="track"><i class="green" style="width:${r1 / 1 * 100}%"></i></div><b>${(r1 * 100).toFixed(1)}%</b></div>
         </div>
         ${details}${games}
-        <div class="simmsg">它学会了模仿规则算法的“一步好棋”，但还不会真正把整盘棋算到底。</div>
-        <div class="log">C/C++ 程序真实结果：训练前 47.0% → 训练后 82.1%；对随机 20:0，对规则算法 0:20</div>`;
+        <div class="simmsg"><b>战术专项（200 题 / 类）</b>：自己马上赢 100% · 堵对手马上赢 100% · 做活四 100% · 堵活四 99% · 三种优先级冲突 100%。</div>
+        <div class="simmsg">它学会了模仿规则老师的“一步好棋”和四层优先级，但还不会真正把整盘棋算到底。</div>
+        <div class="log">C/C++ 程序真实结果：训练前 ${pct(a0)} → 训练后 ${pct(a1)}；对随机 20:0，对规则老师 v2 0:20</div>`;
     }
     function reset() { stopTimers(timers); shown = 0; draw(0); }
     function run(fast) {
@@ -1481,7 +1542,7 @@
       picked = { r: 7, c: 8 };
     }
     function draw(msg) {
-      const best = heuristicMove(board, 1), p = picked.r, q = picked.c;
+      const best = heuristicMoveV1(board, 1), p = picked.r, q = picked.c;
       const marks = [
         { r: best.r, c: best.c, star: true, ring: true, color: '#e0a800' },
         { r: p, c: q, ring: true, color: '#1e88e5' }
@@ -1616,7 +1677,7 @@
   /* 训练 80 轮，显示用时，训练完自动进入“全盘版”人机对弈 */
   function sceneTrainPlay(el, lesson, ctx) {
     const timers = [];
-    const EPOCHS = 80, LR = 0.5;
+    const EPOCHS = 80, LR = 0.3;
     let split, net, epoch, lossNow, passed, t0, elapsed, phase, board, over, busy, lastAI;
 
     function initTrain() {
@@ -1642,7 +1703,7 @@
     }
     function drawTrain() {
       const sec = t0 ? (performance.now() - t0) / 1000 : 0;
-      el.innerHTML = head('先训练 80 轮，训练完马上下一盘', '训练数据 1003 条，学习率 0.5；训练用完会显示时间，并自动出现棋局') +
+      el.innerHTML = head('先训练 80 轮，训练完马上下一盘', `训练数据 ${split.train.length} 条，学习率 ${LR}；训练用完会显示时间，并自动出现棋局`) +
         `<div class="traincards">
           <div class="tcard"><span>已经训练</span><b>${epoch} / ${EPOCHS}</b></div>
           <div class="tcard"><span>训练用时</span><b>${sec.toFixed(2)} 秒</b></div>
@@ -1699,114 +1760,6 @@
       sched(timers, function () { id = setInterval(tick, 18); timers.push(id); }, 220);
     }
     initTrain();
-    return { run: run, reset: reset };
-  }
-
-  function sceneThreatDiag(el, lesson, ctx) {
-    const net = netLoad(window.GOMOKU_WEIGHTS);
-    function draw() {
-      const board = newBoard();
-      drop(board, 7, 5, 1); drop(board, 7, 6, 1); drop(board, 7, 7, 1); drop(board, 7, 8, 1);
-      drop(board, 6, 6, 2); drop(board, 8, 6, 2);
-      const xw = listWinningMoves(board, 1);
-      const m = netBestAll(board, 2, net);
-      const marks = xw.map(function (p) { return { r: p[0], c: p[1], ring: true, color: '#e53935' }; });
-      marks.push({ r: m.r, c: m.c, ring: true, star: true, color: '#1e88e5' });
-      const list = xw.map(function (p) { return `(${p[0]},${p[1]})`; }).join('、');
-      el.innerHTML = head('活四为什么一手堵不完？', 'X 横着四颗，下一步有两个点能连五；O 一手只能占一个点') +
-        `<div class="goboardwrap">${boardSVG(board, marks, {})}</div>
-         <div class="siminfo">
-           <div class="simmsg">X 马上能赢的点：${list}（红圈）。全盘版网络选了 (${m.r},${m.c})（蓝星，分数 ${m.score.toFixed(3)}）。</div>
-           <div class="simmsg">它堵住了一个，另一个还在；X 下一手就能连五。所以问题不是“不够会堵”，而是活四已经变成两个赢点，谁都无法一手堵两个。</div>
-         </div>`;
-    }
-    function run(fast) { draw(); }
-    function reset() { draw(); }
-    draw();
-    return { run: run, reset: reset };
-  }
-
-  function sceneVsSmart(el, lesson, ctx) {
-    const timers = [];
-    const net = netLoad(window.GOMOKU_WEIGHTS);
-    let board, over, busy, lastAI;
-    function tacticText(m) {
-      if (m.reason === 0) return `它自己能马上连五，直接下 (${m.r},${m.c})`;
-      if (m.reason === 1) return `它发现你能连五，先堵 (${m.r},${m.c})`;
-      if (m.reason === 2) return `它自己形成活四，下 (${m.r},${m.c})`;
-      if (m.reason === 3) return `它提前堵你形成活四的点 (${m.r},${m.c})`;
-      if (m.reason === 5) return `你有两个赢点，它只能堵一个 (${m.r},${m.c})`;
-      return `没有紧急威胁，网络选 (${m.r},${m.c})，打分 ${m.score.toFixed(3)}（检查了 ${m.candidates} 个空位）`;
-    }
-    function draw(msg) {
-      const marks = lastAI ? [{ r: lastAI.r, c: lastAI.c, ring: true, color: '#1e88e5' }] : [];
-      el.innerHTML = head('战术版：先赢、再堵、再防活四', '你拿 X，战术版网络拿 O；它会在你活三时提前堵活四点') +
-        `<div class="goboardwrap">${boardSVG(board, marks, lastAI ? { last: { r: lastAI.r, c: lastAI.c, p: lastAI.p || 2 } } : {})}</div>
-         <div class="siminfo">
-           <div class="simmsg">${msg || '你拿 X，点棋盘落子；战术版网络拿 O。'}</div>
-           <div class="row" style="margin-top:8px">
-             <button class="simbtn" id="vsReset">清空重来</button>
-             <button class="simbtn" id="vsFull">${document.fullscreenElement === el || document.webkitFullscreenElement === el ? '退出全屏' : '全屏放大'}</button>
-           </div>
-         </div>`;
-      bindBoard(el.querySelector('.goboard'), human);
-      el.querySelector('#vsReset').onclick = () => reset();
-      el.querySelector('#vsFull').onclick = () => {
-        if (document.fullscreenElement || document.webkitFullscreenElement) { // 已经在全屏
-          if (document.exitFullscreen) document.exitFullscreen(); // 标准退出
-          else if (document.webkitExitFullscreen) document.webkitExitFullscreen(); // 旧版浏览器
-          return;                   // 结束
-        }
-        if (el.requestFullscreen) { // 标准全屏
-          const p = el.requestFullscreen(); // 让整个演示区铺满屏幕
-          if (p && p.catch) p.catch(function () {}); // 被浏览器拒绝时安静忽略
-        } else if (el.webkitRequestFullscreen) { // Safari / 旧版 Chrome
-          el.webkitRequestFullscreen(); // 旧版全屏
-        } else if (el.msRequestFullscreen) { // 旧版 Edge
-          el.msRequestFullscreen(); // 旧版全屏
-        }
-      };
-    }
-    function human(r, c) {
-      if (over || busy || board[r][c] !== 0) return;
-      drop(board, r, c, 1); lastAI = { r: r, c: c, p: 1 }; ctx.highlight(0);
-      if (checkWin(board, r, c, 1)) { over = true; draw('你赢了！战术版也有挡不住的时候。'); return; }
-      if (boardFull(board)) { over = true; draw('棋盘满了，平局。'); return; }
-      busy = true; draw(`你下在 (${r},${c})，战术网络正在算……`);
-      sched(timers, function () {
-        busy = false;
-        if (over) return;
-        const m = smartBest(board, 2, net);
-        if (!drop(board, m.r, m.c, 2)) { over = true; return; }
-        lastAI = { r: m.r, c: m.c, p: 2 }; ctx.highlight(0);
-        if (checkWin(board, m.r, m.c, 2)) { over = true; draw(`战术 O：${tacticText(m)}，并且连成五子！`); return; }
-        if (boardFull(board)) { over = true; draw('棋盘满了，平局。'); return; }
-        draw(`战术 O：${tacticText(m)}。`);
-      }, 430);
-    }
-    function reset() { stopTimers(timers); board = newBoard(); over = false; busy = false; lastAI = null; draw(null); }
-    function autoPlay(fast) {
-      stopTimers(timers); board = newBoard(); over = false; busy = false; lastAI = null;
-      let p = 1, n = 0;
-      function one() {
-        if (over || n >= 8) { draw('自动演示结束。点棋盘也可以自己下。'); return; }
-        const m = p === 1 ? heuristicMove(board, 1) : smartBest(board, 2, net);
-        if (!drop(board, m.r, m.c, p)) { over = true; return; }
-        lastAI = { r: m.r, c: m.c, p: p };
-        if (checkWin(board, m.r, m.c, p)) { over = true; draw(`${p === 1 ? 'X' : 'O'} 在 (${m.r},${m.c}) 连成五子！`); return; }
-        p = 3 - p; n++;
-        draw(`自动演示第 ${n} 手：${lastAI.p === 1 ? 'X（规则算法）' : 'O（战术版）'} 下在 (${m.r},${m.c})。`);
-      }
-      if (fast) {
-        while (!over && n < 8) one();
-        draw('自动演示了 8 手：X 规则算法，O 战术版。');
-      } else {
-        const id = setInterval(() => { if (over || n >= 8) { clearInterval(id); return; } one(); }, 520);
-        timers.push(id);
-      }
-    }
-    function run(fast) { autoPlay(fast); }
-    reset();
     return { run: run, reset: reset };
   }
 
@@ -1970,6 +1923,282 @@
        </div>`;
   }
 
+  /* ============================================================
+     统一对手与下棋面板
+     ============================================================ */
+  const OPPONENTS = {
+    rule_v1: {
+      name: '规则老师 v1（软打分）', short: '软打分 v1',
+      desc: '会按棋型分堵和连；优先级是分数碰巧排的，紧急时可能选错。'
+    },
+    rule_v2: {
+      name: '规则老师 v2（硬优先级）', short: '硬优先级 v2',
+      desc: '先赢 → 堵四 → 做活四 → 堵三；同一层里再按原分数选。'
+    },
+    net_untrained: {
+      name: '网络（训练前）', short: '训练前',
+      desc: '权重还没训练，基本乱下；偶尔碰巧堵对。'
+    },
+    net_trained_candidate: {
+      name: '网络（训练后·候选点版）', short: '训练后·候选点',
+      desc: '学了一步棋感；只看棋子附近 2 格的候选点。'
+    },
+    net_trained_all: {
+      name: '网络（训练后·全盘版）', short: '训练后·全盘',
+      desc: '每个空位都打分；还是只看一步，不会搜索。'
+    }
+  };
+
+  function makeOpponent(id) {
+    const info = OPPONENTS[id] || OPPONENTS.rule_v2;
+    if (id === 'rule_v1') {
+      return { id: id, name: info.name, desc: info.desc, type: 'rule', move: function (b) {
+        const m = heuristicMoveV1(b, 2); m.tier = 5; m.reason = '软打分'; return m;
+      } };
+    }
+    if (id === 'rule_v2') {
+      return { id: id, name: info.name, desc: info.desc, type: 'rule', move: function (b) {
+        return heuristicMove(b, 2);
+      } };
+    }
+    if (id === 'net_untrained') {
+      const net = netInit(12345);
+      return { id: id, name: info.name, desc: info.desc, type: 'net', mode: 'candidate', net: net,
+        move: function (b) { return netBest(b, 2, net); } };
+    }
+    if (id === 'net_trained_candidate') {
+      const net = netLoad(window.GOMOKU_WEIGHTS);
+      return { id: id, name: info.name, desc: info.desc, type: 'net', mode: 'candidate', net: net,
+        move: function (b) { return netBest(b, 2, net); } };
+    }
+    if (id === 'net_trained_all') {
+      const net = netLoad(window.GOMOKU_WEIGHTS);
+      return { id: id, name: info.name, desc: info.desc, type: 'net', mode: 'all', net: net,
+        move: function (b) { return netBestAll(b, 2, net); } };
+    }
+    return makeOpponent('rule_v2');
+  }
+
+  /* 一个能内嵌、也能弹窗使用的棋局面板 */
+  function playPanel(el, opts) {
+    opts = opts || {};
+    const timers = [];
+    const options = (opts.opponents && opts.opponents.length) ? opts.opponents.slice() : [opts.default || 'rule_v2'];
+    let currentId = opts.default || options[0];
+    if (options.indexOf(currentId) < 0) currentId = options[0];
+    let opp = makeOpponent(currentId);
+    let board = newBoard(), over = false, busy = false, last = null, msg = '', showReason = true;
+
+    function clear() {
+      stopTimers(timers); board = newBoard(); over = false; busy = false; last = null; msg = '';
+    }
+
+    function draw(message) {
+      if (message !== undefined) msg = message;
+      const marks = last ? [{ r: last.r, c: last.c, ring: true, color: '#1e88e5' }] : [];
+      const oppBtns = options.length > 1 ? `<div class="opprow">${options.map(function (id) {
+        return `<button class="oppbtn${id === currentId ? ' on' : ''}" data-opp="${id}">${esc((OPPONENTS[id] || OPPONENTS.rule_v2).short)}</button>`;
+      }).join('')}</div>` : '';
+      el.innerHTML = head('和' + opp.name + '下一盘', opp.desc) + oppBtns +
+        `<div class="goboardwrap">${boardSVG(board, marks, last ? { last: { r: last.r, c: last.c, p: last.p } } : {})}</div>
+         <div class="siminfo">
+           <div class="simmsg">${msg || '你拿 X 先手，点棋盘落子；对手拿 O。'}</div>
+           ${opts.hint ? `<div class="simmsg" style="color:#78907c">${opts.hint}</div>` : ''}
+           <div class="row" style="margin-top:8px">
+             <button class="simbtn" data-act="reason">看对手思路：${showReason ? '开' : '关'}</button>
+             ${opts.overlay ? '' : '<button class="simbtn" data-act="reset">再来一局</button><button class="simbtn" data-act="full">全屏放大</button>'}
+           </div>
+         </div>`;
+      bindBoard(el.querySelector('.goboard'), human);
+      el.querySelectorAll('[data-opp]').forEach(function (b) {
+        b.onclick = function () { setOpponent(b.dataset.opp); };
+      });
+      el.querySelector('[data-act="reason"]').onclick = function () { showReason = !showReason; draw(); };
+      const resetBtn = el.querySelector('[data-act="reset"]');
+      if (resetBtn) resetBtn.onclick = function () { reset(); };
+      const fullBtn = el.querySelector('[data-act="full"]');
+      if (fullBtn) fullBtn.onclick = toggleFull;
+    }
+
+    function moveText(m) {
+      if (!showReason) return '';
+      if (m.reason && m.score !== undefined) return `（${m.reason}，打分 ${m.score}）`;
+      if (m.reason) return `（${m.reason}）`;
+      if (m.candidates !== undefined) return `（网络打分 ${m.score.toFixed(3)}，检查了 ${m.candidates} 个${opp.mode === 'all' ? '空位' : '候选点'}）`;
+      return '';
+    }
+
+    function human(r, c) {
+      if (over || busy || board[r][c] !== 0) return;
+      drop(board, r, c, 1); last = { r: r, c: c, p: 1 };
+      if (checkWin(board, r, c, 1)) { over = true; msg = '你赢了！' + opp.name + '没挡住。'; draw(); return; }
+      if (boardFull(board)) { over = true; msg = '棋盘满了，平局。'; draw(); return; }
+      busy = true; msg = `你下在 (${r},${c})，轮到${opp.name}……`; draw();
+      sched(timers, function () {
+        busy = false;
+        if (over) return;
+        const m = opp.move(board);
+        if (!m || !drop(board, m.r, m.c, 2)) { over = true; msg = '对手没有合法落点，平局。'; draw(); return; }
+        last = { r: m.r, c: m.c, p: 2 };
+        if (checkWin(board, m.r, m.c, 2)) { over = true; msg = `${opp.name}下在 (${m.r},${m.c})${moveText(m)}，连成五子！`; draw(); return; }
+        if (boardFull(board)) { over = true; msg = '棋盘满了，平局。'; draw(); return; }
+        msg = `${opp.name}下在 (${m.r},${m.c})${moveText(m)}。轮到你了。`; draw();
+      }, 380);
+    }
+
+    function autoPlay(fast) {
+      stopTimers(timers); board = newBoard(); over = false; busy = false; last = null; msg = '';
+      let p = 1, n = 0;
+      function one() {
+        if (over || n >= 8) { msg = '自动演示结束。点棋盘也可以自己下。'; draw(); return; }
+        const m = (p === 1) ? heuristicMove(board, 1) : opp.move(board);
+        if (!m || !drop(board, m.r, m.c, p)) { over = true; draw('自动演示结束。'); return; }
+        last = { r: m.r, c: m.c, p: p };
+        if (checkWin(board, m.r, m.c, p)) { over = true; msg = `${p === 1 ? 'X' : 'O'} 在 (${m.r},${m.c}) 连成五子！`; draw(); return; }
+        p = 3 - p; n++;
+        msg = `自动演示第 ${n} 手：${last.p === 1 ? 'X' : 'O'} 在 (${m.r},${m.c})。`;
+        draw();
+      }
+      if (fast) {
+        while (!over && n < 8) one();
+        msg = '自动演示了 8 手。点棋盘可以自己下。'; draw();
+      } else {
+        const id = setInterval(function () {
+          if (over || n >= 8) { clearInterval(id); return; }
+          one();
+        }, 450);
+        timers.push(id);
+      }
+    }
+
+    function reset() {
+      stopTimers(timers); board = newBoard(); over = false; busy = false; last = null;
+      msg = '新一轮。你拿 X 先手。'; draw();
+    }
+
+    function setOpponent(id) {
+      if (id === currentId) return;
+      currentId = id; opp = makeOpponent(id); clear();
+      msg = '换了对手：' + opp.name + '。你拿 X 先手。'; draw();
+    }
+
+    function toggleFull() {
+      const target = opts.overlay ? (el.closest('.playmodal') || el) : el;
+      if (document.fullscreenElement || document.webkitFullscreenElement) {
+        if (document.exitFullscreen) document.exitFullscreen();
+        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+        return;
+      }
+      if (target.requestFullscreen) { const p = target.requestFullscreen(); if (p && p.catch) p.catch(function () {}); }
+      else if (target.webkitRequestFullscreen) target.webkitRequestFullscreen();
+      else if (target.msRequestFullscreen) target.msRequestFullscreen();
+    }
+
+    draw('你拿 X 先手，点棋盘落子；对手拿 O。');
+    return {
+      run: autoPlay, reset: reset, setOpponent: setOpponent,
+      destroy: function () { stopTimers(timers); }
+    };
+  }
+
+  function openPlay(play) {
+    play = play || {};
+    const root = document.createElement('div');
+    root.className = 'playoverlay';
+    root.innerHTML = `<div class="playmodal">
+      <div class="playtop">
+        <button class="playrestart" data-top="reset">再来一局</button>
+        <button class="playclose" data-close aria-label="关闭">×</button>
+      </div>
+      <div class="playmount"></div>
+    </div>`;
+    document.body.appendChild(root);
+    document.body.classList.add('playopen');
+    const panel = playPanel(root.querySelector('.playmount'), {
+      opponents: play.options || [play.default || 'rule_v2'],
+      default: play.default,
+      hint: play.hint,
+      overlay: true,
+      onClose: close
+    });
+    root.querySelector('[data-top="reset"]').onclick = function () { panel.reset(); };
+    function close() {
+      panel.destroy();
+      window.removeEventListener('keydown', onKey, true);
+      document.body.classList.remove('playopen');
+      root.remove();
+    }
+    function onKey(e) {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); }
+    }
+    window.addEventListener('keydown', onKey, true);
+    root.querySelector('[data-close]').onclick = close;
+    root.addEventListener('click', function (e) { if (e.target === root) close(); });
+    return panel;
+  }
+
+  /* 场景：新旧规则老师对同一个局面的选择 */
+  function scenePriorityDemo(el, lesson, ctx) {
+    let mode = 0;
+    function draw() {
+      const b = newBoard();
+      let title, note, marks, text;
+      if (mode === 0) {
+        drop(b, 7, 5, 1); drop(b, 7, 6, 1); drop(b, 7, 7, 1);
+        drop(b, 4, 8, 1); drop(b, 5, 8, 1); drop(b, 6, 8, 1);
+        drop(b, 7, 4, 2); drop(b, 3, 8, 2);
+        drop(b, 10, 10, 2); drop(b, 10, 11, 2); drop(b, 10, 12, 2);
+        const m1 = heuristicMoveV1(b, 1), m2 = heuristicMove(b, 1);
+        marks = [
+          { r: m1.r, c: m1.c, ring: true, color: '#1e88e5', label: 'v1' },
+          { r: m2.r, c: m2.c, star: true, ring: true, color: '#e0a800', label: 'v2' }
+        ];
+        title = '同一个局面：旧打分 v1 和新规则 v2 各选哪一点';
+        note = 'X 到：横向、竖向各连 3 颗，各有一头被堵；O 另有一条活三';
+        text = `v1 选 (${m1.r},${m1.c})，分数 ${m1.score}；v2 选 (${m2.r},${m2.c})，因为“${m2.reason}”。` +
+          ' v1 去堵 O 的活三，v2 先做自己的双四（下一手两个赢点）。';
+      } else {
+        drop(b, 7, 5, 1); drop(b, 7, 6, 1); drop(b, 7, 7, 1); drop(b, 7, 8, 1);
+        drop(b, 6, 6, 2); drop(b, 8, 6, 2);
+        const m = heuristicMove(b, 2);
+        marks = [
+          { r: 7, c: 4, ring: true, color: '#e53935', label: '赢点' },
+          { r: 7, c: 9, ring: true, color: '#e53935', label: '赢点' },
+          { r: m.r, c: m.c, star: true, ring: true, color: '#e0a800', label: 'v2' }
+        ];
+        title = '已经活四：两个赢点，一手堵不完';
+        note = 'X 在横方向已经连 4 颗，两头都空；轮到 O（规则老师 v2）';
+        text = `v2 会按“${m.reason}”去堵 (${m.r},${m.c})，但另一个赢点还在。` +
+          ' 所以真正的防守要提前到“堵三”。';
+      }
+      el.innerHTML = head(title, note) +
+        `<div class="goboardwrap">${boardSVG(b, marks, {})}</div>
+         <div class="siminfo">
+           <div class="simmsg">${text}</div>
+           <div class="row" style="margin-top:8px">
+             <button class="simbtn" data-mode="0">局面 A：双四 vs 堵三</button>
+             <button class="simbtn" data-mode="1">局面 B：活四堵不完</button>
+           </div>
+         </div>`;
+      el.querySelectorAll('[data-mode]').forEach(function (btn) {
+        btn.onclick = function () { mode = +btn.dataset.mode; draw(); };
+      });
+    }
+    function run(fast) { mode = (mode + 1) % 2; draw(); }
+    function reset() { mode = 0; draw(); }
+    draw();
+    return { run: run, reset: reset };
+  }
+
+  /* 场景：新版规则老师的下棋演示 */
+  function sceneRuleTeacher(el, lesson, ctx) {
+    return playPanel(el, {
+      opponents: ['rule_v1', 'rule_v2'],
+      default: 'rule_v2',
+      hint: '试试做一个活三，看 v1 和 v2 会不会都堵；再做一个双四，看谁先赢。'
+    });
+  }
+
   const SCENES = {
     board_basic: sceneBoardBasic,
     drop_win: sceneDropWin,
@@ -1995,8 +2224,8 @@
     net_scores: sceneNetScores,
     vs_net: sceneVsNet,
     train_play: sceneTrainPlay,
-    threat_diag: sceneThreatDiag,
-    vs_smart: sceneVsSmart,
+    priority_demo: scenePriorityDemo,
+    rule_teacher: sceneRuleTeacher,
     policy_info: scenePolicyInfo,
     policy_data: scenePolicyData,
     policy_train_play: scenePolicyTrainPlay,
@@ -2016,12 +2245,20 @@
   window.CSim = {
     mount: mount,
     _debug: {
-      newBoard: newBoard, drop: drop, checkWin: checkWin, heuristicMove: heuristicMove,
+      newBoard: newBoard, drop: drop, checkWin: checkWin,
+      heuristicMove: heuristicMove, heuristicMoveV1: heuristicMoveV1,
+      topTierPoints: topTierPoints, bestBelowTier: bestBelowTier, makeOpponent: makeOpponent,
       makeFeatures: makeFeatures, netInit: netInit, netLoad: netLoad, netForward: netForward,
       netBest: netBest, netBestAll: netBestAll, listWinningMoves: listWinningMoves,
-      listOpenFourMoves: listOpenFourMoves, smartBest: smartBest,
+      listOpenFourMoves: listOpenFourMoves,
       netTrainOne: netTrainOne, seededSplit: seededSplit, accuracy: accuracy, fullRows: fullRows,
       rowX: rowX, sigmoid: sigmoid, cRand: cRand, scenes: SCENES
     }
+  };
+
+  window.GOMOKU_PLAY = {
+    open: openPlay,
+    has: function (id) { return !!OPPONENTS[id]; },
+    name: function (id) { return (OPPONENTS[id] || OPPONENTS.rule_v2).name; }
   };
 })();

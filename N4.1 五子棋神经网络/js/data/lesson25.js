@@ -1,256 +1,263 @@
-/* 第 25 课 · 神经网络棋手：给每个候选点打分 — 功能主线版 */
+/* 第 25 课 · 训练曲线慢镜头：损失、准确率、过拟合 — 功能主线版 */
 (function () {
   window.LESSON_25 = {
   "id": "L25",
   "no": "第 25 课",
-  "title": "神经网络棋手：给每个候选点打分",
-  "desc": "候选点 / 16 特征 / 最高分 / 选点",
-  "animal": "alpaca",
+  "title": "训练曲线慢镜头：损失、准确率、过拟合",
+  "desc": "扣分 / 训练准确率 / 测试准确率",
+  "animal": "cow",
   "teach": {
     "pages": [
       {
-        "t": "学生小组上场当裁判",
+        "t": "两本账：练习册和考卷",
         "p": [
-          "训练好的小组只做一件事：看一张16格照片，给0~1分。",
-          "分数高=像老师会选的棋。",
-          "不是胜率，只是“像不像”。"
+          "扣分看错得多离谱，准确率看答对几成。",
+          "练习时主要看扣分来改错；验收看考卷。",
+          "像平时作业和期末成绩两本账。"
         ],
-        "note": "网络 = 给一张照片打分的裁判。",
-        "tip": "网络不直接决定下哪，它只负责给分。",
+        "note": "扣分管怎么改，准确率管考得怎样。",
+        "tip": "两本账要一起看。"
+      },
+      {
+        "t": "扣分往下掉",
+        "p": [
+          "第1轮约0.6494，第10轮约0.3442，第80轮约0.2794。",
+          "练习册上越来越会模仿老师。",
+          "但练习册分数不等于期末。"
+        ],
+        "note": "扣分在下降，说明在学。",
+        "tip": "练习册上会做，不代表新题也会。"
+      },
+      {
+        "t": "准确率会上下跳",
+        "p": [
+          "第10轮83.95%，第60轮83.87%，第80轮85.48%。",
+          "考卷只有1240张，几张卡一变，百分比就跳。",
+          "看趋势，不要只挑最高一次。"
+        ],
+        "note": "测试准确率会波动，不是一路直线上升。",
+        "tip": "小考卷，成绩容易抖。"
+      },
+      {
+        "t": "练习好、考试差：背答案",
+        "p": [
+          "第80轮：训练集约88.44%，测试集约85.48%。",
+          "训练集高，说明有点背题。",
+          "差距不算特别大，但不能保证新题。"
+        ],
+        "note": "训练88.44% / 测试85.48%，训练集略高。",
+        "tip": "练习册考得好，不代表期末也会做。"
+      },
+      {
+        "t": "为什么还是赢不了老师",
+        "p": [
+          "学生只看一张16格照片，不知道整盘棋。",
+          "不会想对手怎么应，也不会搜索。",
+          "老师是出题的，学生只是模仿。"
+        ],
+        "note": "一步棋感 ≠ 整盘棋力。",
+        "tip": "会打分不等于会下整盘棋。",
         "board": "main"
       },
       {
-        "t": "棋手四步",
+        "t": "补充：过拟合、欠拟合和泛化差距",
         "p": [
-          "找候选点→拍照→小组打分→选最高。",
-          "网络只看照片，比较分数是棋手主程序做的。",
-          "像裁判打分，教练最后选人。"
+          "过拟合：训练集表现很好，测试集明显差；模型把训练数据里的偶然细节也背下来了。",
+          "欠拟合：训练集都学不好，测试集也差；模型太简单、训练不足或特征不够。",
+          "泛化：对没见过的题也能做对的能力。泛化差距=训练表现-测试表现。",
+          "本课程训练准确率约88.44%，测试准确率约85.48%，差约3个百分点，说明有一点泛化差距；测试集只有1240条，分数也会波动。",
+          "缓解：增加数据、改进特征、选合适大小的网络、归一化、早停（验证集不再变好就停）等。本课输给规则老师的主要原因是只看局部、不搜索，不是过拟合。"
         ],
-        "note": "候选点 → 16个数 → 小组打分 → 选最高。",
-        "tip": "不是每个点训练一个网络，是一个小组反复看照片。",
-        "board": "main"
+        "note": "训练好但没见过的新题差=过拟合；两头都不好=欠拟合。",
+        "tip": "训练准确率和测试准确率要一起看，不要只盯一个。"
       },
       {
-        "t": "不是225个点都拍",
+        "t": "想变强",
         "p": [
-          "旧版只拍棋子附近2格的空位。",
-          "空棋盘就下中心。",
-          "训练时只见过这些照片。"
+          "多造题、做更细的照片、加大小组、自己下棋、向前搜索。",
+          "像想考更好的学校：题海、教材、老师、练习方式都得升级。",
+          "从“模仿一步”到“真的会下棋”，还有很长的路。"
         ],
-        "note": "旧版候选点：棋子附近2格以内的空位。",
-        "tip": "远处空位连照片都不拍。",
-        "board": "main"
-      },
-      {
-        "t": "同一小组反复看照片",
-        "p": [
-          "217个权重不变，变的只是照片。",
-          "40个候选点=看40张照片。",
-          "不是训练40个小组。"
-        ],
-        "note": "一个小组，给每个候选点打分。",
-        "tip": "小组不变，题面在变。",
-        "board": "main"
-      },
-      {
-        "t": "同分怎么办",
-        "p": [
-          "(7,4)和(7,8)照片一样，分数一样。",
-          "程序按遍历顺序选先遇到的。",
-          "不是偏心，是照片分不出。"
-        ],
-        "note": "照片一样，分数就一样。",
-        "tip": "网络看不到坐标，只能看到16个数。",
-        "board": "main2"
-      },
-      {
-        "t": "这一课的完整程序",
-        "p": [
-          "读书包→找候选→拍照→打分→选最高。",
-          "像一场小型选拔。",
-          "下一步，把选拔放进完整对局。"
-        ],
-        "note": "读权重 → 算特征 → 打分 → 选最高。",
-        "tip": "选点只是上半场，还要能下完整盘。",
-        "board": "main"
+        "tip": "每一步升级，都要重新考试验收。",
+        "note": "数据、照片、小组、训练方式，都可以升级。"
       }
     ]
   },
   "walk": {
-    "lead": "这段程序只做“选点”：找候选点、算特征、打分、留最高。",
+    "lead": "这段程序读入数据、切分、训练 80 轮，每 10 轮打印一次训练准确率和测试准确率。",
     "steps": [
       {
         "t": "先看整段程序",
-        "code": "#include <iostream>                 // 使用 cout，需要这个头文件\n#include <iomanip>                  // 使用 fixed、setprecision\n#include \"gomoku.h\"                 // 使用棋盘、候选点、落子函数\n#include \"features.h\"               // 使用 make_features\n#include \"nn.h\"                     // 使用 Net 和 net_forward\n\nusing namespace std;                // 直接写 cout、setprecision\n\nint main(void)                      // 主函数：看神经网络怎样给候选点打分\n{\n    int board[SIZE][SIZE];          // 15×15 的棋盘\n    int r, c, br = 7, bc = 7, count = 0; // 遍历坐标、最好点、候选点数量\n    Net net;                        // 训练好的网络\n    double x[FEATURE_N], hidden[NN_HID]; // 16 个特征、12 个隐藏输出\n    double out, best = -1.0;        // 当前分数、最高分数\n\n    clear_board(board);             // 先把棋盘清空\n    drop_stone(board, 7, 5, BLACK); // X 放在 (7,5)\n    drop_stone(board, 7, 6, BLACK); // X 放在 (7,6)\n    drop_stone(board, 7, 7, BLACK); // X 放在 (7,7)\n    drop_stone(board, 6, 6, WHITE); // O 放在 (6,6)\n    drop_stone(board, 8, 6, WHITE); // O 放在 (8,6)\n\n    if (!net_load(&net, \"data/weights.txt\")) { // 读取训练好的权重\n        cout << \"cannot load data/weights.txt, run train first\" << endl; // 读不到就提示\n        return 1;                   // 程序出错退出\n    }\n\n    for (r = 0; r < SIZE; r++) {    // 遍历每一行\n        for (c = 0; c < SIZE; c++) { // 遍历每一列\n            if (board[r][c] != EMPTY) continue; // 有棋的格子跳过\n            if (!near_stone(board, r, c)) continue; // 不是候选点就跳过\n            count++;                // 候选点数量加 1\n            make_features(board, r, c, BLACK, x); // 算这个候选点的 16 个特征\n            out = net_forward(&net, x, hidden); // 网络给这一步打分\n            if (out > best) {       // 如果分数比目前最高还高\n                best = out;         // 记下最高分\n                br = r;             // 记下最好的行号\n                bc = c;             // 记下最好的列号\n            }\n        }\n    }\n\n    if (count == 0) {               // 棋盘为空时没有候选点\n        br = 7;                     // 按约定下天元\n        bc = 7;                     // 天元的列号\n        best = 0.5;                 // 没有评分时给一个中间分\n    }\n\n    cout << fixed << setprecision(3); // 输出保留 3 位小数\n    cout << \"candidate points = \" << count << endl; // 打印候选点数量\n    cout << \"network picks (\" << br << \",\" << bc << \")\" // 打印网络选的坐标\n         << \", score = \" << best << endl; // 打印这一手的评分\n    return 0;                       // 程序正常结束\n}\n",
-        "note": "这段程序只做选点：找候选、算特征、打分、留最高。"
+        "code": "#include <iostream>                 // 使用 cout，需要这个头文件\n#include <fstream>                  // 使用 ifstream，需要这个头文件\n#include <iomanip>                  // 使用 setw、fixed、setprecision\n#include <cstdlib>                  // 使用 rand、srand，需要这个头文件\n#include \"nn.h\"                     // 使用 Net 和训练函数\n\nusing namespace std;                // 直接写 cout、ifstream、setprecision\n\n#define MAX_ROWS 8000               // 最多读入 3000 条数据\n#define EPOCHS 80                   // 训练 80 轮\n#define LR 0.3                      // 学习率 0.3\n\nstruct Sample {                    // 一条训练样本\n    double x[16];                   // 16 个特征\n    int label;                      // 标签 0 或 1\n};\n\nstatic Sample all[MAX_ROWS];        // 所有样本\nstatic Sample train_set[MAX_ROWS];  // 训练集\nstatic Sample test_set[MAX_ROWS];   // 测试集\n\nstatic double accuracy(Net *net, Sample set[], int n) // 在 set 上算准确率\n{\n    int i, ok = 0;                  // ok 是猜对的条数\n    double hidden[NN_HID];          // 存隐藏输出\n    for (i = 0; i < n; i++) {       // 遍历每一条样本\n        double out = net_forward(net, set[i].x, hidden); // 前向计算，得到输出\n        if ((out >= 0.5 ? 1 : 0) == set[i].label) ok++; // 猜对了就加 1\n    }\n    return (double)ok / n;          // 返回猜对的比例\n}\n\nint main(void)                      // 主函数：训练并打印训练集/测试集准确率\n{\n    ifstream in(\"data/gomoku_data.txt\"); // 打开数据文件，准备读取\n    int n, n_train, n_test, i, e;   // 数据数量、训练/测试数量、循环变量\n    Net net;                        // 网络对象\n    double hidden[NN_HID], loss;    // 隐藏输出、这一轮的总损失\n\n    if (!in) { cout << \"file error\" << endl; return 1; } // 文件打不开就退出\n    in >> n;                        // 第一行是样本总数\n    for (i = 0; i < n; i++) {       // 读入每一条样本\n        int j;                      // 特征下标\n        for (j = 0; j < 16; j++)    // 读 16 个特征\n            in >> all[i].x[j];      // 读一个特征\n        in >> all[i].label;         // 读标签\n    }\n    in.close();                     // 关闭文件\n\n    srand(777);                     // 固定洗牌种子\n    for (i = n - 1; i > 0; i--) {   // 打乱全部样本\n        int j = rand() % (i + 1);   // 随机位置\n        Sample t = all[i]; all[i] = all[j]; all[j] = t; // 交换整条样本\n    }\n    n_train = n * 8 / 10;           // 80% 训练集\n    n_test = n - n_train;           // 20% 测试集\n    for (i = 0; i < n_train; i++) train_set[i] = all[i]; // 复制训练集\n    for (i = 0; i < n_test; i++) test_set[i] = all[n_train + i]; // 复制测试集\n\n    net_init(&net, 12345);          // 随机初始化网络\n    for (e = 1; e <= EPOCHS; e++) { // 训练 80 轮\n        loss = 0.0;                 // 这一轮总损失清零\n        for (i = n_train - 1; i > 0; i--) { // 每轮重新打乱训练集\n            int j = rand() % (i + 1);\n            Sample t = train_set[i]; train_set[i] = train_set[j]; train_set[j] = t;\n        }\n        for (i = 0; i < n_train; i++) // 逐条训练\n            loss += net_train_one(&net, train_set[i].x, train_set[i].label, LR, hidden);\n        if (e % 10 == 0) {          // 每 10 轮打印一次\n            cout << \"epoch \" << setw(2) << e // 打印轮数\n                 << \"  loss \" << fixed << setprecision(4) << loss / n_train // 打印损失\n                 << \"  train \" << setprecision(2) // 切换成 2 位小数\n                 << accuracy(&net, train_set, n_train) * 100.0 << \"%\" // 训练准确率\n                 << \"  test \" << accuracy(&net, test_set, n_test) * 100.0 << \"%\" // 测试准确率\n                 << endl;\n        }\n    }\n    return 0;                       // 程序正常结束\n}",
+        "note": "这段程序同时打印训练和测试准确率。"
       },
       {
-        "t": "找候选点",
-        "code": "    for (r = 0; r < SIZE; r++) {    // 遍历每一行\n        for (c = 0; c < SIZE; c++) { // 遍历每一列\n            if (board[r][c] != EMPTY) continue; // 有棋的格子跳过\n            if (!near_stone(board, r, c)) continue; // 不是候选点就跳过",
-        "note": "找候选点：空位，并且在棋子附近。"
+        "t": "准确率函数",
+        "code": "static double accuracy(Net *net, Sample set[], int n) // 在 set 上算准确率\n{\n    int i, ok = 0;                  // ok 是猜对的条数\n    double hidden[NN_HID];          // 存隐藏输出\n    for (i = 0; i < n; i++) {       // 遍历每一条样本\n        double out = net_forward(net, set[i].x, hidden); // 前向计算，得到输出\n        if ((out >= 0.5 ? 1 : 0) == set[i].label) ok++; // 猜对了就加 1\n    }\n    return (double)ok / n;          // 返回猜对的比例\n}",
+        "note": "准确率函数：输出大于等于 0.5 就猜 1，否则猜 0。"
       },
       {
-        "t": "算特征并打分",
-        "code": "            count++;                // 候选点数量加 1\n            make_features(board, r, c, BLACK, x); // 算这个候选点的 16 个特征\n            out = net_forward(&net, x, hidden); // 网络给这一步打分",
-        "note": "同一个网络，不同的输入 <code>x</code>，得到不同分数。"
+        "t": "每 10 轮打印一次",
+        "code": "        if (e % 10 == 0) {          // 每 10 轮打印一次\n            cout << \"epoch \" << setw(2) << e // 打印轮数\n                 << \"  loss \" << fixed << setprecision(4) << loss / n_train // 打印损失\n                 << \"  train \" << setprecision(2) // 切换成 2 位小数\n                 << accuracy(&net, train_set, n_train) * 100.0 << \"%\" // 训练准确率\n                 << \"  test \" << accuracy(&net, test_set, n_test) * 100.0 << \"%\" // 测试准确率\n                 << endl;\n        }",
+        "note": "每 10 轮打印两个准确率。"
       },
       {
-        "t": "只留最高分",
-        "code": "            if (out > best) {       // 如果分数比目前最高还高\n                best = out;         // 记下最高分\n                br = r;             // 记下最好的行号\n                bc = c;             // 记下最好的列号\n            }",
-        "note": "分数更高就替换，循环结束就得到最高分的点。",
-        "tip": "同分时不会替换，所以会保留先遇到的点。"
+        "t": "训练和测试要分开看",
+        "code": "        loss += net_train_one(&net, train_set[i].x, train_set[i].label, LR, hidden);",
+        "note": "只有训练集参与改权重，测试集只用来检查。",
+        "tip": "测试集一旦参与训练，就不再是“没见过的新题”。"
       }
     ]
   },
   "tf": [
     {
-      "q": "这个网络输出的 0.870 是“赢棋概率 87%”。",
-      "a": false,
-      "why": "它只是“像规则算法会选的好棋”的分数，不是胜率。"
-    },
-    {
-      "q": "选点时，每个候选点都用同一个网络的同一套权重打分。",
+      "q": "损失下降，说明网络在训练集上越来越会模仿标签。",
       "a": true,
-      "why": "权重不变，变的是每个候选点的 16 个特征。"
+      "why": "损失是训练集上的惩罚，下降表示拟合变好。"
     },
     {
-      "q": "当前程序会把 225 个空位全部交给网络打分。",
+      "q": "测试准确率应该每一轮都严格上升。",
       "a": false,
-      "why": "只算离已有棋子 2 格以内的候选点。"
+      "why": "权重在变、测试集小，准确率会上下波动。"
     },
     {
-      "q": "棋盘为空时，没有候选点，程序就下天元 (7,7)。",
+      "q": "训练准确率 88.44%，测试 85.48%，说明存在一点过拟合。",
       "a": true,
-      "why": "空棋盘按约定下天元。"
+      "why": "训练集明显高于测试集，是泛化差距。"
     },
     {
-      "q": "两个候选点的 16 个特征完全一样，网络会给它们相同的分数。",
-      "a": true,
-      "why": "网络只看到特征，看不到坐标。"
-    },
-    {
-      "q": "比较哪个候选点分数最高，是网络内部自动完成的。",
+      "q": "测试集也可以放进训练循环里改权重，只要最后再算一次准确率。",
       "a": false,
-      "why": "网络只给单点打分，取最高是主程序循环做的。"
+      "why": "测试集一旦参与训练，测试成绩就失真了。"
+    },
+    {
+      "q": "网络赢不了规则算法，一个原因是它只对单个候选点打分，不做搜索。",
+      "a": true,
+      "why": "它只有局部特征，没有向前看多步。"
+    },
+    {
+      "q": "增加数据、改进特征，可能让网络变强。",
+      "a": true,
+      "why": "数据量和特征质量都会影响泛化。"
     }
   ],
   "mc": [
     {
-      "q": "网络给一个候选点的输出 0.870，最准确的意思是？",
+      "q": "第 1 轮损失约 0.649，第 80 轮约 0.279，说明什么？",
       "opts": [
-        "这一步赢棋概率 87%",
-        "这一步很像规则算法会选的好棋",
-        "棋盘有 870 个空位"
-      ],
-      "a": 1,
-      "why": "网络学的是模仿规则算法的选点标签，不是胜率。"
-    },
-    {
-      "q": "神经网络棋手怎么决定下在哪？",
-      "opts": [
-        "随便找一个空位",
-        "只下在天元",
-        "每个候选点算分，选最高的"
-      ],
-      "a": 2,
-      "why": "主程序对候选点逐个打分，再比较最高分。"
-    },
-    {
-      "q": "当前程序会计算哪些候选点？",
-      "opts": [
-        "已有棋子附近 2 格以内的空位",
-        "全部 225 个交点",
-        "只有四个角"
+        "训练集拟合变好了",
+        "测试集一定百分百",
+        "棋盘变大了"
       ],
       "a": 0,
-      "why": "候选点由 near_stone 判断，和训练数据保持一致。"
+      "why": "损失下降表示训练集拟合变好。"
     },
     {
-      "q": "为什么同一个网络能反复给很多候选点打分？",
+      "q": "测试准确率会上下跳，最可能的原因是？",
       "opts": [
-        "每算一个点就重新训练",
-        "权重固定，输入特征变化",
-        "每个点都需要一个网络"
+        "网络坏了",
+        "权重在变、测试集只有 1240 条",
+        "学习率是 0"
       ],
       "a": 1,
-      "why": "网络权重不变，重复做前向计算。"
+      "why": "每条样本的预测都可能变，1240 条样本的波动会显出来。"
     },
     {
-      "q": "两个候选点的 16 个特征完全一样时，网络会？",
+      "q": "训练准确率 88.4%、测试 85.5%，这个现象叫什么？",
       "opts": [
-        "直接报错",
-        "自动根据坐标区分它们",
-        "给它们相同的分数"
+        "欠拟合",
+        "平局",
+        "过拟合 / 泛化差距"
       ],
       "a": 2,
-      "why": "网络输入里没有坐标，只知道 16 个特征。"
+      "why": "训练集比测试集略高，说明有一点点泛化差距。"
     },
     {
-      "q": "棋盘为空时，程序会下在哪里？",
+      "q": "为什么测试集不能拿来改权重？",
       "opts": [
-        "天元 (7,7)",
-        "左上角 (0,0)",
-        "不能下，直接退出"
+        "因为它要模拟“没见过的新题”",
+        "因为测试集太小",
+        "因为 C/C++ 不能读测试集"
       ],
       "a": 0,
-      "why": "没有候选点时按约定下天元。"
+      "why": "测试集参与训练就失去验收意义。"
+    },
+    {
+      "q": "网络输给规则算法，下面哪条不是原因？",
+      "opts": [
+        "只看局部 16 个特征",
+        "版本号太低",
+        "没有向前搜索"
+      ],
+      "a": 1,
+      "why": "版本号和棋力无关。"
+    },
+    {
+      "q": "想让网络更强，比较合理的做法是？",
+      "opts": [
+        "把测试集删掉",
+        "把标签全部改成 1",
+        "增加数据、改进特征、试试更深的网络"
+      ],
+      "a": 2,
+      "why": "数据、特征、结构、训练方式都可以改。"
     }
   ],
   "fill": [
     {
-      "ask": "跳过已经有棋的格子",
-      "code": "if (board[r][c] != ____) continue;",
+      "ask": "训练总轮数",
+      "code": "#define EPOCHS ____",
       "answers": [
-        "EMPTY"
+        "80"
       ],
-      "hint": "空位常量"
+      "hint": "训练 80 轮"
     },
     {
-      "ask": "不是候选点就跳过",
-      "code": "if (!____(board, r, c)) continue;",
+      "ask": "学习率",
+      "code": "#define LR ____",
       "answers": [
-        "near_stone"
+        "0.3"
       ],
-      "hint": "候选点判断函数"
+      "hint": "本课学习率 0.3"
     },
     {
-      "ask": "把 16 个特征放进 x",
-      "code": "make_features(board, r, c, BLACK, ____);",
+      "ask": "训练集比例",
+      "code": "n_train = n * 8 / ____;",
       "answers": [
-        "x"
+        "10"
       ],
-      "hint": "特征数组"
+      "hint": "80% = 8/10"
     },
     {
-      "ask": "让网络给这一步打分",
-      "code": "out = ____(&net, x, hidden);",
+      "ask": "判断预测和正确答案是否一致",
+      "code": "if ((out >= 0.5 ? 1 : 0) == set[i].____) ok++;",
       "answers": [
-        "net_forward"
+        "label"
       ],
-      "hint": "前向计算函数"
+      "hint": "正确答案叫 label"
     },
     {
-      "ask": "比目前最高分还高",
-      "code": "if (out > ____) {",
+      "ask": "训练集准确率",
+      "code": "accuracy(&net, train_set, ____) * 100.0",
       "answers": [
-        "best"
+        "n_train"
       ],
-      "hint": "目前最高分变量"
+      "hint": "训练集数量"
     },
     {
-      "ask": "记下新的最高分",
-      "code": "best = ____;",
+      "ask": "测试集准确率",
+      "code": "accuracy(&net, test_set, ____) * 100.0",
       "answers": [
-        "out"
+        "n_test"
       ],
-      "hint": "当前分数变量"
+      "hint": "测试集数量"
     }
   ],
   "program": {
-    "title": "网络选点：40 个候选点里选最高分",
-    "note": "左边程序打印候选点数量、选中的坐标和分数；右边显示训练好的网络给每个候选点的分数。",
-    "scene": "net_scores",
-    "code": "#include <iostream>                 // 使用 cout，需要这个头文件\n#include <iomanip>                  // 使用 fixed、setprecision\n#include \"gomoku.h\"                 // 使用棋盘、候选点、落子函数\n#include \"features.h\"               // 使用 make_features\n#include \"nn.h\"                     // 使用 Net 和 net_forward\n\nusing namespace std;                // 直接写 cout、setprecision\n\nint main(void)                      // 主函数：看神经网络怎样给候选点打分\n{\n    int board[SIZE][SIZE];          // 15×15 的棋盘\n    int r, c, br = 7, bc = 7, count = 0; // 遍历坐标、最好点、候选点数量\n    Net net;                        // 训练好的网络\n    double x[FEATURE_N], hidden[NN_HID]; // 16 个特征、12 个隐藏输出\n    double out, best = -1.0;        // 当前分数、最高分数\n\n    clear_board(board);             // 先把棋盘清空\n    drop_stone(board, 7, 5, BLACK); // X 放在 (7,5)\n    drop_stone(board, 7, 6, BLACK); // X 放在 (7,6)\n    drop_stone(board, 7, 7, BLACK); // X 放在 (7,7)\n    drop_stone(board, 6, 6, WHITE); // O 放在 (6,6)\n    drop_stone(board, 8, 6, WHITE); // O 放在 (8,6)\n\n    if (!net_load(&net, \"data/weights.txt\")) { // 读取训练好的权重\n        cout << \"cannot load data/weights.txt, run train first\" << endl; // 读不到就提示\n        return 1;                   // 程序出错退出\n    }\n\n    for (r = 0; r < SIZE; r++) {    // 遍历每一行\n        for (c = 0; c < SIZE; c++) { // 遍历每一列\n            if (board[r][c] != EMPTY) continue; // 有棋的格子跳过\n            if (!near_stone(board, r, c)) continue; // 不是候选点就跳过\n            count++;                // 候选点数量加 1\n            make_features(board, r, c, BLACK, x); // 算这个候选点的 16 个特征\n            out = net_forward(&net, x, hidden); // 网络给这一步打分\n            if (out > best) {       // 如果分数比目前最高还高\n                best = out;         // 记下最高分\n                br = r;             // 记下最好的行号\n                bc = c;             // 记下最好的列号\n            }\n        }\n    }\n\n    if (count == 0) {               // 棋盘为空时没有候选点\n        br = 7;                     // 按约定下天元\n        bc = 7;                     // 天元的列号\n        best = 0.5;                 // 没有评分时给一个中间分\n    }\n\n    cout << fixed << setprecision(3); // 输出保留 3 位小数\n    cout << \"candidate points = \" << count << endl; // 打印候选点数量\n    cout << \"network picks (\" << br << \",\" << bc << \")\" // 打印网络选的坐标\n         << \", score = \" << best << endl; // 打印这一手的评分\n    return 0;                       // 程序正常结束\n}\n"
+    "title": "80 轮训练：损失往下掉，训练/测试准确率一起看",
+    "note": "右侧看 4957 个训练候选点和 1240 个测试候选点，同时显示损失和两个准确率。",
+    "scene": "train",
+    "code": "#include <iostream>                 // 使用 cout，需要这个头文件\n#include <fstream>                  // 使用 ifstream，需要这个头文件\n#include <iomanip>                  // 使用 setw、fixed、setprecision\n#include <cstdlib>                  // 使用 rand、srand，需要这个头文件\n#include \"nn.h\"                     // 使用 Net 和训练函数\n\nusing namespace std;                // 直接写 cout、ifstream、setprecision\n\n#define MAX_ROWS 8000               // 最多读入 3000 条数据\n#define EPOCHS 80                   // 训练 80 轮\n#define LR 0.3                      // 学习率 0.3\n\nstruct Sample {                    // 一条训练样本\n    double x[16];                   // 16 个特征\n    int label;                      // 标签 0 或 1\n};\n\nstatic Sample all[MAX_ROWS];        // 所有样本\nstatic Sample train_set[MAX_ROWS];  // 训练集\nstatic Sample test_set[MAX_ROWS];   // 测试集\n\nstatic double accuracy(Net *net, Sample set[], int n) // 在 set 上算准确率\n{\n    int i, ok = 0;                  // ok 是猜对的条数\n    double hidden[NN_HID];          // 存隐藏输出\n    for (i = 0; i < n; i++) {       // 遍历每一条样本\n        double out = net_forward(net, set[i].x, hidden); // 前向计算，得到输出\n        if ((out >= 0.5 ? 1 : 0) == set[i].label) ok++; // 猜对了就加 1\n    }\n    return (double)ok / n;          // 返回猜对的比例\n}\n\nint main(void)                      // 主函数：训练并打印训练集/测试集准确率\n{\n    ifstream in(\"data/gomoku_data.txt\"); // 打开数据文件，准备读取\n    int n, n_train, n_test, i, e;   // 数据数量、训练/测试数量、循环变量\n    Net net;                        // 网络对象\n    double hidden[NN_HID], loss;    // 隐藏输出、这一轮的总损失\n\n    if (!in) { cout << \"file error\" << endl; return 1; } // 文件打不开就退出\n    in >> n;                        // 第一行是样本总数\n    for (i = 0; i < n; i++) {       // 读入每一条样本\n        int j;                      // 特征下标\n        for (j = 0; j < 16; j++)    // 读 16 个特征\n            in >> all[i].x[j];      // 读一个特征\n        in >> all[i].label;         // 读标签\n    }\n    in.close();                     // 关闭文件\n\n    srand(777);                     // 固定洗牌种子\n    for (i = n - 1; i > 0; i--) {   // 打乱全部样本\n        int j = rand() % (i + 1);   // 随机位置\n        Sample t = all[i]; all[i] = all[j]; all[j] = t; // 交换整条样本\n    }\n    n_train = n * 8 / 10;           // 80% 训练集\n    n_test = n - n_train;           // 20% 测试集\n    for (i = 0; i < n_train; i++) train_set[i] = all[i]; // 复制训练集\n    for (i = 0; i < n_test; i++) test_set[i] = all[n_train + i]; // 复制测试集\n\n    net_init(&net, 12345);          // 随机初始化网络\n    for (e = 1; e <= EPOCHS; e++) { // 训练 80 轮\n        loss = 0.0;                 // 这一轮总损失清零\n        for (i = n_train - 1; i > 0; i--) { // 每轮重新打乱训练集\n            int j = rand() % (i + 1);\n            Sample t = train_set[i]; train_set[i] = train_set[j]; train_set[j] = t;\n        }\n        for (i = 0; i < n_train; i++) // 逐条训练\n            loss += net_train_one(&net, train_set[i].x, train_set[i].label, LR, hidden);\n        if (e % 10 == 0) {          // 每 10 轮打印一次\n            cout << \"epoch \" << setw(2) << e // 打印轮数\n                 << \"  loss \" << fixed << setprecision(4) << loss / n_train // 打印损失\n                 << \"  train \" << setprecision(2) // 切换成 2 位小数\n                 << accuracy(&net, train_set, n_train) * 100.0 << \"%\" // 训练准确率\n                 << \"  test \" << accuracy(&net, test_set, n_test) * 100.0 << \"%\" // 测试准确率\n                 << endl;\n        }\n    }\n    return 0;                       // 程序正常结束\n}"
   }
 };
 })();

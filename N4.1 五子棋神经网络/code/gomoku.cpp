@@ -161,30 +161,3 @@ int near_stone(int board[SIZE][SIZE], int r, int c)
     return 0;                       // 附近没有棋，不是候选点
 }
 
-int heuristic_move(int board[SIZE][SIZE], int player, int *out_r, int *out_c) // 规则算法选点
-{
-    int r, c, best = -1, count = 0; // best 是当前最高分，count 是候选点数量
-
-    for (r = 0; r < SIZE; r++) {    // 遍历每一行
-        for (c = 0; c < SIZE; c++) { // 遍历每一列
-            if (board[r][c] != EMPTY) continue; // 有棋的格子跳过
-            if (!near_stone(board, r, c)) continue; // 不是候选点就跳过
-            count++;                // 候选点数量加 1
-            {
-                int s = score_point(board, r, c, player); // 算这个候选点的分数
-                if (s > best) {     // 分数比目前最高还高
-                    best = s;       // 更新最高分
-                    *out_r = r;     // 把行号写回主程序
-                    *out_c = c;     // 把列号写回主程序
-                }
-            }
-        }
-    }
-
-    if (count == 0) {               /* 棋盘还是空的，就下天元 */
-        *out_r = 7;                 // 天元的行号
-        *out_c = 7;                 // 天元的列号
-        return 1;                   // 选好了
-    }
-    return 1;                       // 选好了
-}

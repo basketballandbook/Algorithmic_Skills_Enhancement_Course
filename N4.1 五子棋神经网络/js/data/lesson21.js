@@ -1,251 +1,274 @@
-/* 第 21 课 · 反向传播慢镜头：一个权重改多少 — 功能主线版 */
+/* 第 21 课 · 用 C 数组搭网络 — 功能主线版 */
 (function () {
   window.LESSON_21 = {
   "id": "L21",
   "no": "第 21 课",
-  "title": "反向传播慢镜头：一个权重改多少",
-  "desc": "算责任 → 改权重",
-  "animal": "hippo",
+  "title": "用 C 数组搭网络",
+  "desc": "w1[12][16] / b1 / w2 / b2 / 217 个参数",
+  "animal": "tiger",
   "teach": {
     "pages": [
       {
-        "t": "一个小评委的错题复盘",
+        "t": "把12本小本子装进一个书包",
         "p": [
-          "真实小组有12人，这里只看1个小评委。",
-          "输入 x=0.8，隐藏输出 h=0.6，组长权重 w2=0.4，起评分 b2=0.1。",
-          "先算输出约0.584，答案是0。"
+          "Net结构体就是书包。",
+          "w1装12×16个权重，b1装12个起评分；w2装12个组长权重，b2装1个组长起评分。",
+          "走到哪儿，书包一背就走。"
         ],
-        "demo": "<svg viewBox=\"0 0 320 104\">\n            <rect x=\"18\" y=\"20\" width=\"80\" height=\"58\" rx=\"11\" fill=\"#e7f2ff\" stroke=\"#b8d7f5\" stroke-width=\"2\"/><text x=\"58\" y=\"45\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"800\" fill=\"#1b5e9e\">输入 x=0.8</text><text x=\"58\" y=\"65\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"800\" fill=\"#1b5e9e\">权重 w1=0.3</text>\n            <text x=\"115\" y=\"55\" font-size=\"22\" font-weight=\"900\" fill=\"#78907c\">→</text>\n            <rect x=\"142\" y=\"20\" width=\"70\" height=\"58\" rx=\"11\" fill=\"#fff8dc\" stroke=\"#f0c93c\" stroke-width=\"2\"/><text x=\"177\" y=\"45\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"800\" fill=\"#8a6a00\">隐藏 h=0.6</text><text x=\"177\" y=\"65\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"800\" fill=\"#8a6a00\">w2=0.4</text>\n            <text x=\"228\" y=\"55\" font-size=\"22\" font-weight=\"900\" fill=\"#78907c\">→</text>\n            <rect x=\"252\" y=\"20\" width=\"54\" height=\"58\" rx=\"11\" fill=\"#ffedeb\" stroke=\"#f5b3ae\" stroke-width=\"2\"/><text x=\"279\" y=\"45\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"800\" fill=\"#a3332c\">输出</text><text x=\"279\" y=\"65\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"900\" fill=\"#a3332c\">0.584</text>\n          </svg>",
-        "note": "一个小例子：一个组员、一个组长。",
-        "tip": "真实网络只是把这一套重复12份、16份。",
-        "board": "main0"
+        "demo": "<svg viewBox=\"0 0 320 112\">\n            <rect x=\"20\" y=\"14\" width=\"280\" height=\"84\" rx=\"12\" fill=\"#f7fbf4\" stroke=\"#cfe3c6\" stroke-width=\"2\"/>\n            <text x=\"34\" y=\"38\" font-size=\"12\" font-family=\"Consolas,monospace\" font-weight=\"800\" fill=\"#3f6b4a\">struct Net {</text>\n            <text x=\"46\" y=\"58\" font-size=\"12\" font-family=\"Consolas,monospace\" font-weight=\"800\" fill=\"#3f6b4a\">double w1[12][16];</text>\n            <text x=\"46\" y=\"76\" font-size=\"12\" font-family=\"Consolas,monospace\" font-weight=\"800\" fill=\"#3f6b4a\">double b1[12]; ...</text>\n            <text x=\"34\" y=\"94\" font-size=\"12\" font-family=\"Consolas,monospace\" font-weight=\"800\" fill=\"#3f6b4a\">};</text>\n          </svg>",
+        "note": "一个结构体，把小组的“小本本”全装进去。",
+        "tip": "用普通数组，简单、透明、看得见每一格。"
       },
       {
-        "t": "组长先认错",
+        "t": "217个数：书包里有多少张卡片",
         "p": [
-          "公式是 <code>d2 = out - label</code>。",
-          "这里 out=0.584，label=0，所以 d2=0.584。",
-          "输出偏高。"
+          "w1：12×16=192；b1：12；w2：12；b2：1。",
+          "总共192+12+12+1=217。",
+          "这就是学生小组的全部“记忆”。"
         ],
-        "note": "d2 = 0.584 - 0 = 0.584。",
-        "tip": "输出偏高，就要往下压。"
+        "note": "217个数，就是小组的全部经验。",
+        "tip": "训练，就是不断改这217个数。"
       },
       {
-        "t": "再找小评委的责任",
+        "t": "不能全填0",
         "p": [
-          "公式是 <code>d1 = d2 × w2 × h × (1-h)</code>。",
-          "代入：0.584×0.4×0.6×0.4≈0.0561。",
-          "连接越强、开关越灵，责任越大。"
+          "如果12个小评委的小本本一样，他们就永远一样。",
+          "像12个评委都抄同一份答案，讨论没意义。",
+          "要随机初始化，让他们各有各的侧重点。"
         ],
-        "note": "d1约等于0.0561。",
-        "tip": "算d1时要用旧的w2。"
+        "tip": "不是随便，是为了打破“全都一样”。",
+        "note": "随机初始化，是为了让12个人不一样。"
       },
       {
-        "t": "改组长的权重",
+        "t": "随机初始化",
         "p": [
-          "<code>w2 = w2 - 学习率 × d2 × h</code>。",
-          "代入：0.4-0.5×0.584×0.6≈0.2248。",
-          "<code>b2 = b2 - 学习率 × d2</code>，也就是 0.1-0.5×0.584≈-0.192。"
+          "net_init给w1填-0.5~0.5的随机数。",
+          "种子固定，每次起点一样。",
+          "像发牌：牌是随机的，但洗牌方式固定就能复现。"
         ],
-        "note": "输出偏高，所以把w2、b2往下压。",
-        "tip": "标签是0，输出却偏高。"
+        "note": "初始化：给小组一个随机的起点。",
+        "tip": "种子固定，每次跑出来一样。"
       },
       {
-        "t": "改小评委的权重",
+        "t": "前向：按书包里的卡片算",
         "p": [
-          "<code>w1 = w1 - 学习率 × d1 × x</code>。",
-          "代入：0.3-0.5×0.0561×0.8≈0.2776。",
-          "<code>b1 = b1 - 学习率 × d1</code>，也就是 0.2-0.5×0.0561≈0.1720。"
+          "每个小评委用16个w1×x，加b1，过sigmoid。",
+          "组长用12个w2×hidden，加b2，过sigmoid。",
+          "和上一课一样，只是数字变成16和12。"
         ],
-        "note": "在这个例子里，小评委责任小，所以改得少。",
-        "tip": "这一步的责任，是从后面分回来的。"
+        "note": "前向：一层一层算到输出。",
+        "tip": "这一步不改权重。"
       },
       {
-        "t": "先算d1，再改w2",
+        "t": "补充：STL是什么；为什么本课不用它",
         "p": [
-          "d1的公式里要用w2。",
-          "如果先把w2改了，再算d1，用的就是新权重。",
-          "顺序：前向→d2→d1→改w2/b2→改w1/b1。"
+          "STL是C++标准模板库，里面有很多现成工具，比如 vector、string、sort。用它可以少写很多底层代码。",
+          "本课程用普通数组（int board[15][15]、w1[12][16]）和循环，是为了让每个数、每一步都看得见；不是STL不好。",
+          "以后做软件工程可以学STL；这一阶段先把数组、结构体、循环、地址学清楚，再看现成工具会更容易。",
+          "考试里问“不用STL的好处”，可以答：结构透明、方便打印和检查、适合理解底层；而不是“STL不能用”。"
         ],
-        "tip": "一次复盘只改一点，多次才明显。",
-        "note": "先分责任，再动权重。"
+        "note": "本课不用STL，是为了看清底层；不是禁止STL。",
+        "tip": "先把普通数组吃透，再用STL提速。"
+      },
+      {
+        "t": "为什么用普通数组",
+        "p": [
+          "最大一张表12×16，普通数组够用。",
+          "打印出来就是一块数字，好检查。",
+          "先把简单工具用明白，比堆复杂工具更重要。"
+        ],
+        "tip": "先看清，再优化。",
+        "note": "能用数组和循环说清楚，就不引入复杂东西。"
       }
     ]
   },
   "walk": {
-    "lead": "这段程序用真实的 16→12→1 网络训练一条样本，打印输出和两个权重的变化。",
+    "lead": "这段程序调用真实的 Net 和 net_init、net_forward，算出隐藏层输出和最终分数。",
     "steps": [
       {
         "t": "先看整段程序",
-        "code": "#include <iostream>                 // 使用 cout，需要这个头文件\n#include <iomanip>                  // 使用 fixed、setprecision\n#include \"nn.h\"                     // 使用 Net 和网络函数\n\nusing namespace std;                // 直接写 cout、setprecision\n\nint main(void)                      // 主函数：训练一条样本，观察权重变化\n{\n    Net net;                        // 网络对象\n    double x[NN_IN] = {0.8, 1.0, 0.2, 0.5,   // 第 1~4 个输入\n                       0.2, 1.0, 0.2, 1.0,   // 第 5~8 个输入\n                       0.2, 1.0, 0.2, 1.0,   // 第 9~12 个输入\n                       0.2, 1.0, 0.2, 1.0};  // 第 13~16 个输入\n    double hidden[NN_HID];          // 存 12 个隐藏输出\n    double out, loss, w1_before, w2_before; // 输出、损失、训练前的两个权重\n\n    net_init(&net, 12345);          // 随机初始化网络\n    out = net_forward(&net, x, hidden); // 先算训练前的输出\n    cout << fixed << setprecision(3); // 后面的小数都保留 3 位\n    cout << \"before: out = \" << out << endl; // 打印训练前输出\n\n    w1_before = net.w1[0][0];       // 记住训练前的 w1[0][0]\n    w2_before = net.w2[0];          // 记住训练前的 w2[0]\n\n    loss = net_train_one(&net, x, 1, 0.5, hidden); // 训练一条样本，标签 1，学习率 0.5\n    cout << \"loss = \" << loss << endl; // 打印这一条的交叉熵损失\n\n    out = net_forward(&net, x, hidden); // 用新权重重算输出\n    cout << \"after : out = \" << out << endl; // 打印训练后输出\n    cout << setprecision(4) // 权重保留 4 位小数\n         << \"w1[0][0]: \" << w1_before << \" -> \" << net.w1[0][0] << endl; // 对比 w1 的变化\n    cout << \"w2[0]   : \" << w2_before << \" -> \" << net.w2[0] << endl; // 对比 w2 的变化\n    return 0;                       // 程序正常结束\n}",
-        "note": "这段程序用真实网络训练一条样本，打印输出和权重变化。"
+        "code": "#include <iostream>                 // 使用 cout，需要这个头文件\n#include <iomanip>                  // 使用 fixed、setprecision\n#include \"nn.h\"                     // 使用 Net 结构体和网络函数\n\nusing namespace std;                // 直接写 cout、setprecision\n\nint main(void)                      // 主函数：初始化网络并算一次前向\n{\n    Net net;                        // 网络对象：里面装着 217 个参数\n    double x[NN_IN] = {0.8, 1.0, 0.2, 0.5,   // 第 1~4 个输入\n                       0.2, 1.0, 0.2, 1.0,   // 第 5~8 个输入\n                       0.2, 1.0, 0.2, 1.0,   // 第 9~12 个输入\n                       0.2, 1.0, 0.2, 1.0};  // 第 13~16 个输入\n    double hidden[NN_HID];          // 用来装 12 个隐藏输出\n    double out;                     // 用来装最终输出\n\n    net_init(&net, 12345);          // 用种子 12345 随机初始化全部参数\n    out = net_forward(&net, x, hidden); // 前向计算：x -> hidden -> out\n\n    cout << fixed << setprecision(3); // 后面的小数都保留 3 位\n    cout << \"hidden[0] = \" << hidden[0] << endl; // 打印第 1 个隐藏输出\n    cout << \"output    = \" << out << endl;       // 打印最终输出\n    return 0;                       // 程序正常结束\n}",
+        "note": "这段程序先随机初始化，再算一遍前向。"
       },
       {
-        "t": "记住训练前的权重",
-        "code": "    w1_before = net.w1[0][0];       // 记住训练前的 w1[0][0]\n    w2_before = net.w2[0];          // 记住训练前的 w2[0]",
-        "note": "先记住训练前的权重，方便对比。"
+        "t": "准备 16 个输入",
+        "code": "    double x[NN_IN] = {0.8, 1.0, 0.2, 0.5,   // 第 1~4 个输入\n                       0.2, 1.0, 0.2, 1.0,   // 第 5~8 个输入\n                       0.2, 1.0, 0.2, 1.0,   // 第 9~12 个输入\n                       0.2, 1.0, 0.2, 1.0};  // 第 13~16 个输入",
+        "note": "准备 16 个输入。"
       },
       {
-        "t": "训练一条样本",
-        "code": "    loss = net_train_one(&net, x, 1, 0.5, hidden); // 训练一条样本，标签 1，学习率 0.5\n    cout << \"loss = \" << loss << endl; // 打印这一条的交叉熵损失",
-        "note": "<code>net_train_one</code> 里面就是前向、算 d2、算 d1、更新。"
+        "t": "初始化网络",
+        "code": "    net_init(&net, 12345);          // 用种子 12345 随机初始化全部参数",
+        "note": "<code>net_init</code> 把 217 个参数随机填上。",
+        "tip": "同样种子、同样代码，得到同样的初始网络。"
       },
       {
-        "t": "对比训练前后的权重",
-        "code": "    cout << setprecision(4) // 权重保留 4 位小数\n         << \"w1[0][0]: \" << w1_before << \" -> \" << net.w1[0][0] << endl; // 对比 w1 的变化\n    cout << \"w2[0]   : \" << w2_before << \" -> \" << net.w2[0] << endl; // 对比 w2 的变化",
-        "note": "一条样本只会让每个权重动一点点。"
+        "t": "前向计算",
+        "code": "    out = net_forward(&net, x, hidden); // 前向计算：x -> hidden -> out",
+        "note": "<code>net_forward</code> 算出隐藏层和最终输出。",
+        "tip": "这个 out 还没有经过训练，所以别期待它准。"
       }
     ]
   },
   "tf": [
     {
-      "q": "输出层责任 d2 的公式是 <code>out - label</code>。",
+      "q": "w1 是一个 12×16 的二维数组，保存输入层到隐藏层的权重。",
       "a": true,
-      "why": "这是 sigmoid + 交叉熵组合后的误差项。"
+      "why": "12 个隐藏神经元，每个接收 16 个输入。"
     },
     {
-      "q": "计算隐藏层责任 d1 时，应该使用更新后的 w2。",
+      "q": "整个网络一共有 217 个参数。",
+      "a": true,
+      "why": "192 + 12 + 12 + 1 = 217。"
+    },
+    {
+      "q": "权重初始化时全部设成 0，是训练效果最好的做法。",
       "a": false,
-      "why": "必须用旧的 w2，先用旧权重算 d1，再更新 w2。"
+      "why": "全 0 会导致对称，网络学不到不同特征。"
     },
     {
-      "q": "<code>d1 = d2 × w2 × h × (1-h)</code> 里的 <code>h×(1-h)</code> 来自 sigmoid 的斜率。",
+      "q": "b1 是隐藏层的偏置数组，共 12 个元素。",
       "a": true,
-      "why": "sigmoid 的导数是 h(1-h)。"
+      "why": "每个隐藏神经元一个偏置。"
     },
     {
-      "q": "标签是 0，网络输出 0.584，那么输出偏高，w2 会被往下压。",
-      "a": true,
-      "why": "d2=0.584>0，减去 lr×d2×h，w2 变小。"
-    },
-    {
-      "q": "隐藏层权重 w1 的更新公式里，要乘输入 x。",
-      "a": true,
-      "why": "w1 -= lr × d1 × x。"
-    },
-    {
-      "q": "一条样本训练一次，权重就会一步到位，不需要重复训练。",
+      "q": "使用 <code>net_forward</code> 后，网络会自动把权重改好。",
       "a": false,
-      "why": "每次只改一小步，要重复很多轮。"
+      "why": "前向计算不改权重，训练才会。"
+    },
+    {
+      "q": "w2 有 12 个元素，对应 12 个隐藏输出连到输出层。",
+      "a": true,
+      "why": "每个隐藏神经元到输出层有一个权重。"
     }
   ],
   "mc": [
     {
-      "q": "out=0.584，label=0，d2 等于多少？",
+      "q": "Net 结构体里，哪一个数组最大？",
       "opts": [
-        "-0.584",
-        "0",
-        "0.584"
-      ],
-      "a": 2,
-      "why": "d2=out-label=0.584。"
-    },
-    {
-      "q": "d2=0.584、w2=0.4、h=0.6，d1 大约是多少？",
-      "opts": [
-        "0.056",
-        "0.584",
-        "0.234"
+        "w1[12][16]",
+        "b1[12]",
+        "w2[12]"
       ],
       "a": 0,
-      "why": "0.584×0.4×0.6×0.4≈0.056。"
+      "why": "w1 有 192 个元素，最大。"
     },
     {
-      "q": "学习率 0.5、d2=0.584、h=0.6，w2 从 0.4 变成？",
+      "q": "如果隐藏层改成 8 个神经元，w1 会变成什么形状？",
       "opts": [
-        "0.575",
-        "0.225",
-        "0.4"
+        "12×8",
+        "8×16",
+        "8×1"
       ],
       "a": 1,
-      "why": "0.4 - 0.5×0.584×0.6≈0.225。"
+      "why": "8 个隐藏神经元，每个 16 个输入。"
     },
     {
-      "q": "为什么更新 w2 之前要先算 d1？",
+      "q": "为什么用随机数初始化权重？",
       "opts": [
-        "因为 d1 要打印",
-        "因为 w2 不能改",
-        "因为 d1 要用旧 w2"
+        "因为 C/C++ 不能写 0",
+        "让输出变成 1",
+        "让神经元一开始有不同角度，打破对称"
       ],
       "a": 2,
-      "why": "先用旧权重算责任，再改权重。"
+      "why": "随机初始化让每个神经元走不同的路。"
     },
     {
-      "q": "标签是 1、输出是 0.2，d2 是正还是负？",
+      "q": "net_forward 里，隐藏层 sigmoid 的输出会传给谁？",
       "opts": [
-        "负",
-        "正",
-        "0"
+        "输出层的加权和",
+        "输入层",
+        "棋盘"
       ],
       "a": 0,
-      "why": "0.2-1=-0.8，负的。"
+      "why": "隐藏输出是输出层的输入。"
     },
     {
-      "q": "这次更新里，哪一层分到的责任更大？",
+      "q": "如果 b2 是 0，w2 全是 0，但 w1 正常，网络会怎样？",
       "opts": [
-        "隐藏层 d1",
-        "输出层 d2",
-        "一样大"
+        "输出正常",
+        "输出恒为 0.5，隐藏层再努力也传不出去",
+        "程序编译错误"
       ],
       "a": 1,
-      "why": "d2≈0.584，d1≈0.056，输出层大得多。"
+      "why": "输出层没有权重连接，输出只剩 sigmoid(0)=0.5。"
+    },
+    {
+      "q": "不用 STL，用普通数组写网络的好处是？",
+      "opts": [
+        "不需要写循环",
+        "运行速度一定最快",
+        "结构清楚，容易打印和调试"
+      ],
+      "a": 2,
+      "why": "数组加循环，能看清每个数放在哪里。"
     }
   ],
   "fill": [
     {
-      "ask": "输出层误差",
-      "code": "d2 = out - ____;",
+      "ask": "输入到隐藏层的权重数组",
+      "code": "double w1[NN_HID][____];",
       "answers": [
-        "label"
+        "NN_IN",
+        "16"
       ],
-      "hint": "正确答案"
+      "hint": "输入特征数量"
     },
     {
-      "ask": "隐藏层责任",
-      "code": "d1[i] = d2 * ____[i] * h[i] * (1 - h[i]);",
+      "ask": "隐藏层偏置数组",
+      "code": "double b1[____];",
       "answers": [
-        "w2"
+        "NN_HID",
+        "12"
       ],
-      "hint": "输出层权重数组"
+      "hint": "隐藏神经元数量"
     },
     {
-      "ask": "更新输出权重",
-      "code": "w2 -= lr * d2 * ____;",
+      "ask": "输出层权重数组",
+      "code": "double w2[____];",
       "answers": [
-        "h"
+        "NN_HID",
+        "12"
       ],
-      "hint": "乘隐藏输出 h"
+      "hint": "每个隐藏神经元连一个权重"
     },
     {
-      "ask": "更新隐藏层权重",
-      "code": "w1 -= lr * d1 * ____;",
+      "ask": "初始化网络",
+      "code": "net_init(&net, ____);",
       "answers": [
-        "x"
+        "12345"
       ],
-      "hint": "乘输入 x"
+      "hint": "本课用的种子"
     },
     {
-      "ask": "学习率",
-      "code": "loss = net_train_one(&net, x, 1, ____, hidden);",
+      "ask": "前向计算",
+      "code": "out = net_forward(&net, x, ____);",
       "answers": [
-        "0.5"
+        "hidden"
       ],
-      "hint": "本课学习率"
+      "hint": "保存 12 个隐藏输出的数组"
     },
     {
-      "ask": "用旧的 w2 算隐藏层责任",
-      "code": "d1 = d2 * ____ * h * (1 - h);",
+      "ask": "输出层偏置的名字",
+      "code": "net->____ = rnd() - 0.5;",
       "answers": [
-        "w2"
+        "b2"
       ],
-      "hint": "更新前的 w2"
+      "hint": "输出层偏置是 b2"
     }
   ],
   "program": {
-    "title": "训练一条样本：输出变了，权重也变了",
-    "note": "左侧是真实的 16→12→1 网络；右侧为了看清公式，把一个隐藏神经元简化成一张小图。",
-    "scene": "gradient",
-    "code": "#include <iostream>                 // 使用 cout，需要这个头文件\n#include <iomanip>                  // 使用 fixed、setprecision\n#include \"nn.h\"                     // 使用 Net 和网络函数\n\nusing namespace std;                // 直接写 cout、setprecision\n\nint main(void)                      // 主函数：训练一条样本，观察权重变化\n{\n    Net net;                        // 网络对象\n    double x[NN_IN] = {0.8, 1.0, 0.2, 0.5,   // 第 1~4 个输入\n                       0.2, 1.0, 0.2, 1.0,   // 第 5~8 个输入\n                       0.2, 1.0, 0.2, 1.0,   // 第 9~12 个输入\n                       0.2, 1.0, 0.2, 1.0};  // 第 13~16 个输入\n    double hidden[NN_HID];          // 存 12 个隐藏输出\n    double out, loss, w1_before, w2_before; // 输出、损失、训练前的两个权重\n\n    net_init(&net, 12345);          // 随机初始化网络\n    out = net_forward(&net, x, hidden); // 先算训练前的输出\n    cout << fixed << setprecision(3); // 后面的小数都保留 3 位\n    cout << \"before: out = \" << out << endl; // 打印训练前输出\n\n    w1_before = net.w1[0][0];       // 记住训练前的 w1[0][0]\n    w2_before = net.w2[0];          // 记住训练前的 w2[0]\n\n    loss = net_train_one(&net, x, 1, 0.5, hidden); // 训练一条样本，标签 1，学习率 0.5\n    cout << \"loss = \" << loss << endl; // 打印这一条的交叉熵损失\n\n    out = net_forward(&net, x, hidden); // 用新权重重算输出\n    cout << \"after : out = \" << out << endl; // 打印训练后输出\n    cout << setprecision(4) // 权重保留 4 位小数\n         << \"w1[0][0]: \" << w1_before << \" -> \" << net.w1[0][0] << endl; // 对比 w1 的变化\n    cout << \"w2[0]   : \" << w2_before << \" -> \" << net.w2[0] << endl; // 对比 w2 的变化\n    return 0;                       // 程序正常结束\n}"
+    "title": "12×16 的权重表长什么样",
+    "note": "右侧用颜色表示真实训练后权重的正负。点运行演示会一行一行扫过去。",
+    "scene": "build",
+    "code": "#include <iostream>                 // 使用 cout，需要这个头文件\n#include <iomanip>                  // 使用 fixed、setprecision\n#include \"nn.h\"                     // 使用 Net 结构体和网络函数\n\nusing namespace std;                // 直接写 cout、setprecision\n\nint main(void)                      // 主函数：初始化网络并算一次前向\n{\n    Net net;                        // 网络对象：里面装着 217 个参数\n    double x[NN_IN] = {0.8, 1.0, 0.2, 0.5,   // 第 1~4 个输入\n                       0.2, 1.0, 0.2, 1.0,   // 第 5~8 个输入\n                       0.2, 1.0, 0.2, 1.0,   // 第 9~12 个输入\n                       0.2, 1.0, 0.2, 1.0};  // 第 13~16 个输入\n    double hidden[NN_HID];          // 用来装 12 个隐藏输出\n    double out;                     // 用来装最终输出\n\n    net_init(&net, 12345);          // 用种子 12345 随机初始化全部参数\n    out = net_forward(&net, x, hidden); // 前向计算：x -> hidden -> out\n\n    cout << fixed << setprecision(3); // 后面的小数都保留 3 位\n    cout << \"hidden[0] = \" << hidden[0] << endl; // 打印第 1 个隐藏输出\n    cout << \"output    = \" << out << endl;       // 打印最终输出\n    return 0;                       // 程序正常结束\n}"
+  },
+  "play": {
+    "default": "net_untrained",
+    "options": [
+      "net_untrained"
+    ],
+    "label": "网络（训练前）",
+    "hint": "权重还没训练，看看它现在下得有多乱。"
   }
 };
 })();

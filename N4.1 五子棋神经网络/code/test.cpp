@@ -5,7 +5,7 @@
 
 using namespace std;                // 直接写 cout、ifstream、setprecision
 
-#define MAX_TEST 1500               // 最多读入 1500 条测试样本
+#define MAX_TEST 3000               // 最多读入 3000 条测试样本
 
 struct Sample {                     // 一条测试样本
     double x[FEATURE_N];            // 16 个特征

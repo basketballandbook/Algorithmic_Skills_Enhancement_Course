@@ -1,253 +1,257 @@
-/* 第 20 课 · 从答案往回分责任 — 功能主线版 */
+/* 第 20 课 · 为什么中间要加一层 — 功能主线版 */
 (function () {
   window.LESSON_20 = {
   "id": "L20",
   "no": "第 20 课",
-  "title": "从答案往回分责任",
-  "desc": "反向传播 / 分责任 / 改权重",
-  "animal": "squirrel",
+  "title": "为什么中间要加一层",
+  "desc": "隐藏层 / 特征组合 / 非线性",
+  "animal": "monkey",
   "teach": {
     "pages": [
       {
-        "t": "考完试，开始错题复盘",
+        "t": "一个评委容易看走眼",
         "p": [
-          "前向是学生交卷，反向是老师讲错题。",
-          "组长先知道自己错了多少，再把责任分给12个小评委。",
-          "这就是反向传播。"
+          "有些关系，一个线性判断分不开。",
+          "比如“两个输入不同”，一条线分不开，这就是XOR。",
+          "五子棋里“自己连四”和“对手快赢”也要一起看。"
         ],
-        "demo": "<svg viewBox=\"0 0 320 112\">\n            <g font-size=\"11\" font-weight=\"900\" fill=\"#5d7361\">\n              <rect x=\"16\" y=\"24\" width=\"70\" height=\"54\" rx=\"11\" fill=\"#eaf4ff\" stroke=\"#b8d7f5\" stroke-width=\"2\"/><text x=\"51\" y=\"55\" text-anchor=\"middle\" fill=\"#1b5e9e\">输入</text>\n              <rect x=\"116\" y=\"24\" width=\"80\" height=\"54\" rx=\"11\" fill=\"#fff8dc\" stroke=\"#f0c93c\" stroke-width=\"2\"/><text x=\"156\" y=\"55\" text-anchor=\"middle\" fill=\"#8a6a00\">隐藏层</text>\n              <rect x=\"226\" y=\"24\" width=\"78\" height=\"54\" rx=\"11\" fill=\"#ffedeb\" stroke=\"#f5b3ae\" stroke-width=\"2\"/><text x=\"265\" y=\"55\" text-anchor=\"middle\" fill=\"#a3332c\">输出</text>\n            </g>\n            <path d=\"M52 92 H270\" stroke=\"#e8615a\" stroke-width=\"2.5\" stroke-dasharray=\"7 5\" marker-end=\"url(#arr)\"/>\n            <path d=\"M52 18 H270\" stroke=\"#4a9fdf\" stroke-width=\"2.5\" marker-end=\"url(#arr)\"/>\n            <text x=\"160\" y=\"104\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"800\" fill=\"#c03a34\">反向：把责任传回去</text>\n            <defs><marker id=\"arr\" markerWidth=\"8\" markerHeight=\"8\" refX=\"6\" refY=\"3\" orient=\"auto\"><path d=\"M0 0 L6 3 L0 6 Z\" fill=\"#e8615a\"/></marker></defs>\n          </svg>",
-        "note": "前向交卷，反向复盘。",
-        "tip": "反向传播不是重新做一遍，而是把错误分回去。",
-        "board": "main1"
+        "demo": "<svg viewBox=\"0 0 320 112\">\n            <rect x=\"60\" y=\"10\" width=\"110\" height=\"92\" rx=\"10\" fill=\"#f7fbf4\" stroke=\"#cfe3c6\" stroke-width=\"2\"/>\n            <circle cx=\"85\" cy=\"36\" r=\"10\" fill=\"#e8615a\"/><circle cx=\"145\" cy=\"76\" r=\"10\" fill=\"#e8615a\"/>\n            <circle cx=\"85\" cy=\"76\" r=\"10\" fill=\"#4a9fdf\"/><circle cx=\"145\" cy=\"36\" r=\"10\" fill=\"#4a9fdf\"/>\n            <text x=\"244\" y=\"46\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"900\" fill=\"#c03a34\">一条直线</text>\n            <text x=\"244\" y=\"68\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"900\" fill=\"#c03a34\">分不开</text>\n          </svg>",
+        "note": "一个判断不够时，就要多个判断组合。",
+        "tip": "不是所有问题都能用一条线分开。"
       },
       {
-        "t": "组长先认错",
+        "t": "小评委先做OR / AND",
         "p": [
-          "输出层先用 <code>d2 = out - label</code> 算一个误差。",
-          "d2是负数，说明打低了；是正数，说明打高了。",
-          "像组长先看总分差多少，再往下追责。"
+          "一个小评委判断“至少一个1”（OR）。",
+          "另一个判断“两个都是1”（AND）。",
+          "组长把两个判断一组合，就能判断“不同”。",
+          "像先分头查两条线索，再合起来判断。"
         ],
-        "note": "组长误差：预测减答案。",
-        "tip": "这是输出开关和扣分规则合起来的简化结果。",
-        "board": "main1"
+        "demo": "<svg viewBox=\"0 0 320 110\">\n            <rect x=\"20\" y=\"16\" width=\"88\" height=\"70\" rx=\"12\" fill=\"#eaf4ff\" stroke=\"#b8d7f5\" stroke-width=\"2\"/>\n            <text x=\"64\" y=\"45\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"900\" fill=\"#1b5e9e\">x1, x2</text>\n            <text x=\"120\" y=\"55\" font-size=\"22\" font-weight=\"900\" fill=\"#b37f00\">→</text>\n            <rect x=\"142\" y=\"16\" width=\"80\" height=\"70\" rx=\"12\" fill=\"#fff8dc\" stroke=\"#f0c93c\" stroke-width=\"2\"/>\n            <text x=\"182\" y=\"42\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"900\" fill=\"#8a6a00\">隐藏层</text>\n            <text x=\"182\" y=\"63\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"900\" fill=\"#8a6a00\">OR / AND</text>\n            <text x=\"246\" y=\"55\" font-size=\"22\" font-weight=\"900\" fill=\"#b37f00\">→</text>\n            <rect x=\"268\" y=\"16\" width=\"40\" height=\"70\" rx=\"12\" fill=\"#ffedeb\" stroke=\"#f5b3ae\" stroke-width=\"2\"/>\n            <text x=\"288\" y=\"56\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"900\" fill=\"#a3332c\">XOR</text>\n          </svg>",
+        "note": "隐藏层先把题拆成小判断，再由组长组合。",
+        "tip": "这就是“换一种描述”。"
       },
       {
-        "t": "组长把锅分给组员",
+        "t": "没有开关，组合白搭",
         "p": [
-          "谁的话影响大，谁多担责。",
-          "连到组长的权重w2越大，影响越大。",
-          "再乘上小评委开关的灵敏度 h×(1-h)。"
+          "如果小评委后面没有开关，大家只是把数字传一遍。",
+          "组长再汇总，也还是线性相加。",
+          "开关让小评委能表达“有/没有”“像/不像”。"
         ],
-        "demo": "<svg viewBox=\"0 0 320 112\">\n            <rect x=\"24\" y=\"28\" width=\"76\" height=\"52\" rx=\"12\" fill=\"#fff8dc\" stroke=\"#f0c93c\" stroke-width=\"2\"/>\n            <text x=\"62\" y=\"59\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"900\" fill=\"#8a6a00\">隐藏 12 个</text>\n            <path d=\"M184 54 H110\" stroke=\"#e8615a\" stroke-width=\"2.5\" stroke-dasharray=\"6 4\"/>\n            <text x=\"148\" y=\"44\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"800\" fill=\"#c03a34\">× w2[i]</text>\n            <rect x=\"190\" y=\"28\" width=\"106\" height=\"52\" rx=\"12\" fill=\"#ffedeb\" stroke=\"#f5b3ae\" stroke-width=\"2\"/>\n            <text x=\"243\" y=\"51\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"900\" fill=\"#a3332c\">输出误差 d2</text>\n            <text x=\"243\" y=\"69\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"800\" fill=\"#a3332c\">= out - label</text>\n          </svg>",
-        "note": "连接越强、开关越灵，责任越大。",
-        "tip": "d1要在改w2之前算，用的是旧权重。"
+        "tip": "没有非线性，多层等于一层。",
+        "note": "隐藏层 + 开关，才真正增加能力。"
       },
       {
-        "t": "先分责任，再改小本本",
+        "t": "本课程的小组",
         "p": [
-          "必须先用旧w2算d1，再去改w2。",
-          "如果先改w2，再算d1，用的就是新权重。",
-          "像先查清责任，再改每个人的工作记录。"
+          "16个输入，12个小评委，1个组长。",
+          "12个人从不同角度看同一张照片。",
+          "组长再把意见综合。"
         ],
-        "tip": "顺序反了，方向会不对。",
-        "note": "先分责任，再动权重。"
+        "note": "12个小评委 = 12个中间判断。",
+        "tip": "不是12个网络，是一个小组里的12个人。"
       },
       {
-        "t": "改组长，也改组员",
+        "t": "人越多越好吗",
         "p": [
-          "组长：w2按d2×h改，b2按d2改。",
-          "组员：w1按d1×x改，b1按d1改。",
-          "每个权重按责任改一点，都乘学习率。"
+          "不一定。人多，参数多，训练慢，还容易背答案。",
+          "数据少时，小小组反而稳。",
+          "合适比大更重要。"
         ],
-        "note": "每个权重都乘学习率，步子不会太大。",
-        "tip": "责任大、输入大，就改得多一点。"
+        "tip": "先跑通，再变大。",
+        "note": "结构不是越大越好，合适最重要。"
       },
       {
-        "t": "不用怕公式：就是分责任",
+        "t": "回到五子棋",
         "p": [
-          "错误从后往前，一层层分。",
-          "每过一层，乘上当地权重和开关灵敏度。",
-          "先记住“分责任”，公式只是它的写法。"
+          "一个小评委只盯一个数。",
+          "小组能学“我连四、对手也快赢”这种组合。",
+          "这就是中间加一层的意思。"
         ],
-        "tip": "下一课，拿一个小评委把数字算慢一点。",
-        "note": "反向传播 = 把错误从后往前分责任。"
+        "tip": "这就是隐藏层的价值。",
+        "note": "小组会组合特征，看起来才更聪明。",
+        "board": "main"
       }
     ]
   },
   "walk": {
-    "lead": "这段程序用真实网络训练一条样本，看输出怎样改变。",
+    "lead": "这段程序用两个隐藏神经元，拼出一个 XOR：不同为 1，相同为 0。",
     "steps": [
       {
         "t": "先看整段程序",
-        "code": "#include <iostream>                 // 使用 cout，需要这个头文件\n#include <iomanip>                  // 使用 fixed、setprecision\n#include \"nn.h\"                     // 使用 Net 结构体和训练函数\n\nusing namespace std;                // 直接写 cout、setprecision\n\nint main(void)                      // 主函数：训练一条样本，看输出怎么变\n{\n    Net net;                        // 网络对象\n    double x[NN_IN] = {0.8, 1.0, 0.2, 0.5,   // 第 1~4 个输入\n                       0.2, 1.0, 0.2, 1.0,   // 第 5~8 个输入\n                       0.2, 1.0, 0.2, 1.0,   // 第 9~12 个输入\n                       0.2, 1.0, 0.2, 1.0};  // 第 13~16 个输入\n    double hidden[NN_HID];          // 存 12 个隐藏输出\n    double out, loss;               // out 是预测值，loss 是损失\n\n    net_init(&net, 12345);          // 随机初始化网络\n\n    out = net_forward(&net, x, hidden); // 先算训练前的输出\n    cout << fixed << setprecision(3); // 后面的小数都保留 3 位\n    cout << \"before: out = \" << out << endl; // 打印训练前的输出\n\n    /* 标签是 1：训练一次，loss 会返回这一条的交叉熵 */\n    loss = net_train_one(&net, x, 1, 0.5, hidden); // 训练一次，学习率 0.5\n    cout << \"loss = \" << loss << endl; // 打印这一条样本的损失\n\n    out = net_forward(&net, x, hidden);  // 用更新后的权重重算输出\n    cout << \"after : out = \" << out << endl; // 打印训练后的输出\n    return 0;                       // 程序正常结束\n}",
-        "note": "这段程序用真实网络训练一条样本，看输出怎样改变。"
+        "code": "#include <iostream>                 // 使用 cout，需要这个头文件\n#include <iomanip>                  // 使用 fixed、setprecision\n#include <cmath>                    // 使用 exp，需要这个头文件\n\nusing namespace std;                // 直接写 cout、setprecision\n\ndouble sigmoid(double z)            // sigmoid 函数\n{\n    return 1.0 / (1.0 + exp(-z));   // 1 / (1 + e 的 -z 次方)\n}\n\nint main(void)                      // 主函数：用两个隐藏神经元算 XOR\n{\n    int x1, x2;                     // 两个输入，只能取 0 或 1\n    double h1, h2, out;             // h1 是 OR，h2 是 AND，out 是最终输出\n\n    /* 用两个隐藏神经元实现 XOR：相同输出 0，不同输出 1 */\n    for (x1 = 0; x1 <= 1; x1++) {   // x1 依次取 0、1\n        for (x2 = 0; x2 <= 1; x2++) { // x2 依次取 0、1\n            h1 = sigmoid(20.0 * x1 + 20.0 * x2 - 10.0);   /* OR：至少一个 1 */\n            h2 = sigmoid(20.0 * x1 + 20.0 * x2 - 30.0);   /* AND：两个都是 1 */\n            out = sigmoid(20.0 * h1 - 20.0 * h2 - 10.0);  // 组合 h1、h2 得到 XOR\n            cout << x1 << \" XOR \" << x2 << \" = \" // 打印这一组输入\n                 << fixed << setprecision(2) << out << endl; // 输出保留 2 位小数\n        }\n    }\n    return 0;                       // 程序正常结束\n}",
+        "note": "这个程序用两个隐藏神经元拼出 XOR。"
       },
       {
-        "t": "先算改之前的输出",
-        "code": "    out = net_forward(&net, x, hidden); // 先算训练前的输出\n    cout << fixed << setprecision(3); // 后面的小数都保留 3 位\n    cout << \"before: out = \" << out << endl; // 打印训练前的输出",
-        "note": "先记录训练前的输出，方便对比。"
+        "t": "隐藏神经元 1：OR",
+        "code": "            h1 = sigmoid(20.0 * x1 + 20.0 * x2 - 10.0);   /* OR：至少一个 1 */",
+        "note": "第一个隐藏神经元做 OR：至少有一个 1。",
+        "tip": "权重很大，是因为 sigmoid 在 ±10 附近变化非常陡。"
       },
       {
-        "t": "训练一条样本",
-        "code": "    loss = net_train_one(&net, x, 1, 0.5, hidden); // 训练一次，学习率 0.5\n    cout << \"loss = \" << loss << endl; // 打印这一条样本的损失",
-        "note": "<code>net_train_one</code> 做前向、算扣分、算责任、改权重。"
+        "t": "隐藏神经元 2：AND",
+        "code": "            h2 = sigmoid(20.0 * x1 + 20.0 * x2 - 30.0);   /* AND：两个都是 1 */",
+        "note": "第二个做 AND：两个都是 1。"
       },
       {
-        "t": "再算一次输出",
-        "code": "    out = net_forward(&net, x, hidden);  // 用更新后的权重重算输出\n    cout << \"after : out = \" << out << endl; // 打印训练后的输出",
-        "note": "再算一次；标签是 1 时，输出应该变大一点。"
+        "t": "输出层组合两个隐藏结果",
+        "code": "            out = sigmoid(20.0 * h1 - 20.0 * h2 - 10.0);  // 组合 h1、h2 得到 XOR",
+        "note": "输出层把两个结果一减，就得到“不同为 1、相同为 0”。"
       }
     ]
   },
   "tf": [
     {
-      "q": "反向传播是从输出层开始，把误差一层一层往前传。",
+      "q": "没有激活函数时，多层线性网络仍然等价于一层线性网络。",
       "a": true,
-      "why": "从输出误差 d2 开始，传到隐藏层 d1。"
+      "why": "线性变换复合还是线性。"
     },
     {
-      "q": "隐藏层的责任 d1，要在更新 w2 之前算出来。",
+      "q": "隐藏层可以把原始输入组合成新的特征。",
       "a": true,
-      "why": "d1 要用旧的 w2 计算，否则方向不对。"
+      "why": "隐藏神经元各自做加权和，再激活，得到新的表示。"
     },
     {
-      "q": "输出层的误差是 <code>d2 = out - label</code>。",
-      "a": true,
-      "why": "这是 sigmoid + 交叉熵的简化结果。"
-    },
-    {
-      "q": "隐藏神经元的责任大小，和它连到输出层的权重无关。",
+      "q": "XOR 问题用一条直线就能分开。",
       "a": false,
-      "why": "w2 越大，分到的责任越多。"
+      "why": "XOR 的四个点不是线性可分的。"
     },
     {
-      "q": "反向传播时，学习率越大，责任就越大。",
+      "q": "网络层数越多，效果一定越好。",
       "a": false,
-      "why": "学习率控制更新步长，不改变误差责任本身。"
+      "why": "层数多会带来训练难、过拟合等问题。"
     },
     {
-      "q": "更新 w1 时，梯度里包含输入 x[j] 和隐藏层责任 d1[i]。",
+      "q": "本课程的网络有一层隐藏层，共 12 个隐藏神经元。",
       "a": true,
-      "why": "公式是 w1 -= lr*d1[i]*x[j]。"
+      "why": "结构是 16→12→1。"
+    },
+    {
+      "q": "隐藏层的作用只是把输入原样抄一遍。",
+      "a": false,
+      "why": "它会做加权和与非线性变换，产生新的特征。"
     }
   ],
   "mc": [
     {
-      "q": "输出层输出 0.9，标签是 0，d2 等于多少？",
+      "q": "一个网络有两层，但每层都没有激活函数，它最多能表示什么？",
       "opts": [
-        "-0.9",
-        "0.9",
-        "0"
-      ],
-      "a": 1,
-      "why": "d2 = out - label = 0.9 - 0 = 0.9。"
-    },
-    {
-      "q": "如果某个隐藏神经元连到输出的权重特别小，它分到的责任会怎样？",
-      "opts": [
-        "不变",
-        "更多",
-        "更少"
+        "任意形状",
+        "一个圆",
+        "一条直线"
       ],
       "a": 2,
-      "why": "它影响输出的能力小，责任也小。"
+      "why": "线性复合仍是线性。"
     },
     {
-      "q": "为什么代码里要先算 d1，再更新 w2？",
+      "q": "隐藏层 12 个神经元，每个都有 16 个权重，它们的作用是？",
       "opts": [
-        "因为 d1 要用旧 w2 来算",
-        "因为 C/C++必须先写 d1",
-        "因为 w2 不能改"
+        "从不同角度组合 16 个特征",
+        "把棋盘变大",
+        "代替标签"
       ],
       "a": 0,
-      "why": "更新后再算 d1，用的就是新权重了。"
+      "why": "不同权重让每个神经元关注不同组合。"
     },
     {
-      "q": "下面哪一条是输出层权重的更新？",
+      "q": "XOR 问题为什么需要隐藏层？",
       "opts": [
-        "w2[i] += lr * d2 * h[i]",
-        "w2[i] -= lr * d2 * h[i]",
-        "w2[i] = 0"
+        "因为 XOR 太大了",
+        "因为一条直线分不开，需要先组合出 OR、AND 等新特征",
+        "因为输出不能是 0 或 1"
       ],
       "a": 1,
-      "why": "梯度下降是减去梯度。"
+      "why": "隐藏层把问题换到更容易分的新空间。"
     },
     {
-      "q": "隐藏层责任公式里的 <code>h[i]*(1-h[i])</code> 来自哪里？",
+      "q": "“隐藏层 + 激活函数”比“只有隐藏层、没有激活”强在哪？",
       "opts": [
-        "标签的值",
-        "棋盘的尺寸",
-        "sigmoid 的斜率"
+        "不需要权重",
+        "计算更快",
+        "能表示弯曲的、非线性的关系"
       ],
       "a": 2,
-      "why": "sigmoid 的导数是 h*(1-h)。"
+      "why": "激活函数提供非线性。"
     },
     {
-      "q": "训练一次样本后，标签为 1 的输出通常会怎样？",
+      "q": "本课程的一个隐藏神经元输出 0.8，最合理的理解是？",
       "opts": [
-        "往 1 的方向变大一点",
-        "直接变成 1",
-        "变小"
+        "它检测到的某种棋型组合比较明显",
+        "它一定代表黑棋赢",
+        "棋盘有 0.8 个空位"
       ],
       "a": 0,
-      "why": "一次只走一小步，输出会向标签靠近一点。"
+      "why": "隐藏输出表示它关注的特征组合的强度。"
+    },
+    {
+      "q": "如果数据很少，却用了一个非常大的网络，最可能发生什么？",
+      "opts": [
+        "自动变简单",
+        "死记训练集，测试时表现变差",
+        "棋盘自动变小"
+      ],
+      "a": 1,
+      "why": "参数多、数据少，容易过拟合。"
     }
   ],
   "fill": [
     {
-      "ask": "输出层误差",
-      "code": "d2 = out - ____;",
+      "ask": "隐藏层神经元 1 计算 OR",
+      "code": "h1 = sigmoid(20.0 * x1 + 20.0 * x2 - ____);",
       "answers": [
-        "label"
+        "10.0",
+        "10"
       ],
-      "hint": "正确答案"
+      "hint": "阈值写的是 10.0"
     },
     {
-      "ask": "隐藏层责任里的输出权重",
-      "code": "d1[i] = d2 * ____[i] * hidden[i] * (1 - hidden[i]);",
+      "ask": "隐藏层神经元 2 计算 AND",
+      "code": "h2 = sigmoid(20.0 * x1 + 20.0 * x2 - ____);",
       "answers": [
-        "w2"
+        "30.0",
+        "30"
       ],
-      "hint": "输出层权重数组"
+      "hint": "阈值写的是 30.0"
     },
     {
-      "ask": "更新输出权重",
-      "code": "net->w2[i] -= lr * d2 * ____;",
+      "ask": "输出层组合 h1 和 h2",
+      "code": "out = sigmoid(20.0 * h1 - 20.0 * h2 - ____);",
       "answers": [
-        "hidden[i]"
+        "10.0",
+        "10"
       ],
-      "hint": "乘上隐藏输出"
+      "hint": "偏置写的是 10.0"
     },
     {
-      "ask": "更新输出偏置",
-      "code": "net->b2 -= lr * ____;",
+      "ask": "遍历 x1 的两个值",
+      "code": "for (x1 = 0; x1 <= ____; x1++)",
       "answers": [
-        "d2"
+        "1"
       ],
-      "hint": "输出层误差"
+      "hint": "0 和 1 两个值"
     },
     {
-      "ask": "更新隐藏层权重",
-      "code": "net->w1[i][j] -= lr * d1[i] * ____;",
+      "ask": "激活函数的返回类型",
+      "code": "____ sigmoid(double z)",
       "answers": [
-        "x[j]"
+        "double"
       ],
-      "hint": "第 j 个输入"
+      "hint": "返回值是小数"
     },
     {
-      "ask": "训练一条样本",
-      "code": "loss = net_train_one(&net, x, 1, ____, hidden);",
+      "ask": "遍历 x2 的两个值",
+      "code": "for (x2 = 0; x2 <= ____; x2++)",
       "answers": [
-        "0.5"
+        "1"
       ],
-      "hint": "本课的学习率"
+      "hint": "0 和 1 两个值"
     }
   ],
   "program": {
-    "title": "训练一条样本，看输出往答案靠近",
-    "note": "左侧的 16 个输入就是 (7,8) 的特征，标签是 1；右侧看责任怎样往回传。",
-    "scene": "backprop",
-    "code": "#include <iostream>                 // 使用 cout，需要这个头文件\n#include <iomanip>                  // 使用 fixed、setprecision\n#include \"nn.h\"                     // 使用 Net 结构体和训练函数\n\nusing namespace std;                // 直接写 cout、setprecision\n\nint main(void)                      // 主函数：训练一条样本，看输出怎么变\n{\n    Net net;                        // 网络对象\n    double x[NN_IN] = {0.8, 1.0, 0.2, 0.5,   // 第 1~4 个输入\n                       0.2, 1.0, 0.2, 1.0,   // 第 5~8 个输入\n                       0.2, 1.0, 0.2, 1.0,   // 第 9~12 个输入\n                       0.2, 1.0, 0.2, 1.0};  // 第 13~16 个输入\n    double hidden[NN_HID];          // 存 12 个隐藏输出\n    double out, loss;               // out 是预测值，loss 是损失\n\n    net_init(&net, 12345);          // 随机初始化网络\n\n    out = net_forward(&net, x, hidden); // 先算训练前的输出\n    cout << fixed << setprecision(3); // 后面的小数都保留 3 位\n    cout << \"before: out = \" << out << endl; // 打印训练前的输出\n\n    /* 标签是 1：训练一次，loss 会返回这一条的交叉熵 */\n    loss = net_train_one(&net, x, 1, 0.5, hidden); // 训练一次，学习率 0.5\n    cout << \"loss = \" << loss << endl; // 打印这一条样本的损失\n\n    out = net_forward(&net, x, hidden);  // 用更新后的权重重算输出\n    cout << \"after : out = \" << out << endl; // 打印训练后的输出\n    return 0;                       // 程序正常结束\n}"
+    "title": "两个隐藏神经元，拼出 XOR",
+    "note": "右侧左边是“一层分不开”，右边是“加隐藏层后能分开”。点运行演示看变化。",
+    "scene": "hidden",
+    "code": "#include <iostream>                 // 使用 cout，需要这个头文件\n#include <iomanip>                  // 使用 fixed、setprecision\n#include <cmath>                    // 使用 exp，需要这个头文件\n\nusing namespace std;                // 直接写 cout、setprecision\n\ndouble sigmoid(double z)            // sigmoid 函数\n{\n    return 1.0 / (1.0 + exp(-z));   // 1 / (1 + e 的 -z 次方)\n}\n\nint main(void)                      // 主函数：用两个隐藏神经元算 XOR\n{\n    int x1, x2;                     // 两个输入，只能取 0 或 1\n    double h1, h2, out;             // h1 是 OR，h2 是 AND，out 是最终输出\n\n    /* 用两个隐藏神经元实现 XOR：相同输出 0，不同输出 1 */\n    for (x1 = 0; x1 <= 1; x1++) {   // x1 依次取 0、1\n        for (x2 = 0; x2 <= 1; x2++) { // x2 依次取 0、1\n            h1 = sigmoid(20.0 * x1 + 20.0 * x2 - 10.0);   /* OR：至少一个 1 */\n            h2 = sigmoid(20.0 * x1 + 20.0 * x2 - 30.0);   /* AND：两个都是 1 */\n            out = sigmoid(20.0 * h1 - 20.0 * h2 - 10.0);  // 组合 h1、h2 得到 XOR\n            cout << x1 << \" XOR \" << x2 << \" = \" // 打印这一组输入\n                 << fixed << setprecision(2) << out << endl; // 输出保留 2 位小数\n        }\n    }\n    return 0;                       // 程序正常结束\n}"
   }
 };
 })();

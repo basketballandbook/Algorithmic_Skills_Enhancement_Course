@@ -1,252 +1,265 @@
-/* 第 22 课 · 用棋局数据训练网络 — 功能主线版 */
+/* 第 22 课 · 从答案往回分责任 — 功能主线版 */
 (function () {
   window.LESSON_22 = {
   "id": "L22",
   "no": "第 22 课",
-  "title": "用棋局数据训练网络",
-  "desc": "epoch / 训练循环 / 损失下降",
-  "animal": "koala",
+  "title": "从答案往回分责任",
+  "desc": "反向传播 / 分责任 / 改权重",
+  "animal": "squirrel",
   "teach": {
     "pages": [
       {
-        "t": "刷一本练习册",
+        "t": "考完试，开始错题复盘",
         "p": [
-          "一条样本=一张照片+答案。",
-          "前向=做题，扣分=老师批改，反向=错题复盘，更新=改小本本。",
-          "把整本练习册刷一遍，叫一个epoch。"
+          "前向是学生交卷，反向是老师讲错题。",
+          "组长先知道自己错了多少，再把责任分给12个小评委。",
+          "这就是反向传播。"
         ],
-        "demo": "<svg viewBox=\"0 0 320 104\">\n            <g font-size=\"11\" font-weight=\"900\" fill=\"#5d7361\">\n              <rect x=\"12\" y=\"18\" width=\"66\" height=\"56\" rx=\"10\" fill=\"#eaf4ff\" stroke=\"#b8d7f5\" stroke-width=\"2\"/><text x=\"45\" y=\"51\" text-anchor=\"middle\">前向</text>\n              <text x=\"85\" y=\"52\" font-size=\"18\" fill=\"#78907c\">→</text>\n              <rect x=\"102\" y=\"18\" width=\"62\" height=\"56\" rx=\"10\" fill=\"#ffedeb\" stroke=\"#f5b3ae\" stroke-width=\"2\"/><text x=\"133\" y=\"51\" text-anchor=\"middle\">损失</text>\n              <text x=\"170\" y=\"52\" font-size=\"18\" fill=\"#78907c\">→</text>\n              <rect x=\"188\" y=\"18\" width=\"54\" height=\"56\" rx=\"10\" fill=\"#fff8dc\" stroke=\"#f0c93c\" stroke-width=\"2\"/><text x=\"215\" y=\"51\" text-anchor=\"middle\">反向</text>\n              <text x=\"248\" y=\"52\" font-size=\"18\" fill=\"#78907c\">→</text>\n              <rect x=\"264\" y=\"18\" width=\"44\" height=\"56\" rx=\"10\" fill=\"#eaf8e3\" stroke=\"#a8d894\" stroke-width=\"2\"/><text x=\"286\" y=\"51\" text-anchor=\"middle\">改</text>\n            </g>\n            <text x=\"160\" y=\"94\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"800\" fill=\"#78907c\">一轮又一轮，直到损失降下来</text>\n          </svg>",
-        "note": "前向 → 扣分 → 反向 → 更新。",
-        "tip": "每次只拿一张题卡，叫 batch size = 1。"
+        "demo": "<svg viewBox=\"0 0 320 112\">\n            <g font-size=\"11\" font-weight=\"900\" fill=\"#5d7361\">\n              <rect x=\"16\" y=\"24\" width=\"70\" height=\"54\" rx=\"11\" fill=\"#eaf4ff\" stroke=\"#b8d7f5\" stroke-width=\"2\"/><text x=\"51\" y=\"55\" text-anchor=\"middle\" fill=\"#1b5e9e\">输入</text>\n              <rect x=\"116\" y=\"24\" width=\"80\" height=\"54\" rx=\"11\" fill=\"#fff8dc\" stroke=\"#f0c93c\" stroke-width=\"2\"/><text x=\"156\" y=\"55\" text-anchor=\"middle\" fill=\"#8a6a00\">隐藏层</text>\n              <rect x=\"226\" y=\"24\" width=\"78\" height=\"54\" rx=\"11\" fill=\"#ffedeb\" stroke=\"#f5b3ae\" stroke-width=\"2\"/><text x=\"265\" y=\"55\" text-anchor=\"middle\" fill=\"#a3332c\">输出</text>\n            </g>\n            <path d=\"M52 92 H270\" stroke=\"#e8615a\" stroke-width=\"2.5\" stroke-dasharray=\"7 5\" marker-end=\"url(#arr)\"/>\n            <path d=\"M52 18 H270\" stroke=\"#4a9fdf\" stroke-width=\"2.5\" marker-end=\"url(#arr)\"/>\n            <text x=\"160\" y=\"104\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"800\" fill=\"#c03a34\">反向：把责任传回去</text>\n            <defs><marker id=\"arr\" markerWidth=\"8\" markerHeight=\"8\" refX=\"6\" refY=\"3\" orient=\"auto\"><path d=\"M0 0 L6 3 L0 6 Z\" fill=\"#e8615a\"/></marker></defs>\n          </svg>",
+        "note": "前向交卷，反向复盘。",
+        "tip": "反向传播不是重新做一遍，而是把错误分回去。",
+        "board": "main1"
       },
       {
-        "t": "每轮打乱题卡",
+        "t": "组长先认错",
         "p": [
-          "如果题卡顺序永远一样，学生容易被题序带节奏。",
-          "每轮洗牌，顺序不固定。",
-          "像每天背单词换个顺序，才不容易只记住位置。"
+          "输出层先用 <code>d2 = out - label</code> 算一个误差。",
+          "d2是负数，说明打低了；是正数，说明打高了。",
+          "像组长先看总分差多少，再往下追责。"
         ],
-        "tip": "洗的是练习册，考卷不用每轮洗。",
-        "note": "每轮洗牌，减少顺序偏差。"
+        "note": "组长误差：预测减答案。",
+        "tip": "这是输出开关和扣分规则合起来的简化结果。",
+        "board": "main1"
       },
       {
-        "t": "一轮的平均扣分",
+        "t": "组长把锅分给组员",
         "p": [
-          "每张卡一个扣分，全轮取平均。",
-          "从0.719左右降到0.284左右。",
-          "像整本练习册的平均分在涨。"
+          "谁的话影响大，谁多担责。",
+          "连到组长的权重w2越大，影响越大。",
+          "再乘上小评委开关的灵敏度 h×(1-h)。"
         ],
-        "demo": "<svg viewBox=\"0 0 320 104\">\n            <rect x=\"20\" y=\"18\" width=\"280\" height=\"68\" rx=\"12\" fill=\"#f7fbf4\" stroke=\"#cfe3c6\" stroke-width=\"2\"/>\n            <text x=\"42\" y=\"43\" font-size=\"12\" font-weight=\"900\" fill=\"#3f6b4a\">第 1 轮　loss ≈ 0.719</text>\n            <text x=\"42\" y=\"66\" font-size=\"12\" font-weight=\"900\" fill=\"#2f7d1f\">第 80 轮　loss ≈ 0.284</text>\n          </svg>",
-        "note": "平均损失 = 这一轮的成绩单。",
-        "tip": "看趋势，不要只看某一张。"
+        "demo": "<svg viewBox=\"0 0 320 112\">\n            <rect x=\"24\" y=\"28\" width=\"76\" height=\"52\" rx=\"12\" fill=\"#fff8dc\" stroke=\"#f0c93c\" stroke-width=\"2\"/>\n            <text x=\"62\" y=\"59\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"900\" fill=\"#8a6a00\">隐藏 12 个</text>\n            <path d=\"M184 54 H110\" stroke=\"#e8615a\" stroke-width=\"2.5\" stroke-dasharray=\"6 4\"/>\n            <text x=\"148\" y=\"44\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"800\" fill=\"#c03a34\">× w2[i]</text>\n            <rect x=\"190\" y=\"28\" width=\"106\" height=\"52\" rx=\"12\" fill=\"#ffedeb\" stroke=\"#f5b3ae\" stroke-width=\"2\"/>\n            <text x=\"243\" y=\"51\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"900\" fill=\"#a3332c\">输出误差 d2</text>\n            <text x=\"243\" y=\"69\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"800\" fill=\"#a3332c\">= out - label</text>\n          </svg>",
+        "note": "连接越强、开关越灵，责任越大。",
+        "tip": "d1要在改w2之前算，用的是旧权重。"
       },
       {
-        "t": "答对率",
+        "t": "先分责任，再改小本本",
         "p": [
-          "输出大于等于0.5就猜1，否则猜0。",
-          "和答案比，猜对的比例就是准确率。",
-          "测试集上，训练前约47%，训练后约82%。"
+          "必须先用旧w2算d1，再去改w2。",
+          "如果先改w2，再算d1，用的就是新权重。",
+          "像先查清责任，再改每个人的工作记录。"
         ],
-        "note": "准确率 = 答对的比例。",
-        "tip": "考卷上的准确率，要报在没做过的题上。"
+        "tip": "顺序反了，方向会不对。",
+        "note": "先分责任，再动权重。"
       },
       {
-        "t": "为什么测试分数会上下跳",
+        "t": "改组长，也改组员",
         "p": [
-          "每轮小本本都在变，考卷只有251张。",
-          "几张卡对错一变，百分比就跳。",
-          "像抽考只抽几道题，成绩会抖。"
+          "组长：w2按d2×h改，b2按d2改。",
+          "组员：w1按d1×x改，b1按d1改。",
+          "每个权重按责任改一点，都乘学习率。"
         ],
-        "tip": "不要只挑最高的一次说“这是它的水平”。",
-        "note": "测试分数波动是正常的。"
+        "note": "每个权重都乘学习率，步子不会太大。",
+        "tip": "责任大、输入大，就改得多一点。"
       },
       {
-        "t": "训练完把书包封存",
+        "t": "补充：链式法则：d1为什么乘w2和h(1-h)",
         "p": [
-          "217个权重存进文件。",
-          "以后测试、下棋，直接背着这个书包。",
-          "不用重新训练。"
+          "误差从组长往组员传，要经过两条路：先经过连接权重w2，再经过组员自己的sigmoid斜率。链式法则说：一层一层把中间的斜率乘起来。",
+          "z2=b2+Σw2×h；h=sigmoid(z1)。组长误差d2对h的敏感度是d2×w2；sigmoid的斜率是h×(1-h)；合起来就是 d1=d2×w2×h×(1-h)。",
+          "w2大：这个组员对组长影响大，责任多；开关在两端：h(1-h)很小，责任小。",
+          "必须在改w2之前算d1：因为当时造成错误的是旧的w2；改完后再算，用的是新连接。",
+          "这只是把“分责任”的直觉写成数学；下一课会代入具体数字慢慢算。"
         ],
-        "note": "权重文件 = 小组的经验。",
-        "tip": "训练一次，后面反复用。"
+        "note": "链式法则：总责任 = 总误差 × 连接权重 × 本地斜率。",
+        "tip": "先把w2看成语义上的“责任比例”，再把h(1-h)看成开关的灵敏度。"
+      },
+      {
+        "t": "不用怕公式：就是分责任",
+        "p": [
+          "错误从后往前，一层层分。",
+          "每过一层，乘上当地权重和开关灵敏度。",
+          "先记住“分责任”，公式只是它的写法。"
+        ],
+        "tip": "下一课，拿一个小评委把数字算慢一点。",
+        "note": "反向传播 = 把错误从后往前分责任。"
       }
     ]
   },
   "walk": {
-    "lead": "这段程序读入 1254 条数据，切出 1003 条训练，训练 80 轮，每 10 轮打印一次平均损失。",
+    "lead": "这段程序用真实网络训练一条样本，看输出怎样改变。",
     "steps": [
       {
         "t": "先看整段程序",
-        "code": "#include <iostream>                 // 使用 cout，需要这个头文件\n#include <fstream>                  // 使用 ifstream，需要这个头文件\n#include <iomanip>                  // 使用 fixed、setprecision\n#include <cstdlib>                  // 使用 rand、srand，需要这个头文件\n#include \"nn.h\"                     // 使用 Net 和网络函数\n\nusing namespace std;                // 直接写 cout、ifstream、setprecision\n\n#define MAX_ROWS 3000               // 最多读入 3000 条数据\n#define EPOCHS 80                   // 训练 80 轮\n#define LR 0.5                      // 学习率 0.5\n\nstruct Sample {                    // 一条训练样本\n    double x[FEATURE_N];            // 16 个特征\n    int label;                      // 标签 0 或 1\n};\n\nstatic Sample all[MAX_ROWS];        // 所有数据\nstatic Sample train_set[MAX_ROWS];  // 训练集\n\nint main(void)                      // 主函数：读数据、切分、训练\n{\n    ifstream in(\"data/gomoku_data.txt\"); // 打开数据文件，准备读取\n    int n, n_train, i, epoch;       // n 是总数，n_train 是训练集数，epoch 是轮数\n    Net net;                        // 网络对象\n    double hidden[NN_HID], loss, avg_loss; // 隐藏输出、总损失、平均损失\n\n    if (!in) { cout << \"file error\" << endl; return 1; } // 文件打不开就退出\n    in >> n;                        // 第一行是样本总数\n    for (i = 0; i < n; i++) {       // 读入每一条样本\n        int j;                      // 特征下标\n        for (j = 0; j < FEATURE_N; j++)     // 读 16 个特征\n            in >> all[i].x[j];      // 存进 all[i].x[j]\n        in >> all[i].label;             // 读这一条的标签\n    }\n    in.close();                     // 读完关闭文件\n\n    srand(777);                     // 固定洗牌种子\n    for (i = n - 1; i > 0; i--) {   // 从后往前打乱\n        int j = rand() % (i + 1);   // 随机找一个位置\n        Sample t = all[i]; all[i] = all[j]; all[j] = t; // 交换整条样本\n    }\n    n_train = n * 8 / 10;           // 前 80% 当训练集\n    for (i = 0; i < n_train; i++) train_set[i] = all[i]; // 复制前 80% 到训练集\n\n    net_init(&net, 12345);          // 随机初始化网络\n    cout << fixed << setprecision(4); // 损失保留 4 位小数\n\n    for (epoch = 1; epoch <= EPOCHS; epoch++) { // 训练 80 轮\n        loss = 0.0;                 // 这一轮的总损失先清零\n        for (i = n_train - 1; i > 0; i--) { // 每轮重新打乱训练集\n            int j = rand() % (i + 1);        // 随机找一个位置\n            Sample t = train_set[i];         // 交换整条样本\n            train_set[i] = train_set[j];\n            train_set[j] = t;\n        }\n        for (i = 0; i < n_train; i++)         // 逐条训练\n            loss += net_train_one(&net, train_set[i].x, // 训练并累加损失\n                                  train_set[i].label, LR, hidden);\n        avg_loss = loss / n_train;  // 这一轮的平均损失\n        if (epoch % 10 == 0)        // 每 10 轮打印一次\n            cout << \"epoch \" << epoch << \"  loss \" << avg_loss << endl; // 打印轮数和损失\n    }\n    return 0;                       // 程序正常结束\n}",
-        "note": "这段程序读入 1254 条，切成 1003 条训练、251 条测试，训练 80 轮。"
+        "code": "#include <iostream>                 // 使用 cout，需要这个头文件\n#include <iomanip>                  // 使用 fixed、setprecision\n#include \"nn.h\"                     // 使用 Net 结构体和训练函数\n\nusing namespace std;                // 直接写 cout、setprecision\n\nint main(void)                      // 主函数：训练一条样本，看输出怎么变\n{\n    Net net;                        // 网络对象\n    double x[NN_IN] = {0.8, 1.0, 0.2, 0.5,   // 第 1~4 个输入\n                       0.2, 1.0, 0.2, 1.0,   // 第 5~8 个输入\n                       0.2, 1.0, 0.2, 1.0,   // 第 9~12 个输入\n                       0.2, 1.0, 0.2, 1.0};  // 第 13~16 个输入\n    double hidden[NN_HID];          // 存 12 个隐藏输出\n    double out, loss;               // out 是预测值，loss 是损失\n\n    net_init(&net, 12345);          // 随机初始化网络\n\n    out = net_forward(&net, x, hidden); // 先算训练前的输出\n    cout << fixed << setprecision(3); // 后面的小数都保留 3 位\n    cout << \"before: out = \" << out << endl; // 打印训练前的输出\n\n    /* 标签是 1：训练一次，loss 会返回这一条的交叉熵 */\n    loss = net_train_one(&net, x, 1, 0.5, hidden); // 训练一次，学习率 0.5\n    cout << \"loss = \" << loss << endl; // 打印这一条样本的损失\n\n    out = net_forward(&net, x, hidden);  // 用更新后的权重重算输出\n    cout << \"after : out = \" << out << endl; // 打印训练后的输出\n    return 0;                       // 程序正常结束\n}",
+        "note": "这段程序用真实网络训练一条样本，看输出怎样改变。"
       },
       {
-        "t": "读入数据并打乱",
-        "code": "    in >> n;                        // 第一行是样本总数\n    for (i = 0; i < n; i++) {       // 读入每一条样本\n        int j;                      // 特征下标\n        for (j = 0; j < FEATURE_N; j++)     // 读 16 个特征\n            in >> all[i].x[j];      // 存进 all[i].x[j]\n        in >> all[i].label;             // 读这一条的标签\n    }\n    in.close();                     // 读完关闭文件",
-        "note": "先读数据、打乱、切分。"
+        "t": "先算改之前的输出",
+        "code": "    out = net_forward(&net, x, hidden); // 先算训练前的输出\n    cout << fixed << setprecision(3); // 后面的小数都保留 3 位\n    cout << \"before: out = \" << out << endl; // 打印训练前的输出",
+        "note": "先记录训练前的输出，方便对比。"
       },
       {
-        "t": "每轮重新打乱",
-        "code": "        for (i = n_train - 1; i > 0; i--) { // 每轮重新打乱训练集\n            int j = rand() % (i + 1);        // 随机找一个位置\n            Sample t = train_set[i];         // 交换整条样本\n            train_set[i] = train_set[j];\n            train_set[j] = t;\n        }",
-        "note": "每一轮重新打乱训练集。"
+        "t": "训练一条样本",
+        "code": "    loss = net_train_one(&net, x, 1, 0.5, hidden); // 训练一次，学习率 0.5\n    cout << \"loss = \" << loss << endl; // 打印这一条样本的损失",
+        "note": "<code>net_train_one</code> 做前向、算扣分、算责任、改权重。"
       },
       {
-        "t": "逐条训练，算平均损失",
-        "code": "        for (i = 0; i < n_train; i++)         // 逐条训练\n            loss += net_train_one(&net, train_set[i].x, // 训练并累加损失\n                                  train_set[i].label, LR, hidden);\n        avg_loss = loss / n_train;  // 这一轮的平均损失",
-        "note": "每条样本都做一次前向、扣分、反向、更新。",
-        "tip": "这就是 batch size = 1 的最简单的训练方式。"
+        "t": "再算一次输出",
+        "code": "    out = net_forward(&net, x, hidden);  // 用更新后的权重重算输出\n    cout << \"after : out = \" << out << endl; // 打印训练后的输出",
+        "note": "再算一次；标签是 1 时，输出应该变大一点。"
       }
     ]
   },
   "tf": [
     {
-      "q": "一个 epoch 表示把整个训练集完整走一遍。",
+      "q": "反向传播是从输出层开始，把误差一层一层往前传。",
       "a": true,
-      "why": "这是 epoch 的定义。"
+      "why": "从输出误差 d2 开始，传到隐藏层 d1。"
     },
     {
-      "q": "训练时每一轮都重新打乱训练集，有助于防止网络记住顺序。",
+      "q": "隐藏层的责任 d1，要在更新 w2 之前算出来。",
       "a": true,
-      "why": "顺序打乱减少顺序偏差。"
+      "why": "d1 要用旧的 w2 计算，否则方向不对。"
     },
     {
-      "q": "平均损失越低，测试准确率一定越高。",
+      "q": "输出层的误差是 <code>d2 = out - label</code>。",
+      "a": true,
+      "why": "这是 sigmoid + 交叉熵的简化结果。"
+    },
+    {
+      "q": "隐藏神经元的责任大小，和它连到输出层的权重无关。",
       "a": false,
-      "why": "训练损失和测试准确率不是一一对应，可能过拟合。"
+      "why": "w2 越大，分到的责任越多。"
     },
     {
-      "q": "本课程训练 80 轮后，测试准确率从 47.01% 提到 82.07%。",
-      "a": true,
-      "why": "这是本课程 C/C++ 程序的真实结果。"
-    },
-    {
-      "q": "测试准确率每一轮都应该严格上升。",
+      "q": "反向传播时，学习率越大，责任就越大。",
       "a": false,
-      "why": "权重变化和测试集大小会让准确率上下波动。"
+      "why": "学习率控制更新步长，不改变误差责任本身。"
     },
     {
-      "q": "训练好的网络参数保存在 data/weights.txt 里。",
+      "q": "更新 w1 时，梯度里包含输入 x[j] 和隐藏层责任 d1[i]。",
       "a": true,
-      "why": "保存权重后，测试和下棋可以直接读取。"
+      "why": "公式是 w1 -= lr*d1[i]*x[j]。"
     }
   ],
   "mc": [
     {
-      "q": "训练一条样本时，正确的顺序是？",
+      "q": "输出层输出 0.9，标签是 0，d2 等于多少？",
       "opts": [
-        "算损失 → 更新 → 反向",
-        "更新 → 前向 → 损失",
-        "前向 → 算损失 → 反向 → 更新"
-      ],
-      "a": 2,
-      "why": "必须先有预测和误差，才能反向更新。"
-    },
-    {
-      "q": "训练 80 轮，每轮 1003 个候选点，大约进行了多少次参数更新？",
-      "opts": [
-        "约 8 万次",
-        "80 次",
-        "1254 次"
-      ],
-      "a": 0,
-      "why": "1003 × 80 ≈ 80,240 次。"
-    },
-    {
-      "q": "训练损失从 0.719 降到 0.284，说明了什么？",
-      "opts": [
-        "网络一定能在比赛里赢",
-        "网络在训练集上的预测变好了",
-        "棋盘变大了"
+        "-0.9",
+        "0.9",
+        "0"
       ],
       "a": 1,
-      "why": "损失下降表示训练集拟合变好。"
+      "why": "d2 = out - label = 0.9 - 0 = 0.9。"
     },
     {
-      "q": "为什么测试集不需要和训练集一起每轮打乱？",
+      "q": "如果某个隐藏神经元连到输出的权重特别小，它分到的责任会怎样？",
       "opts": [
-        "打乱测试集会变简单",
-        "测试集不能打乱",
-        "测试集只用来验收，顺序不影响结果"
+        "不变",
+        "更多",
+        "更少"
       ],
       "a": 2,
-      "why": "测试时只是逐条预测，顺序不影响准确率。"
+      "why": "它影响输出的能力小，责任也小。"
     },
     {
-      "q": "如果每轮打乱后，特征交换了但标签没交换，会发生什么？",
+      "q": "为什么代码里要先算 d1，再更新 w2？",
       "opts": [
-        "训练损失可能下降，但学的答案是错的",
-        "训练更快",
-        "测试准确率 100%"
+        "因为 d1 要用旧 w2 来算",
+        "因为 C/C++必须先写 d1",
+        "因为 w2 不能改"
       ],
       "a": 0,
-      "why": "特征和标签错位，网络学到错误映射。"
+      "why": "更新后再算 d1，用的就是新权重了。"
     },
     {
-      "q": "本课程的训练方式，batch size 是多少？",
+      "q": "下面哪一条是输出层权重的更新？",
       "opts": [
-        "32",
-        "1",
-        "1003"
+        "w2[i] += lr * d2 * h[i]",
+        "w2[i] -= lr * d2 * h[i]",
+        "w2[i] = 0"
       ],
       "a": 1,
-      "why": "每次只拿一条样本训练。"
+      "why": "梯度下降是减去梯度。"
+    },
+    {
+      "q": "隐藏层责任公式里的 <code>h[i]*(1-h[i])</code> 来自哪里？",
+      "opts": [
+        "标签的值",
+        "棋盘的尺寸",
+        "sigmoid 的斜率"
+      ],
+      "a": 2,
+      "why": "sigmoid 的导数是 h*(1-h)。"
+    },
+    {
+      "q": "训练一次样本后，标签为 1 的输出通常会怎样？",
+      "opts": [
+        "往 1 的方向变大一点",
+        "直接变成 1",
+        "变小"
+      ],
+      "a": 0,
+      "why": "一次只走一小步，输出会向标签靠近一点。"
     }
   ],
   "fill": [
     {
-      "ask": "训练总轮数",
-      "code": "#define EPOCHS ____",
+      "ask": "输出层误差",
+      "code": "d2 = out - ____;",
       "answers": [
-        "80"
+        "label"
       ],
-      "hint": "本课训练 80 轮"
+      "hint": "正确答案"
     },
     {
-      "ask": "学习率",
-      "code": "#define LR ____",
+      "ask": "隐藏层责任里的输出权重",
+      "code": "d1[i] = d2 * ____[i] * hidden[i] * (1 - hidden[i]);",
       "answers": [
-        "0.5"
+        "w2"
       ],
-      "hint": "本课学习率"
+      "hint": "输出层权重数组"
     },
     {
-      "ask": "读取数据条数",
-      "code": "in >> ____;",
+      "ask": "更新输出权重",
+      "code": "net->w2[i] -= lr * d2 * ____;",
       "answers": [
-        "n"
+        "hidden[i]"
       ],
-      "hint": "保存条数的变量"
+      "hint": "乘上隐藏输出"
     },
     {
-      "ask": "训练集比例",
-      "code": "n_train = n * 8 / ____;",
+      "ask": "更新输出偏置",
+      "code": "net->b2 -= lr * ____;",
       "answers": [
-        "10"
+        "d2"
       ],
-      "hint": "80% 就是 8/10"
+      "hint": "输出层误差"
     },
     {
-      "ask": "每轮平均损失",
-      "code": "avg_loss = loss / ____;",
+      "ask": "更新隐藏层权重",
+      "code": "net->w1[i][j] -= lr * d1[i] * ____;",
       "answers": [
-        "n_train"
+        "x[j]"
       ],
-      "hint": "除以训练样本数"
+      "hint": "第 j 个输入"
     },
     {
       "ask": "训练一条样本",
-      "code": "loss += net_train_one(&net, train_set[i].x, train_set[i].label, LR, ____);",
+      "code": "loss = net_train_one(&net, x, 1, ____, hidden);",
       "answers": [
-        "hidden"
+        "0.5"
       ],
-      "hint": "隐藏层输出数组"
+      "hint": "本课的学习率"
     }
   ],
   "program": {
-    "title": "80 轮训练：损失从 0.72 降到 0.28",
-    "note": "右侧用 1003 个训练候选点现场训练；损失下降、测试准确率上升，数字和 C/C++ 程序一致。",
-    "scene": "train",
-    "code": "#include <iostream>                 // 使用 cout，需要这个头文件\n#include <fstream>                  // 使用 ifstream，需要这个头文件\n#include <iomanip>                  // 使用 fixed、setprecision\n#include <cstdlib>                  // 使用 rand、srand，需要这个头文件\n#include \"nn.h\"                     // 使用 Net 和网络函数\n\nusing namespace std;                // 直接写 cout、ifstream、setprecision\n\n#define MAX_ROWS 3000               // 最多读入 3000 条数据\n#define EPOCHS 80                   // 训练 80 轮\n#define LR 0.5                      // 学习率 0.5\n\nstruct Sample {                    // 一条训练样本\n    double x[FEATURE_N];            // 16 个特征\n    int label;                      // 标签 0 或 1\n};\n\nstatic Sample all[MAX_ROWS];        // 所有数据\nstatic Sample train_set[MAX_ROWS];  // 训练集\n\nint main(void)                      // 主函数：读数据、切分、训练\n{\n    ifstream in(\"data/gomoku_data.txt\"); // 打开数据文件，准备读取\n    int n, n_train, i, epoch;       // n 是总数，n_train 是训练集数，epoch 是轮数\n    Net net;                        // 网络对象\n    double hidden[NN_HID], loss, avg_loss; // 隐藏输出、总损失、平均损失\n\n    if (!in) { cout << \"file error\" << endl; return 1; } // 文件打不开就退出\n    in >> n;                        // 第一行是样本总数\n    for (i = 0; i < n; i++) {       // 读入每一条样本\n        int j;                      // 特征下标\n        for (j = 0; j < FEATURE_N; j++)     // 读 16 个特征\n            in >> all[i].x[j];      // 存进 all[i].x[j]\n        in >> all[i].label;             // 读这一条的标签\n    }\n    in.close();                     // 读完关闭文件\n\n    srand(777);                     // 固定洗牌种子\n    for (i = n - 1; i > 0; i--) {   // 从后往前打乱\n        int j = rand() % (i + 1);   // 随机找一个位置\n        Sample t = all[i]; all[i] = all[j]; all[j] = t; // 交换整条样本\n    }\n    n_train = n * 8 / 10;           // 前 80% 当训练集\n    for (i = 0; i < n_train; i++) train_set[i] = all[i]; // 复制前 80% 到训练集\n\n    net_init(&net, 12345);          // 随机初始化网络\n    cout << fixed << setprecision(4); // 损失保留 4 位小数\n\n    for (epoch = 1; epoch <= EPOCHS; epoch++) { // 训练 80 轮\n        loss = 0.0;                 // 这一轮的总损失先清零\n        for (i = n_train - 1; i > 0; i--) { // 每轮重新打乱训练集\n            int j = rand() % (i + 1);        // 随机找一个位置\n            Sample t = train_set[i];         // 交换整条样本\n            train_set[i] = train_set[j];\n            train_set[j] = t;\n        }\n        for (i = 0; i < n_train; i++)         // 逐条训练\n            loss += net_train_one(&net, train_set[i].x, // 训练并累加损失\n                                  train_set[i].label, LR, hidden);\n        avg_loss = loss / n_train;  // 这一轮的平均损失\n        if (epoch % 10 == 0)        // 每 10 轮打印一次\n            cout << \"epoch \" << epoch << \"  loss \" << avg_loss << endl; // 打印轮数和损失\n    }\n    return 0;                       // 程序正常结束\n}"
+    "title": "训练一条样本，看输出往答案靠近",
+    "note": "左侧的 16 个输入就是 (7,8) 的特征，标签是 1；右侧看责任怎样往回传。",
+    "scene": "backprop",
+    "code": "#include <iostream>                 // 使用 cout，需要这个头文件\n#include <iomanip>                  // 使用 fixed、setprecision\n#include \"nn.h\"                     // 使用 Net 结构体和训练函数\n\nusing namespace std;                // 直接写 cout、setprecision\n\nint main(void)                      // 主函数：训练一条样本，看输出怎么变\n{\n    Net net;                        // 网络对象\n    double x[NN_IN] = {0.8, 1.0, 0.2, 0.5,   // 第 1~4 个输入\n                       0.2, 1.0, 0.2, 1.0,   // 第 5~8 个输入\n                       0.2, 1.0, 0.2, 1.0,   // 第 9~12 个输入\n                       0.2, 1.0, 0.2, 1.0};  // 第 13~16 个输入\n    double hidden[NN_HID];          // 存 12 个隐藏输出\n    double out, loss;               // out 是预测值，loss 是损失\n\n    net_init(&net, 12345);          // 随机初始化网络\n\n    out = net_forward(&net, x, hidden); // 先算训练前的输出\n    cout << fixed << setprecision(3); // 后面的小数都保留 3 位\n    cout << \"before: out = \" << out << endl; // 打印训练前的输出\n\n    /* 标签是 1：训练一次，loss 会返回这一条的交叉熵 */\n    loss = net_train_one(&net, x, 1, 0.5, hidden); // 训练一次，学习率 0.5\n    cout << \"loss = \" << loss << endl; // 打印这一条样本的损失\n\n    out = net_forward(&net, x, hidden);  // 用更新后的权重重算输出\n    cout << \"after : out = \" << out << endl; // 打印训练后的输出\n    return 0;                       // 程序正常结束\n}"
   }
 };
 })();

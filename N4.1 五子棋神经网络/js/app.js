@@ -43,18 +43,21 @@
   const TOTAL_Q = N_TF + N_MC + N_FILL;
 
   /* ---------------- 章节划分（按课号） ---------------- */
-  // from / to 用的是「全局课号」：画图篇 1-60，游戏篇 61-120，进阶篇 121-150
   const CHAPTERS = [
-    { name: '先做出五子棋', vol: '棋盘篇', from: 1, to: 7 },
-    { name: '把棋局变成教材', vol: '数据篇', from: 8, to: 12 },
-    { name: '一个神经元', vol: '神经元篇', from: 13, to: 16 },
-    { name: '多层网络', vol: '网络篇', from: 17, to: 19 },
-    { name: '训练与验收', vol: '训练篇', from: 20, to: 24 },
-    { name: '和神经网络下棋', vol: '对弈篇', from: 25, to: 27 },
-    { name: '给网络加战术', vol: '战术篇', from: 28, to: 29 },
+    { name: '先做出五子棋', vol: '棋盘篇', from: 1, to: 9 },
+    { name: '把棋局变成教材', vol: '数据篇', from: 10, to: 14 },
+    { name: '一个神经元', vol: '神经元篇', from: 15, to: 18 },
+    { name: '多层网络', vol: '网络篇', from: 19, to: 21 },
+    { name: '训练与验收', vol: '训练篇', from: 22, to: 26 },
+    { name: '和神经网络下棋', vol: '对弈篇', from: 27, to: 29 },
     { name: '全部代码总览', vol: '总览篇', from: 30, to: 30 }
   ];
   const PER_ROW = 5;
+  /* 第31课不是普通闯关课，只在最后一个章节里放一块和普通关卡一样的“门牌”。 */
+  const FINAL_LESSON = {
+    id: 'L31', no: '第 31 课', title: '更强大的神经网络在等你少年',
+    desc: '纯 C++ 强 AI · PyTorch 代码', final: true
+  };
 
   /** 这一课用哪只动物：有指定且已登记就用它，否则按全局课号在动物表里轮一个 */
   function animalOf(L) {
@@ -252,7 +255,8 @@
     if (!chs.length) { stage().innerHTML = '<div class="card">还没有关卡</div>'; return; }
     if (!chs.some(c => c.idx === curChapter)) curChapter = chs[0].idx;
     const cur = chs.find(c => c.idx === curChapter);
-    const placed = layout(cur.lessons);
+    const mapLessons = cur.idx === CHAPTERS.length - 1 ? cur.lessons.concat([FINAL_LESSON]) : cur.lessons;
+    const placed = layout(mapLessons);
 
     /* 路径：把这些点用一条蛇形曲线连起来 */
     const pts = placed.map(p => ({ x: p.x * 10, y: p.y * 6 }));
@@ -271,16 +275,28 @@
     const tabs = chs.map(c => {
       const done = c.lessons.filter(L => state.done[L.id]).length;
       const active = c.idx === curChapter;
+      const isLast = c.idx === CHAPTERS.length - 1;
       return `<button class="chtab${active ? ' on' : ''}" data-c="${c.idx}">
-        ${c.name}<span>${done}/${c.lessons.length}</span></button>`;
+        ${c.name}<span>${done}/${c.lessons.length}${isLast ? ' + 终章' : ''}</span></button>`;
     }).join('');
 
     const stops = placed.map(p => {
-      const L = p.L, rec = state.done[L.id];
+      const L = p.L;
+      const w = Math.round(100 / p.perRow * 86);
+      if (L.final) {
+        return `<a class="stop finalstop" style="left:${p.x}%;top:${p.y}%;width:${w}%" href="lesson31.html">
+          <div class="plate">
+            <div class="animal final-kao">(๑•̀ㅂ•́)و✧</div>
+            <div class="nm">第 31 课<br>更强大的神经网络在等你少年</div>
+            <div class="ds">纯 C++ 强 AI · PyTorch 代码</div>
+            <div class="prog">终章 · 点击进入</div>
+          </div>
+        </a>`;
+      }
+      const rec = state.done[L.id];
       const idx = LESSONS.indexOf(L);
       const stars = rec ? rec.stars : 0;
       const label = rec ? `⭐ ${stars} / ${TOTAL_Q}` : '还没玩';
-      const w = Math.round(100 / p.perRow * 86);
       return `<button class="stop" style="left:${p.x}%;top:${p.y}%;width:${w}%" data-i="${idx}">
         <div class="plate">
           <div class="animal">${window.renderAnimal(animalOf(L), 'normal')}</div>
@@ -293,7 +309,6 @@
 
     const gotAll = Object.values(state.done).reduce((a, b) => a + (b.stars || 0), 0);
     const maxAll = LESSONS.length * TOTAL_Q;
-
     stage().innerHTML = `
       <div id="mapWrap">
         <div class="chtabs">${tabs}</div>
@@ -313,7 +328,7 @@
     stage().querySelectorAll('.chtab').forEach(b => {
       b.onclick = () => { curChapter = +b.dataset.c; renderMap(); };
     });
-    stage().querySelectorAll('.stop').forEach(b => {
+    stage().querySelectorAll('.stop:not(.finalstop)').forEach(b => {
       b.onclick = () => gateIntro(() => startLesson(+b.dataset.i));
     });
     updateHud();
@@ -767,6 +782,7 @@
      ============================================================ */
   function renderRun(L) {
     const p = L.program;
+    const playLabel = L.play ? (L.play.label || (window.GOMOKU_PLAY ? window.GOMOKU_PLAY.name(L.play.default) : '本课对手')) : '';
     const lines = p.code.split('\n');
     const codeHtml = lines.map((ln, i) =>
       `<span class="ln" data-line="${i}">${ln === '' ? '&nbsp;' : esc(ln)}</span>`).join('\n');
@@ -776,6 +792,11 @@
         <span class="tag">${L.no} · 完整程序</span>
         <h2>${p.title}</h2>
         <p class="sub" style="margin-bottom:10px">${p.note}</p>
+        ${L.play ? `<div class="playcard" style="margin:0 0 12px">
+          <div class="playcardtitle">🎮 本课对手：${playLabel}</div>
+          ${L.play.hint ? `<div class="playcarddesc">${L.play.hint}</div>` : ''}
+          <button class="btn primary playbtn" id="playNow">下棋</button>
+        </div>` : ''}
         <div class="runwrap c-runwrap">
           <div class="codepane">
             <pre id="runCode" style="max-height:445px">${codeHtml}</pre>
@@ -811,6 +832,7 @@
     $('exec').onclick = () => sim.run(false);
     $('static').onclick = () => sim.run(true);
     $('reset').onclick = () => sim.reset();
+    if (L.play) $('playNow').onclick = () => window.GOMOKU_PLAY.open(L.play);
     $('finish').onclick = () => gotoPhase('result');
     $('back').onclick = renderMap;
     buddySay('这是 C/C++ 程序的真实效果演示', 'normal');
@@ -846,6 +868,7 @@
     const perfect = total === TOTAL_Q;
     const idx = LESSONS.findIndex(x => x.id === L.id);
     const nextL = LESSONS[idx + 1];
+    const playLabel = L.play ? (L.play.label || (window.GOMOKU_PLAY ? window.GOMOKU_PLAY.name(L.play.default) : '本课对手')) : '';
 
     stage().innerHTML = `
       <div class="card">
@@ -865,6 +888,11 @@
             <button class="btn ghost" id="again">再玩一遍</button>
             <button class="btn ghost" id="home">回到闯关地图</button>
           </div>
+          ${L.play ? `<div class="playcard">
+            <div class="playcardtitle">🎮 本课对手：${playLabel}</div>
+            ${L.play.hint ? `<div class="playcarddesc">${L.play.hint}</div>` : ''}
+            <button class="btn primary playbtn" id="playBtn">下棋</button>
+          </div>` : ''}
         </div>
       </div>`;
 
@@ -874,6 +902,7 @@
     if (nextL) $('next').onclick = () => startLesson(idx + 1);
     $('again').onclick = () => startLesson(idx);
     $('home').onclick = renderMap;
+    if (L.play) $('playBtn').onclick = () => window.GOMOKU_PLAY.open(L.play);
     updateHud();
   }
 

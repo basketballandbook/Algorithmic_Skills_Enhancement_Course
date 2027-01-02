@@ -1,256 +1,265 @@
-/* 第 29 课 · 战术版：先赢、再堵、再防活四 — 功能主线版 */
+/* 第 29 课 · 改进：全部空位都打分，训练完再下一盘 — 功能主线版 */
 (function () {
   window.LESSON_29 = {
   "id": "L29",
   "no": "第 29 课",
-  "title": "战术版：先赢、再堵、再防活四",
-  "desc": "战术保险 / 立即赢 / 堵五 / 防活四",
-  "animal": "sandcat",
+  "title": "改进：全部空位都打分，训练完再下一盘",
+  "desc": "全盘扫描 / 训练用时 / 训练后下棋",
+  "animal": "bluefox",
   "teach": {
     "pages": [
       {
-        "t": "先装保险丝，再让小组上场",
+        "t": "旧版只拍附近",
         "p": [
-          "网络先打分，但紧急情况它顾不过来。",
-          "加一层战术保险：先赢、再堵、再防活四。",
-          "像电路先装保险丝。"
+          "旧版只给棋子附近2格的空位拍照。",
+          "远处空位连照片都不拍。",
+          "像裁判只看围在棋盘中间的棋。"
         ],
-        "note": "战术层在前，网络在后。",
-        "tip": "这不是重新训练，是在网络外面加判断。",
-        "board": "live4"
+        "note": "旧版：只看棋子附近2格的空位。",
+        "tip": "候选点过滤会让选点范围变小。",
+        "board": "main"
       },
       {
-        "t": "自己能赢先赢",
+        "t": "新版所有空位都拍",
         "p": [
-          "先找自己下一手能连五的点。",
-          "有就立刻下，不用问网络。",
-          "像考试先拿最确定的分。"
+          "只要空着就拍、打分。",
+          "第一手后224个空位都进比较。",
+          "不再漏远处。"
         ],
-        "note": "有赢点：先赢。",
-        "tip": "检查的是“下一手能连五”的点。",
-        "board": "five"
+        "note": "新版：所有空位都拍照片。",
+        "tip": "比较的点更多，计算量也更大。",
+        "board": "main"
       },
       {
-        "t": "对手能赢先堵",
+        "t": "选法没变",
         "p": [
-          "没自己的赢点，就看对手有没有。",
-          "一个赢点堵；两个赢点就是活四，只能堵一个。",
-          "像对手要破门，先堵门。"
+          "还是每个拍16格照片、打分、选最高。",
+          "只是拍的照片变多。",
+          "像从看40张照片变成看224张。"
         ],
-        "note": "对手有赢点：先堵。",
-        "tip": "对手有两个赢点时，战术版也会提醒你“只能堵一个”。",
-        "board": "live4"
+        "note": "扫描所有空位 → 逐个拍照 → 选最高。",
+        "tip": "范围变大，选法没变。",
+        "board": "main"
       },
       {
-        "t": "活四提前防",
+        "t": "训练数据没变",
         "p": [
-          "没有立即赢/输，先看自己能不能做活四。",
-          "再看对手能不能做活四，提前占点。",
-          "像看到对方要搭桥，先把关键木头拿走。"
+          "学生小组以前只学过附近候选的照片。",
+          "远处空位很多仍是“四周全空”的照片，看不出距离。",
+          "全盘扫描不等于变聪明。"
         ],
-        "note": "自己能活四就做，对手能活四就提前堵。",
-        "tip": "防活四比等活四再堵早一步，才有用。",
-        "board": "live3"
+        "note": "改的是拍照范围，不是训练题。",
+        "tip": "要真正变强，还得让照片和训练覆盖更多局面。",
+        "board": "main"
       },
       {
-        "t": "都没有，才问网络",
+        "t": "训练80轮要多久",
         "p": [
-          "先处理紧急情况，普通局面交给学生小组。",
-          "网络仍全盘扫描、选最高。",
-          "像先灭火，再让小组做常规判断。"
+          "右边现场训练、计时、下棋。",
+          "电脑快慢不同。",
+          "不是加载书包，是现场重新做一遍。"
         ],
-        "note": "没有紧急威胁，网络选点。",
-        "tip": "战术层和网络各管一部分。",
-        "board": "live4"
+        "note": "先训练，再看用时，再下棋。",
+        "tip": "不是加载 weights.txt，而是当场重新训练。",
+        "board": "main"
       },
       {
-        "t": "能解决什么，不能解决什么",
+        "t": "训练完直接下",
         "p": [
-          "能补冲四不堵、错过赢棋、活三不防。",
-          "不能解决已形成活四、双威胁、多步杀。",
-          "保险丝不是万能，但能防最急的明火。"
+          "你拿X，网络拿O。",
+          "每步打印比较了多少空位。",
+          "观察它会不会堵四、会不会选远点。"
         ],
-        "note": "战术保险能补最急的漏洞，不能代替搜索。",
-        "tip": "下一步可以继续加：双威胁、两步杀、向前搜索。",
-        "board": "live4"
+        "note": "训练完自动出现棋局。",
+        "tip": "如果效果不理想，问题可能在照片、答案和小组。",
+        "board": "main"
       }
     ]
   },
   "walk": {
-    "lead": "smart_move 的顺序就是这课的骨架：先赢，再堵，再做活四，再防活四，最后网络。",
+    "lead": "这课的核心改动只有一处：把“只算附近 2 格”改成“所有空位都算”。",
     "steps": [
       {
         "t": "先看整段程序",
-        "code": "#include <iostream>                 // 使用 cout、cin，需要这个头文件\n#include <iomanip>                  // 使用 fixed、setprecision\n#include \"gomoku.h\"                 // 使用棋盘、落子、判赢函数\n#include \"features.h\"               // 使用 make_features\n#include \"nn.h\"                     // 使用 Net 和 net_forward\n#include \"tactics.h\"                // 使用威胁点检查函数\n\nusing namespace std;                // 直接写 cout、cin、setprecision\n\n/* 全盘版网络选点：所有空位都打分 */\nstatic int network_move_all(Net *net, int board[SIZE][SIZE], int player, // 网络、棋盘、玩家\n                            int *out_r, int *out_c, double *out_score)     // 输出：坐标和分数\n{\n    int r, c, count = 0;            // 遍历坐标、空位数量\n    int br = 7, bc = 7;             // 最好的坐标\n    double best = -1.0;             // 目前最高分\n    double x[FEATURE_N], hidden[NN_HID]; // 16 个特征、12 个隐藏输出\n\n    for (r = 0; r < SIZE; r++) {    // 每一行\n        for (c = 0; c < SIZE; c++) { // 每一列\n            if (board[r][c] != EMPTY) continue; // 有棋的格子跳过\n            count++;                // 空位数量加 1\n            make_features(board, r, c, player, x); // 算这个空位的 16 个特征\n            double out = net_forward(net, x, hidden); // 网络给这一步打分\n            if (out > best) {       // 比目前最高还高\n                best = out;         // 更新最高分\n                br = r;             // 更新最好行号\n                bc = c;             // 更新最好列号\n            }\n        }\n    }\n\n    *out_r = br;                    // 写回坐标\n    *out_c = bc;                    // 写回坐标\n    *out_score = count ? best : 0.0; // 写回分数\n    return count;                   // 返回比较了多少个空位\n}\n\n/* 战术版选点：先赢、再堵、再防活四，最后才问网络 */\nstatic int smart_move(Net *net, int board[SIZE][SIZE], int player, // 网络、棋盘、玩家\n                      int *out_r, int *out_c, double *out_score, int *out_reason) // 结果\n{\n    int rows[225], cols[225];       // 找出来的点\n    int n;                          // 找到的数量\n    int other = 3 - player;         // 对手\n\n    n = list_winning_moves(board, player, rows, cols); // 我能马上赢吗\n    if (n > 0) {                    // 有，直接赢\n        *out_r = rows[0];           // 行号\n        *out_c = cols[0];           // 列号\n        *out_score = 1.0;           // 赢棋分数\n        *out_reason = 0;            // 原因：马上赢\n        return 1;                   // 选好了\n    }\n\n    n = list_winning_moves(board, other, rows, cols); // 对手能马上赢吗\n    if (n > 0) {                    // 有，必须堵\n        *out_r = rows[0];           // 堵第一个赢点\n        *out_c = cols[0];           // 列号\n        *out_score = 1.0;           // 打法分数\n        *out_reason = n > 1 ? 5 : 1; // 两个赢点就堵不完，标成 5\n        return 1;                   // 选好了\n    }\n\n    n = list_open_four_moves(board, player, rows, cols); // 我能形成活四吗\n    if (n > 0) {                    // 有，形成活四\n        *out_r = rows[0];           // 行号\n        *out_c = cols[0];           // 列号\n        *out_score = 1.0;           // 打法分数\n        *out_reason = 2;            // 原因：自己形成活四\n        return 1;                   // 选好了\n    }\n\n    n = list_open_four_moves(board, other, rows, cols); // 对手能形成活四吗\n    if (n > 0) {                    // 有，提前堵住这个点\n        *out_r = rows[0];           // 行号\n        *out_c = cols[0];           // 列号\n        *out_score = 1.0;           // 打法分数\n        *out_reason = 3;            // 原因：防止对手形成活四\n        return 1;                   // 选好了\n    }\n\n    network_move_all(net, board, player, out_r, out_c, out_score); // 没有紧急威胁，问网络\n    *out_reason = 4;                // 原因：网络选点\n    return 1;                       // 选好了\n}\n\nint main(void)                      // 主函数：和战术版下一盘\n{\n    int board[SIZE][SIZE];          // 15×15 的棋盘\n    int r, c, ar, ac, reason;       // 输入坐标、选点坐标、战术原因\n    double score;                   // 打分\n    Net net;                        // 训练好的网络\n\n    if (!net_load(&net, \"data/weights.txt\")) { // 读取权重\n        cout << \"cannot load data/weights.txt, run train first\" << endl; // 提示\n        return 1;                   // 出错退出\n    }\n\n    clear_board(board);             // 清空棋盘\n    cout << \"You are X, tactical network is O.\" << endl; // 说明身份\n    cout << \"Enter: row col   (-1 -1 quits)\" << endl;    // 输入提示\n\n    while (1) {                     // 一直下\n        print_board(board);         // 打印棋盘\n\n        cout << \"Your move: \";     // 提示输入\n        if (!(cin >> r >> c)) break; // 输入失败结束\n        if (r == -1 && c == -1) break; // 退出\n        if (!drop_stone(board, r, c, BLACK)) { // 落子失败\n            cout << \"Invalid move, try again.\" << endl; // 提示\n            continue;               // 重新输入\n        }\n\n        if (check_win(board, r, c, BLACK)) { // 你赢了\n            print_board(board);     // 打印最后棋盘\n            cout << \"You win!\" << endl; // 打印结果\n            break;                  // 结束\n        }\n        if (board_full(board)) {    // 平局\n            print_board(board);     // 打印最后棋盘\n            cout << \"It is a draw.\" << endl; // 打印结果\n            break;                  // 结束\n        }\n\n        smart_move(&net, board, WHITE, &ar, &ac, &score, &reason); // 战术版选点\n        drop_stone(board, ar, ac, WHITE); // 落子\n        if (reason == 0) cout << \"Smart O: win now at \"; // 马上赢\n        else if (reason == 1) cout << \"Smart O: block immediate win at \"; // 堵五\n        else if (reason == 2) cout << \"Smart O: make open four at \"; // 做活四\n        else if (reason == 3) cout << \"Smart O: prevent open four at \"; // 防活四\n        else if (reason == 5) cout << \"Smart O: block one of two wins at \"; // 两个赢点\n        else cout << \"Smart O: network move at \"; // 网络选点\n        cout << \"(\" << ar << \",\" << ac << \")\" << endl; // 打印坐标\n        if (reason == 4) cout << \"  network score = \" << fixed << setprecision(3) << score << endl; // 打印网络分数\n\n        if (check_win(board, ar, ac, WHITE)) { // 网络赢了\n            print_board(board);     // 打印最后棋盘\n            cout << \"Tactical network wins!\" << endl; // 打印结果\n            break;                  // 结束\n        }\n        if (board_full(board)) {    // 平局\n            print_board(board);     // 打印最后棋盘\n            cout << \"It is a draw.\" << endl; // 打印结果\n            break;                  // 结束\n        }\n    }\n\n    cout << \"Game over.\" << endl;  // 结束\n    return 0;                       // 正常结束\n}\n",
-        "note": "这段程序先看自己能不能赢，再看对手能不能赢。"
+        "code": "#include <iostream>                 // 使用 cout、cin，需要这个头文件\n#include <iomanip>                  // 使用 fixed、setprecision\n#include \"gomoku.h\"                 // 使用棋盘、落子、判赢函数\n#include \"features.h\"               // 使用 make_features\n#include \"nn.h\"                     // 使用 Net 和 net_forward\n\nusing namespace std;                // 直接写 cout、cin、setprecision\n\n/* 全盘版：给所有空位打分，不再只看棋子附近 2 格 */\nstatic int network_move_all(Net *net, int board[SIZE][SIZE], int player, // 网络、棋盘、当前玩家\n                            int *out_r, int *out_c, double *out_score)     // 输出：坐标和分数\n{\n    int r, c, count = 0;            // 遍历坐标、空位数量\n    int br = 7, bc = 7;             // 最好的坐标，默认天元\n    double best = -1.0;             // 目前最高分\n    double x[FEATURE_N], hidden[NN_HID]; // 16 个特征、12 个隐藏输出\n\n    for (r = 0; r < SIZE; r++) {    // 遍历每一行\n        for (c = 0; c < SIZE; c++) { // 遍历每一列\n            if (board[r][c] != EMPTY) continue; // 有棋的格子跳过\n            count++;                // 空位数量加 1\n            make_features(board, r, c, player, x); // 算这个空位的 16 个特征\n            double out = net_forward(net, x, hidden); // 网络给这一步打分\n            if (out > best) {       // 比目前最高还高\n                best = out;         // 更新最高分\n                br = r;             // 更新最好行号\n                bc = c;             // 更新最好列号\n            }\n        }\n    }\n\n    if (count == 0) {               // 棋盘下满，没有空位\n        br = 7;                     // 返回一个合法坐标\n        bc = 7;                     // 列号\n        best = 0.0;                 // 分数\n    }\n\n    *out_r = br;                    // 把行号写回主程序\n    *out_c = bc;                    // 把列号写回主程序\n    *out_score = best;              // 把分数写回主程序\n    return count;                   // 返回比较了多少个空位\n}\n\nint main(void)                      // 主函数：人机对弈\n{\n    int board[SIZE][SIZE];          // 15×15 的棋盘\n    int r, c, ar, ac, checked;      // 你输入的坐标、网络选出的坐标、空位数量\n    double score;                   // 网络给这一步的分数\n    Net net;                        // 训练好的网络\n\n    if (!net_load(&net, \"data/weights.txt\")) { // 读取训练好的权重\n        cout << \"cannot load data/weights.txt, run train first\" << endl; // 提醒先训练\n        return 1;                   // 程序出错退出\n    }\n\n    clear_board(board);             // 清空棋盘\n    cout << \"You are X, trained network is O.\" << endl; // 说明谁执黑谁执白\n    cout << \"Full-board version: every empty point is scored.\" << endl; // 说明这是全盘版\n    cout << \"Enter: row col   (-1 -1 quits)\" << endl;   // 输入提示\n\n    while (1) {                     // 一直下，直到有人赢或你退出\n        print_board(board);         // 先打印当前棋盘\n\n        cout << \"Your move: \";     // 提示你输入\n        if (!(cin >> r >> c)) break; // 输入失败就结束\n        if (r == -1 && c == -1) break; // 输入 -1 -1 就退出\n        if (!drop_stone(board, r, c, BLACK)) { // 落子失败\n            cout << \"Invalid move, try again.\" << endl; // 提示重新输入\n            continue;               // 回到循环开头\n        }\n\n        if (check_win(board, r, c, BLACK)) { // 你连成五子\n            print_board(board);     // 打印最后棋盘\n            cout << \"You win!\" << endl; // 打印结果\n            break;                  // 结束游戏\n        }\n        if (board_full(board)) {    // 棋盘下满\n            print_board(board);     // 打印最后棋盘\n            cout << \"It is a draw.\" << endl; // 打印平局\n            break;                  // 结束游戏\n        }\n\n        checked = network_move_all(&net, board, WHITE, &ar, &ac, &score); // 网络选点\n        drop_stone(board, ar, ac, WHITE); // 网络落子\n        cout << \"Network plays: (\" << ar << \",\" << ac << \")\" // 打印网络落点\n             << \", score = \" << fixed << setprecision(3) << score // 打印评分\n             << \", empty points checked = \" << checked << endl; // 打印检查了多少空位\n\n        if (check_win(board, ar, ac, WHITE)) { // 网络连成五子\n            print_board(board);     // 打印最后棋盘\n            cout << \"Network wins!\" << endl; // 打印结果\n            break;                  // 结束游戏\n        }\n        if (board_full(board)) {    // 棋盘下满\n            print_board(board);     // 打印最后棋盘\n            cout << \"It is a draw.\" << endl; // 打印平局\n            break;                  // 结束游戏\n        }\n    }\n\n    cout << \"Game over.\" << endl;  // 退出时也说一声\n    return 0;                       // 程序正常结束\n}\n",
+        "note": "这段程序只改了一处：把“只看附近”改成“所有空位都算”。"
       },
       {
-        "t": "先检查自己赢、再检查对手赢",
-        "code": "    n = list_winning_moves(board, player, rows, cols); // 我能马上赢吗\n    if (n > 0) {                    // 有，直接赢\n        *out_r = rows[0];           // 行号\n        *out_c = cols[0];           // 列号\n        *out_score = 1.0;           // 赢棋分数\n        *out_reason = 0;            // 原因：马上赢\n        return 1;                   // 选好了\n    }",
-        "note": "能赢先赢；对手有赢点就堵。"
+        "t": "遍历全部空位",
+        "code": "    for (r = 0; r < SIZE; r++) {    // 遍历每一行\n        for (c = 0; c < SIZE; c++) { // 遍历每一列\n            if (board[r][c] != EMPTY) continue; // 有棋的格子跳过\n            count++;                // 空位数量加 1",
+        "note": "只跳过有棋的格子，所有空位都进入后面的打分。"
       },
       {
-        "t": "再检查活四",
-        "code": "    n = list_open_four_moves(board, player, rows, cols); // 我能形成活四吗\n    if (n > 0) {                    // 有，形成活四\n        *out_r = rows[0];           // 行号\n        *out_c = cols[0];           // 列号\n        *out_score = 1.0;           // 打法分数\n        *out_reason = 2;            // 原因：自己形成活四\n        return 1;                   // 选好了\n    }",
-        "note": "然后看自己能不能做活四，对手能不能做活四。"
+        "t": "空位也要打分",
+        "code": "            make_features(board, r, c, player, x); // 算这个空位的 16 个特征\n            double out = net_forward(net, x, hidden); // 网络给这一步打分\n            if (out > best) {       // 比目前最高还高\n                best = out;         // 更新最高分\n                br = r;             // 更新最好行号\n                bc = c;             // 更新最好列号\n            }",
+        "note": "选法没有变，仍然是选输出最高的点。"
       },
       {
-        "t": "最后才交给网络",
-        "code": "    network_move_all(net, board, player, out_r, out_c, out_score); // 没有紧急威胁，问网络\n    *out_reason = 4;                // 原因：网络选点",
-        "note": "四种紧急情况都没有，才调用网络选点。",
-        "tip": "战术层的存在，就是不让网络在紧急局面里乱下。"
+        "t": "打印检查了多少空位",
+        "code": "        cout << \"Network plays: (\" << ar << \",\" << ac << \")\" // 打印网络落点\n             << \", score = \" << fixed << setprecision(3) << score // 打印评分\n             << \", empty points checked = \" << checked << endl; // 打印检查了多少空位",
+        "note": "全盘版会明确告诉你，这一手比较了多少个空位。"
       }
     ]
   },
   "tf": [
     {
-      "q": "战术版会先检查自己有没有马上连五的点。",
+      "q": "全盘版会把所有空位都送进网络打分，不再用 near_stone 过滤。",
       "a": true,
-      "why": "smart_move 一开始调用 list_winning_moves(board, player)。"
+      "why": "循环里只跳过有棋的格子，不再判断附近有没有棋子。"
     },
     {
-      "q": "如果对手有一个马上连五的点，战术版会先堵这个点。",
+      "q": "旧版只给已有棋子附近 2 格以内的空位打分。",
       "a": true,
-      "why": "第二步检查对手赢点并堵掉。"
+      "why": "旧版 network_move 里有 near_stone 检查。"
     },
     {
-      "q": "如果自己可以形成活四，战术版优先做活四；如果对手可以形成活四，先防。",
-      "a": true,
-      "why": "第三、第四步分别检查双方活四。"
-    },
-    {
-      "q": "对手已经形成活四、有两个赢点时，战术版能同时堵住两个。",
+      "q": "把候选点改成全部空位，就相当于自动重新训练了网络。",
       "a": false,
-      "why": "一手只能下一个点，两个赢点堵不完。"
+      "why": "改扫描范围不等于改训练数据；训练数据还是原来的。"
     },
     {
-      "q": "没有紧急威胁时，战术版会把选择交回给神经网络。",
+      "q": "远空位的特征网络在训练时基本没见过。",
       "a": true,
-      "why": "最后调用 network_move_all，用全盘网络选点。"
+      "why": "旧训练数据只收棋子附近的候选点。"
     },
     {
-      "q": "增加战术层需要重新训练网络权重。",
+      "q": "全盘版一定比旧版更聪明，因为它检查的点更多。",
       "a": false,
-      "why": "战术层是网络外面的判断，不改权重。"
+      "why": "检查点更多不代表模型就更好；特征和训练数据也很重要。"
+    },
+    {
+      "q": "训练页面会显示这次训练用了多少秒。",
+      "a": true,
+      "why": "训练用时会在训练面板里显示。"
     }
   ],
   "mc": [
     {
-      "q": "战术版的判断顺序是什么？",
+      "q": "这一课的全盘版怎么选点？",
       "opts": [
-        "先随机下",
-        "只问网络",
-        "先赢 → 再堵 → 做活四 → 防活四 → 网络"
-      ],
-      "a": 2,
-      "why": "这是 smart_move 的顺序。"
-    },
-    {
-      "q": "对手有一个马上连五的点，应该？",
-      "opts": [
-        "堵住它",
-        "去下自己的棋",
-        "重新训练"
+        "所有空位都打分，选最高",
+        "只算棋子附近 2 格",
+        "只看天元"
       ],
       "a": 0,
-      "why": "不堵的话对手下一手就赢。"
+      "why": "全盘版去掉了 near_stone 过滤。"
     },
     {
-      "q": "对手能形成活四的点，为什么要提前堵？",
+      "q": "旧版会跳过下面哪种空位？",
       "opts": [
-        "因为活四只有一个赢点",
-        "因为活四有两个赢点，形成后就堵不完",
-        "因为活四不能赢"
+        "有棋的格子",
+        "离任何棋子都超过 2 格的空位",
+        "棋盘边缘的空位"
       ],
       "a": 1,
-      "why": "提前占住延伸点，不让他形成活四。"
+      "why": "旧版要求附近 2 格内有棋子。"
     },
     {
-      "q": "战术版什么时候才让网络选点？",
+      "q": "为什么全盘版不一定更强？",
       "opts": [
-        "只在第一步",
-        "每一步都让网络选",
-        "没有紧急赢、堵、活四情况时"
+        "因为网络不能打分",
+        "因为空位变少了",
+        "训练数据还是旧的候选点，远处特征没见过"
       ],
       "a": 2,
-      "why": "网络是最后的普通局面选择。"
+      "why": "扫描范围变了，但训练数据没有变。"
     },
     {
-      "q": "战术版已经很强，下面哪项它仍然解决不了？",
+      "q": "训练面板里新显示的是什么？",
       "opts": [
-        "已经形成的活四",
-        "对手冲四",
-        "自己的赢点"
+        "训练用时",
+        "对手的胜率",
+        "棋盘边长"
       ],
       "a": 0,
-      "why": "活四两个赢点，一手堵不完。"
+      "why": "训练完成后会显示这次训练用了多少秒。"
     },
     {
-      "q": "这个战术层会不会修改网络权重？",
+      "q": "训练完成后，新演示会自动出现什么？",
       "opts": [
-        "会，每一手都改",
-        "不会，只是外面加判断",
-        "会，训练时改"
+        "代码编辑器",
+        "棋局页面",
+        "地图"
       ],
       "a": 1,
-      "why": "战术层不改 217 个权重。"
+      "why": "训练完自动进入全盘版人机对弈。"
+    },
+    {
+      "q": "全盘版选点时，程序返回的 check 是什么？",
+      "opts": [
+        "训练用了多少秒",
+        "网络赢了几盘",
+        "这一手比较了多少个空位"
+      ],
+      "a": 2,
+      "why": "check 返回空位数量。"
     }
   ],
   "fill": [
     {
-      "ask": "找自己的赢点",
-      "code": "n = ____(board, player, rows, cols);",
+      "ask": "跳过有棋的格子",
+      "code": "if (board[r][c] != ____) continue;",
       "answers": [
-        "list_winning_moves"
+        "EMPTY"
       ],
-      "hint": "找赢点的函数"
+      "hint": "空位常量"
     },
     {
-      "ask": "找对手的赢点",
-      "code": "n = list_winning_moves(board, ____, rows, cols);",
+      "ask": "给空位打分",
+      "code": "double out = ____(net, x, hidden);",
       "answers": [
-        "other"
+        "net_forward"
       ],
-      "hint": "对手变量"
+      "hint": "前向计算函数"
     },
     {
-      "ask": "找能形成活四的点",
-      "code": "n = ____(board, player, rows, cols);",
+      "ask": "保留最高分",
+      "code": "if (out > ____) {",
       "answers": [
-        "list_open_four_moves"
+        "best"
       ],
-      "hint": "找活四点的函数"
+      "hint": "目前最高分变量"
     },
     {
-      "ask": "对手有两个赢点时标记原因",
-      "code": "*out_reason = n > 1 ? ____ : 1;",
-      "answers": [
-        "5"
-      ],
-      "hint": "两个赢点的原因编号"
-    },
-    {
-      "ask": "没有紧急威胁时调用网络",
-      "code": "____(net, board, player, out_r, out_c, out_score);",
+      "ask": "调用全盘版选点函数",
+      "code": "checked = ____(&net, board, WHITE, &ar, &ac, &score);",
       "answers": [
         "network_move_all"
       ],
-      "hint": "全盘网络选点函数"
+      "hint": "全盘选点函数名"
     },
     {
-      "ask": "你落子后检查你赢没赢",
-      "code": "if (check_win(board, r, c, ____)) {",
+      "ask": "打印检查了多少空位",
+      "code": "<< \", empty points checked = \" << ____ << endl;",
       "answers": [
-        "BLACK"
+        "checked"
       ],
-      "hint": "黑棋常量"
+      "hint": "记录空位数量的变量"
+    },
+    {
+      "ask": "遍历棋盘边长",
+      "code": "for (r = 0; r < ____; r++) {",
+      "answers": [
+        "SIZE"
+      ],
+      "hint": "棋盘边长常量"
     }
   ],
   "program": {
-    "title": "战术版：先赢、再堵、再防活四，最后才问网络",
-    "note": "右边可以直接和战术版下棋；棋盘下方有“全屏放大”，按 Esc 退出。它会打印这一手是“马上赢、堵五、防活四”还是“问网络”。",
-    "scene": "vs_smart",
-    "code": "#include <iostream>                 // 使用 cout、cin，需要这个头文件\n#include <iomanip>                  // 使用 fixed、setprecision\n#include \"gomoku.h\"                 // 使用棋盘、落子、判赢函数\n#include \"features.h\"               // 使用 make_features\n#include \"nn.h\"                     // 使用 Net 和 net_forward\n#include \"tactics.h\"                // 使用威胁点检查函数\n\nusing namespace std;                // 直接写 cout、cin、setprecision\n\n/* 全盘版网络选点：所有空位都打分 */\nstatic int network_move_all(Net *net, int board[SIZE][SIZE], int player, // 网络、棋盘、玩家\n                            int *out_r, int *out_c, double *out_score)     // 输出：坐标和分数\n{\n    int r, c, count = 0;            // 遍历坐标、空位数量\n    int br = 7, bc = 7;             // 最好的坐标\n    double best = -1.0;             // 目前最高分\n    double x[FEATURE_N], hidden[NN_HID]; // 16 个特征、12 个隐藏输出\n\n    for (r = 0; r < SIZE; r++) {    // 每一行\n        for (c = 0; c < SIZE; c++) { // 每一列\n            if (board[r][c] != EMPTY) continue; // 有棋的格子跳过\n            count++;                // 空位数量加 1\n            make_features(board, r, c, player, x); // 算这个空位的 16 个特征\n            double out = net_forward(net, x, hidden); // 网络给这一步打分\n            if (out > best) {       // 比目前最高还高\n                best = out;         // 更新最高分\n                br = r;             // 更新最好行号\n                bc = c;             // 更新最好列号\n            }\n        }\n    }\n\n    *out_r = br;                    // 写回坐标\n    *out_c = bc;                    // 写回坐标\n    *out_score = count ? best : 0.0; // 写回分数\n    return count;                   // 返回比较了多少个空位\n}\n\n/* 战术版选点：先赢、再堵、再防活四，最后才问网络 */\nstatic int smart_move(Net *net, int board[SIZE][SIZE], int player, // 网络、棋盘、玩家\n                      int *out_r, int *out_c, double *out_score, int *out_reason) // 结果\n{\n    int rows[225], cols[225];       // 找出来的点\n    int n;                          // 找到的数量\n    int other = 3 - player;         // 对手\n\n    n = list_winning_moves(board, player, rows, cols); // 我能马上赢吗\n    if (n > 0) {                    // 有，直接赢\n        *out_r = rows[0];           // 行号\n        *out_c = cols[0];           // 列号\n        *out_score = 1.0;           // 赢棋分数\n        *out_reason = 0;            // 原因：马上赢\n        return 1;                   // 选好了\n    }\n\n    n = list_winning_moves(board, other, rows, cols); // 对手能马上赢吗\n    if (n > 0) {                    // 有，必须堵\n        *out_r = rows[0];           // 堵第一个赢点\n        *out_c = cols[0];           // 列号\n        *out_score = 1.0;           // 打法分数\n        *out_reason = n > 1 ? 5 : 1; // 两个赢点就堵不完，标成 5\n        return 1;                   // 选好了\n    }\n\n    n = list_open_four_moves(board, player, rows, cols); // 我能形成活四吗\n    if (n > 0) {                    // 有，形成活四\n        *out_r = rows[0];           // 行号\n        *out_c = cols[0];           // 列号\n        *out_score = 1.0;           // 打法分数\n        *out_reason = 2;            // 原因：自己形成活四\n        return 1;                   // 选好了\n    }\n\n    n = list_open_four_moves(board, other, rows, cols); // 对手能形成活四吗\n    if (n > 0) {                    // 有，提前堵住这个点\n        *out_r = rows[0];           // 行号\n        *out_c = cols[0];           // 列号\n        *out_score = 1.0;           // 打法分数\n        *out_reason = 3;            // 原因：防止对手形成活四\n        return 1;                   // 选好了\n    }\n\n    network_move_all(net, board, player, out_r, out_c, out_score); // 没有紧急威胁，问网络\n    *out_reason = 4;                // 原因：网络选点\n    return 1;                       // 选好了\n}\n\nint main(void)                      // 主函数：和战术版下一盘\n{\n    int board[SIZE][SIZE];          // 15×15 的棋盘\n    int r, c, ar, ac, reason;       // 输入坐标、选点坐标、战术原因\n    double score;                   // 打分\n    Net net;                        // 训练好的网络\n\n    if (!net_load(&net, \"data/weights.txt\")) { // 读取权重\n        cout << \"cannot load data/weights.txt, run train first\" << endl; // 提示\n        return 1;                   // 出错退出\n    }\n\n    clear_board(board);             // 清空棋盘\n    cout << \"You are X, tactical network is O.\" << endl; // 说明身份\n    cout << \"Enter: row col   (-1 -1 quits)\" << endl;    // 输入提示\n\n    while (1) {                     // 一直下\n        print_board(board);         // 打印棋盘\n\n        cout << \"Your move: \";     // 提示输入\n        if (!(cin >> r >> c)) break; // 输入失败结束\n        if (r == -1 && c == -1) break; // 退出\n        if (!drop_stone(board, r, c, BLACK)) { // 落子失败\n            cout << \"Invalid move, try again.\" << endl; // 提示\n            continue;               // 重新输入\n        }\n\n        if (check_win(board, r, c, BLACK)) { // 你赢了\n            print_board(board);     // 打印最后棋盘\n            cout << \"You win!\" << endl; // 打印结果\n            break;                  // 结束\n        }\n        if (board_full(board)) {    // 平局\n            print_board(board);     // 打印最后棋盘\n            cout << \"It is a draw.\" << endl; // 打印结果\n            break;                  // 结束\n        }\n\n        smart_move(&net, board, WHITE, &ar, &ac, &score, &reason); // 战术版选点\n        drop_stone(board, ar, ac, WHITE); // 落子\n        if (reason == 0) cout << \"Smart O: win now at \"; // 马上赢\n        else if (reason == 1) cout << \"Smart O: block immediate win at \"; // 堵五\n        else if (reason == 2) cout << \"Smart O: make open four at \"; // 做活四\n        else if (reason == 3) cout << \"Smart O: prevent open four at \"; // 防活四\n        else if (reason == 5) cout << \"Smart O: block one of two wins at \"; // 两个赢点\n        else cout << \"Smart O: network move at \"; // 网络选点\n        cout << \"(\" << ar << \",\" << ac << \")\" << endl; // 打印坐标\n        if (reason == 4) cout << \"  network score = \" << fixed << setprecision(3) << score << endl; // 打印网络分数\n\n        if (check_win(board, ar, ac, WHITE)) { // 网络赢了\n            print_board(board);     // 打印最后棋盘\n            cout << \"Tactical network wins!\" << endl; // 打印结果\n            break;                  // 结束\n        }\n        if (board_full(board)) {    // 平局\n            print_board(board);     // 打印最后棋盘\n            cout << \"It is a draw.\" << endl; // 打印结果\n            break;                  // 结束\n        }\n    }\n\n    cout << \"Game over.\" << endl;  // 结束\n    return 0;                       // 正常结束\n}\n"
+    "title": "全盘版：每个空位都算分，训练完下一盘",
+    "note": "左边是全盘版完整程序；右边先训练 80 轮并显示用时，训练完自动出现棋局，你可以直接点棋盘下。",
+    "scene": "train_play",
+    "code": "#include <iostream>                 // 使用 cout、cin，需要这个头文件\n#include <iomanip>                  // 使用 fixed、setprecision\n#include \"gomoku.h\"                 // 使用棋盘、落子、判赢函数\n#include \"features.h\"               // 使用 make_features\n#include \"nn.h\"                     // 使用 Net 和 net_forward\n\nusing namespace std;                // 直接写 cout、cin、setprecision\n\n/* 全盘版：给所有空位打分，不再只看棋子附近 2 格 */\nstatic int network_move_all(Net *net, int board[SIZE][SIZE], int player, // 网络、棋盘、当前玩家\n                            int *out_r, int *out_c, double *out_score)     // 输出：坐标和分数\n{\n    int r, c, count = 0;            // 遍历坐标、空位数量\n    int br = 7, bc = 7;             // 最好的坐标，默认天元\n    double best = -1.0;             // 目前最高分\n    double x[FEATURE_N], hidden[NN_HID]; // 16 个特征、12 个隐藏输出\n\n    for (r = 0; r < SIZE; r++) {    // 遍历每一行\n        for (c = 0; c < SIZE; c++) { // 遍历每一列\n            if (board[r][c] != EMPTY) continue; // 有棋的格子跳过\n            count++;                // 空位数量加 1\n            make_features(board, r, c, player, x); // 算这个空位的 16 个特征\n            double out = net_forward(net, x, hidden); // 网络给这一步打分\n            if (out > best) {       // 比目前最高还高\n                best = out;         // 更新最高分\n                br = r;             // 更新最好行号\n                bc = c;             // 更新最好列号\n            }\n        }\n    }\n\n    if (count == 0) {               // 棋盘下满，没有空位\n        br = 7;                     // 返回一个合法坐标\n        bc = 7;                     // 列号\n        best = 0.0;                 // 分数\n    }\n\n    *out_r = br;                    // 把行号写回主程序\n    *out_c = bc;                    // 把列号写回主程序\n    *out_score = best;              // 把分数写回主程序\n    return count;                   // 返回比较了多少个空位\n}\n\nint main(void)                      // 主函数：人机对弈\n{\n    int board[SIZE][SIZE];          // 15×15 的棋盘\n    int r, c, ar, ac, checked;      // 你输入的坐标、网络选出的坐标、空位数量\n    double score;                   // 网络给这一步的分数\n    Net net;                        // 训练好的网络\n\n    if (!net_load(&net, \"data/weights.txt\")) { // 读取训练好的权重\n        cout << \"cannot load data/weights.txt, run train first\" << endl; // 提醒先训练\n        return 1;                   // 程序出错退出\n    }\n\n    clear_board(board);             // 清空棋盘\n    cout << \"You are X, trained network is O.\" << endl; // 说明谁执黑谁执白\n    cout << \"Full-board version: every empty point is scored.\" << endl; // 说明这是全盘版\n    cout << \"Enter: row col   (-1 -1 quits)\" << endl;   // 输入提示\n\n    while (1) {                     // 一直下，直到有人赢或你退出\n        print_board(board);         // 先打印当前棋盘\n\n        cout << \"Your move: \";     // 提示你输入\n        if (!(cin >> r >> c)) break; // 输入失败就结束\n        if (r == -1 && c == -1) break; // 输入 -1 -1 就退出\n        if (!drop_stone(board, r, c, BLACK)) { // 落子失败\n            cout << \"Invalid move, try again.\" << endl; // 提示重新输入\n            continue;               // 回到循环开头\n        }\n\n        if (check_win(board, r, c, BLACK)) { // 你连成五子\n            print_board(board);     // 打印最后棋盘\n            cout << \"You win!\" << endl; // 打印结果\n            break;                  // 结束游戏\n        }\n        if (board_full(board)) {    // 棋盘下满\n            print_board(board);     // 打印最后棋盘\n            cout << \"It is a draw.\" << endl; // 打印平局\n            break;                  // 结束游戏\n        }\n\n        checked = network_move_all(&net, board, WHITE, &ar, &ac, &score); // 网络选点\n        drop_stone(board, ar, ac, WHITE); // 网络落子\n        cout << \"Network plays: (\" << ar << \",\" << ac << \")\" // 打印网络落点\n             << \", score = \" << fixed << setprecision(3) << score // 打印评分\n             << \", empty points checked = \" << checked << endl; // 打印检查了多少空位\n\n        if (check_win(board, ar, ac, WHITE)) { // 网络连成五子\n            print_board(board);     // 打印最后棋盘\n            cout << \"Network wins!\" << endl; // 打印结果\n            break;                  // 结束游戏\n        }\n        if (board_full(board)) {    // 棋盘下满\n            print_board(board);     // 打印最后棋盘\n            cout << \"It is a draw.\" << endl; // 打印平局\n            break;                  // 结束游戏\n        }\n    }\n\n    cout << \"Game over.\" << endl;  // 退出时也说一声\n    return 0;                       // 程序正常结束\n}\n"
+  },
+  "play": {
+    "default": "net_trained_all",
+    "options": [
+      "net_trained_candidate",
+      "net_trained_all",
+      "rule_v2"
+    ],
+    "label": "网络（训练后·全盘版）",
+    "hint": "下一手离棋子远一点，看候选点版和全盘版谁会发现。"
   }
 };
 })();

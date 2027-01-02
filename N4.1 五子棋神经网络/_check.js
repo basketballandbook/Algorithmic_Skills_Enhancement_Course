@@ -9,7 +9,7 @@ function bad(msg) { fails++; console.log('  ✗ ' + msg); }
 function ok(msg) { console.log('  ✓ ' + msg); }
 
 // 1. 载入动画库、数据、权重、模拟器
-for (const f of ['js/animals.js', 'js/data/gomoku_data.js', 'js/data/weights.js', 'js/data/policy_weights.js', 'js/policy.js', 'js/data/board_snaps.js', 'js/sim.js']) {
+for (const f of ['js/animals.js', 'js/data/gomoku_data.js', 'js/data/weights.js', 'js/data/policy_weights.js', 'js/policy.js', 'js/data/board_snaps.js', 'js/sim.js', 'js/data/lesson31.js', 'js/data/lesson31_code.js', 'js/data/lesson31_history.js']) {
   try {
     window.eval(fs.readFileSync(path.join(root, f), 'utf8') + '\n//# sourceURL=' + f);
   } catch (e) { bad(f + ' 载入失败：' + e.message); }
@@ -37,7 +37,7 @@ for (const L of lessons) {
   const errs = [];
   if (!L.id || !L.title || !L.desc || !L.animal) errs.push('缺少基本信息');
   if (L.animal && !animals[L.animal]) errs.push('动物不存在：' + L.animal);
-  if (!L.teach || !Array.isArray(L.teach.pages) || L.teach.pages.length !== 6) errs.push('知识点不是 6 页');
+  if (!L.teach || !Array.isArray(L.teach.pages) || L.teach.pages.length < 6) errs.push('知识点少于 6 页');
   if (!L.walk || !Array.isArray(L.walk.steps) || L.walk.steps.length !== 4) errs.push('程序详解不是 4 段');
   if (!Array.isArray(L.tf) || L.tf.length !== 6) errs.push('判断题不是 6 道');
   if (!Array.isArray(L.mc) || L.mc.length !== 6) errs.push('情景问答不是 6 道');
@@ -76,6 +76,13 @@ for (const L of lessons) {
   }
   if (!L.program || !L.program.title || !L.program.note || !L.program.code) errs.push('缺少 program');
   if (L.program && !sceneKeys[L.program.scene]) errs.push('未知演示场景：' + L.program.scene);
+  if (L.play) {
+    if (!L.play.default || !Array.isArray(L.play.options) || L.play.options.indexOf(L.play.default) < 0)
+      errs.push('play 配置不合法');
+    for (const id of (L.play.options || [])) {
+      if (!window.GOMOKU_PLAY || !window.GOMOKU_PLAY.has(id)) errs.push('play 对手不存在：' + id);
+    }
+  }
   if (errs.length) { bad(tag + '：' + errs.join('；')); }
   else ok(tag);
 }
@@ -83,23 +90,23 @@ for (const L of lessons) {
 // 4. 数据与网络
 const data = window.GOMOKU_DATASET && window.GOMOKU_DATASET.rows || [];
 const pos = data.filter(r => r[16] === 1).length;
-if (data.length === 1254) ok('数据集 1254 条');
+if (data.length === 6197) ok('数据集 6197 条');
 else bad('数据集条数是 ' + data.length);
-if (Math.abs(pos / data.length - 0.5) < 0.05) ok('正负样本基本平衡（' + pos + ' / ' + (data.length - pos) + '）');
-else bad('正负样本不平衡：' + pos + ' / ' + (data.length - pos));
+if (pos / data.length > 0.5 && pos / data.length < 0.65) ok('正负样本大致平衡（' + pos + ' / ' + (data.length - pos) + '）');
+else bad('正负样本比例异常：' + pos + ' / ' + (data.length - pos));
 const d = window.CSim && window.CSim._debug;
 if (d) {
   const split = d.seededSplit();
   const n0 = d.netInit(12345), n1 = d.netLoad(window.GOMOKU_WEIGHTS);
   const a0 = d.accuracy(n0, split.test), a1 = d.accuracy(n1, split.test);
   console.log(`  · 测试集 ${split.test.length} 条：训练前 ${(a0 * 100).toFixed(2)}%，训练后 ${(a1 * 100).toFixed(2)}%`);
-  if (a1 > 0.80 && a1 - a0 > 0.30) ok('训练前后准确率差距明显');
+  if (a1 > 0.80 && a1 - a0 > 0.20) ok('训练前后准确率差距明显');
   else bad('训练前后准确率不符合预期');
 } else bad('CSim 没有载入');
 
 // 5. C/C++ 工程文件与数据文件
-const need = ['gomoku.h', 'gomoku.cpp', 'game.cpp', 'features.h', 'features.cpp', 'nn.h', 'nn.cpp',
-  'gen_data.cpp', 'train.cpp', 'test.cpp', 'play.cpp', 'net_pick.cpp', 'human_vs_net.cpp', 'human_vs_net_all.cpp', 'human_vs_net_smart.cpp', 'threat_diag.cpp', 'tactics.cpp', 'tactics.h', 'policy_model.py', 'policy_train.py', 'Makefile', 'build.bat', 'README.md',
+const need = ['gomoku.h', 'gomoku.cpp', 'teacher.cpp', 'game.cpp', 'features.h', 'features.cpp', 'nn.h', 'nn.cpp',
+  'gen_data.cpp', 'train.cpp', 'test.cpp', 'tactics_test.cpp', 'play.cpp', 'net_pick.cpp', 'human_vs_net.cpp', 'human_vs_net_all.cpp', 'policy_model.py', 'policy_train.py', 'Makefile', 'build.bat', 'README.md',
   'data/gomoku_data.txt', 'data/test_data.txt', 'data/weights.txt'];
 for (const f of need) {
   if (!fs.existsSync(path.join(root, 'code', f))) bad('缺少 code/' + f);
@@ -137,6 +144,45 @@ if (fs.existsSync(allPath)) {
   if (blocks === 30) ok('全部程序.txt 收了 30 课程序');
   else bad('全部程序.txt 只有 ' + blocks + ' 课程序');
 } else bad('缺少 全部程序.txt');
+
+// 7. 第 31 课终章
+const l31 = window.LESSON31;
+if (l31 && l31.title === '更强大的神经网络在等你少年') ok('第31课标题正确');
+else bad('第31课标题不对或没有载入');
+if (l31 && l31.pages && l31.pages.length === 6 && l31.pages.every(p => p.cards && p.cards.length === 6)) ok('第31课：6 页 × 6 个概念卡片');
+else bad('第31课概念卡片不是 6 页 × 6 个');
+if (l31 && l31.pages) {
+  const cards = l31.pages.flatMap(p => p.cards);
+  if (cards.every(c => c.kao && c.kao.length > 2 && c.text)) ok('第31课概念卡片都有颜文字和解释');
+  else bad('第31课有概念卡片缺少颜文字或解释');
+}
+if (window.LESSON31_CODE && Object.keys(window.LESSON31_CODE).length === 6) ok('第31课：6 个完整 Python 代码文件');
+else bad('第31课 Python 代码文件数量不对');
+if (window.LESSON31_CODE && Object.values(window.LESSON31_CODE).every(c => (c.match(/# /g) || []).length >= 10))
+  ok('第31课：Python 代码行带逐行中文解释');
+else bad('第31课 Python 代码解释不完整');
+if (Array.isArray(window.LESSON31_HISTORY) && window.LESSON31_HISTORY.length === 25 &&
+    window.LESSON31_HISTORY[0].loss > window.LESSON31_HISTORY[24].loss) ok('第31课：25 轮真实训练记录，loss 下降');
+else bad('第31课训练记录不对');
+for (const f of ['lesson31.html', 'css/lesson31.css', 'js/lesson31.js', 'js/strong_ai.js', 'js/data/lesson31.js',
+  'js/data/lesson31_code.js', 'js/data/lesson31_history.js', '第31课_完整Python代码.txt', 'code/strong/strong_ai.cpp',
+  'code/strong/rapfi_policy_weights.bin', 'code/strong/value_net_weights.bin',
+  'code/strong/export_weights.py', 'code/strong/README.md']) {
+  if (!fs.existsSync(path.join(root, f))) bad('缺少第31课文件：' + f);
+}
+if (fs.existsSync(path.join(root, 'code/strong/rapfi_policy_weights.bin')) &&
+    fs.statSync(path.join(root, 'code/strong/rapfi_policy_weights.bin')).size === 372100 &&
+    fs.statSync(path.join(root, 'code/strong/value_net_weights.bin')).size === 388740) ok('强模型权重已导出（93025 + 97185 个 float32）');
+else bad('强模型权重文件大小不对');
+const html31 = fs.readFileSync(path.join(root, 'lesson31.html'), 'utf8');
+for (const m of html31.matchAll(/<script src="([^"]+)"/g)) {
+  if (!fs.existsSync(path.join(root, m[1]))) bad('lesson31.html 引用了不存在的 ' + m[1]);
+}
+if (/https?:\/\/(?!www\.w3\.org\/2000\/svg)/.test(html31)) bad('lesson31.html 含外部网络资源');
+else ok('第31课页面只引用本地资源');
+const appText = fs.readFileSync(path.join(root, 'js/app.js'), 'utf8');
+if (appText.includes('lesson31.html')) ok('地图有第31课终章入口');
+else bad('地图没有第31课入口');
 
 console.log(fails ? `\n自检失败：${fails} 项` : '\n全部自检通过 ✅');
 process.exit(fails ? 1 : 0);

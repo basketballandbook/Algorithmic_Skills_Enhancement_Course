@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第31课 · 更强大的神经网络在等你少年</title>
+<link rel="stylesheet" href="css/lesson31.css">
+</head>
+<body>
+<div class="bg-kao kao-a">(｡•̀ᴗ-)✧</div>
+<div class="bg-kao kao-b">(◕‿◕✿)</div>
+<div class="bg-kao kao-c">(๑•̀ㅂ•́)و✧</div>
+<div class="bg-kao kao-d">(ﾉ◕ヮ◕)ﾉ*:･ﾟ✧</div>
+
+<main class="wrap">
+  <header class="hero">
+    <a class="back" href="index.html">← 回闯关地图</a>
+    <div class="hero-tag">终章 · 第 31 课</div>
+    <h1>更强大的神经网络在等你少年</h1>
+    <p class="hero-sub">去学习N5里的知识吧！<br>那样就能构建更强大的ai了。</p>
+    <div class="hero-kao">(๑•̀ㅂ•́)و✧</div>
+  </header>
+
+  <div class="steps">
+    <span class="step on" data-step="1">① 概念卡片</span>
+    <span class="step" data-step="2">② 完整 Python 代码</span>
+    <span class="step" data-step="3">③ 训练回放</span>
+    <span class="step" data-step="4">④ 和强 AI 下棋</span>
+  </div>
+
+  <section id="cardsSection" class="panel">
+    <div class="panel-head">
+      <h2>这些复杂的概念我们慢慢学，先展示一下。</h2>
+      <span class="counter" id="pageCounter">第 1 / 6 页</span>
+    </div>
+    <div id="pageTitle" class="page-title"></div>
+    <div id="conceptGrid" class="concept-grid"></div>
+    <div class="pager auto-pager">
+      <div class="auto-meter"><i id="autoBar"></i></div>
+      <div class="page-dots" id="pageDots"></div>
+      <div class="pager-btns">
+        <button id="autoToggle" class="btn ghost">⏸ 暂停</button>
+        <button id="autoReplay" class="btn ghost">↻ 重播</button>
+        <button id="skipToCode" class="btn ghost">跳到代码 →</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="codeSection" class="panel hidden">
+    <div class="panel-head">
+      <h2>完整的 Python 训练 / 搜索代码</h2>
+      <span class="counter">打开「纯 C++」之前，先看看它是怎么被训练出来的</span>
+    </div>
+    <div class="code-hint">代码行末尾都补上了 <b># 中文解释</b>；原有的注释和说明也保留，代码仍然是合法 Python。</div>
+    <div id="codeTabs" class="code-tabs"></div>
+    <pre id="codeBox" class="codebox"><code></code></pre>
+    <div class="note-line">
+      <span>(｡•̀ᴗ-)✧ 网页下棋不是 Python 在跑。网页会把下面这套权重导出，交给纯 C++ 的卷积和 MCTS。</span>
+      <a href="code/strong/strong_ai.cpp" target="_blank" rel="noopener">查看纯 C++ 引擎 strong_ai.cpp →</a>
+    </div>
+    <div class="pager">
+      <button id="toTrain" class="btn primary">看完代码，去训练回放 →</button>
+    </div>
+  </section>
+
+  <section id="trainSection" class="panel hidden">
+    <div class="panel-head">
+      <h2>训练回放：真实的 loss 在下降</h2>
+      <span class="counter">rapfi_policy 真实训练记录 · 25 轮</span>
+    </div>
+    <div class="train-top">
+      <button id="trainBtn" class="btn primary big">▶ 开始训练（回放真实记录）</button>
+      <div class="train-status" id="trainStatus">还没有开始。</div>
+    </div>
+    <div class="train-grid">
+      <div class="train-nums">
+        <div class="numcard"><span>当前轮次</span><b id="epochNum">—</b></div>
+        <div class="numcard"><span>训练 loss</span><b id="lossNum">—</b></div>
+        <div class="numcard"><span>验证 top-1</span><b id="top1Num">—</b></div>
+        <div class="numcard"><span>验证 top-5</span><b id="top5Num">—</b></div>
+      </div>
+      <div class="chartbox">
+        <div class="chart-title">loss 曲线（越低越好）</div>
+        <svg id="lossChart" viewBox="0 0 620 250" preserveAspectRatio="xMidYMid meet"></svg>
+      </div>
+    </div>
+    <p class="tiny">* 这是浏览器里的“训练回放”，不会真的更新网络权重；棋盘用的是已经训练好的 rapfi_policy + value_net。loss 数值来自真实训练记录。</p>
+  </section>
+
+  <section id="playSection" class="panel hidden">
+    <div class="panel-head">
+      <h2>和纯 C++ 强 AI 下一盘</h2>
+      <span class="counter">rapfi_policy + value_net + MCTS</span>
+    </div>
+    <div class="play-layout">
+      <div class="board-wrap">
+        <svg id="board" viewBox="0 0 600 600" class="board-svg"></svg>
+      </div>
+      <div class="play-side">
+        <div id="modelStatus" class="status">正在加载强模型…</div>
+        <div id="playStatus" class="status big-status">你执黑，先手。</div>
+        <div class="moves" id="moves"></div>
+        <div class="play-buttons">
+          <button id="restartBtn" class="btn primary">再来一局</button>
+          <button id="homeBtn" class="btn ghost">回闯关地图</button>
+        </div>
+        <div class="note-line small">
+          <span>网页棋盘由纯 C++ 编译成 WebAssembly 后计算；(｡•̀ᴗ-)✧</span>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="js/data/lesson31.js"></script>
+<script src="js/data/lesson31_code.js"></script>
+<script src="js/data/lesson31_history.js"></script>
+<script src="js/strong_ai.js"></script>
+<script src="js/lesson31.js"></script>
+</body>
+</html>

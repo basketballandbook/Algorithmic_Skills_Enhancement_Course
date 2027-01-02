@@ -152,6 +152,8 @@ pre .cm{color:#7fa07f}
 .btn:active{transform:translateY(3px)}
 .btn.primary{background:linear-gradient(180deg,#7ccb63,#54a63e);color:#fff;box-shadow:0 5px 0 #3d7f2e}
 .btn.primary:active{box-shadow:0 2px 0 #3d7f2e}
+.btn.playbtn{background:linear-gradient(180deg,#35d060,#13a33c);color:#fff;box-shadow:0 5px 0 #0b7a2b;font-size:18px;padding:12px 34px}
+.btn.playbtn:active{box-shadow:0 2px 0 #0b7a2b}
 .btn.ghost{background:#eef4ea;color:#3f6b4a;box-shadow:0 5px 0 #d3e2cd}
 .btn.ghost:active{box-shadow:0 2px 0 #d3e2cd}
 .btn:disabled{opacity:.45;cursor:default;box-shadow:none;transform:none}
@@ -323,6 +325,10 @@ pre .cm{color:#7fa07f}
   background:rgba(255,255,255,.72);padding:3px 12px;border-radius:99px;
   white-space:nowrap;pointer-events:none;
 }
+.stop{text-decoration:none;color:inherit}
+.finalstop .plate{background:linear-gradient(160deg,#fffdf6,#eaf8e3);border-color:#d5efcf}
+.finalstop .animal{display:flex;align-items:center;justify-content:center;height:68px;font-size:36px;font-weight:900;color:#2e7b4d;transform:rotate(-3deg)}
+.finalstop .prog{color:#2e8f50}
 
 /* 地图顶部标题 */
 .maptitle{
@@ -628,4 +634,49 @@ pre .cm{color:#7fa07f}
 }
 #simBox:fullscreen .goboard, #simBox:-webkit-full-screen .goboard{
   width:100%; height:auto;
+}
+
+/* ================= 统一的下棋面板 ================= */
+body.playopen{overflow:hidden}
+.playoverlay{
+  position:fixed; inset:0; z-index:9999; background:var(--card);
+  display:block; padding:0; overflow:auto;
+}
+.playmodal{
+  position:relative; width:100%; min-height:100vh; background:var(--card);
+  border:none; border-radius:0; box-shadow:none; padding:0 18px 22px; margin:0;
+}
+.playtop{
+  position:sticky; top:0; z-index:4; display:flex; justify-content:flex-end;
+  align-items:center; gap:8px; padding:10px 0; background:var(--card);
+}
+.playrestart,.playclose{
+  font-family:inherit; font-weight:900; color:#3f6b4a; background:#eef4ea;
+  border:none; border-radius:10px; padding:8px 14px; cursor:pointer;
+  box-shadow:0 3px 0 #d3e2cd; font-size:14px;
+}
+.playclose{font-size:22px; line-height:1; padding:5px 14px}
+.playrestart:active,.playclose:active{transform:translateY(2px); box-shadow:none}
+.playmodal .playmount{max-width:1000px; margin:0 auto; padding-top:0}
+.playmodal .simhead{padding-right:0; padding-top:0}
+.playmodal .goboardwrap{width:min(68vmin, 760px); max-width:min(72vmin, 820px); margin:0 auto 6px}
+.opprow{display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin:4px 0 10px}
+.oppbtn{
+  font-family:inherit; font-size:12.5px; font-weight:900; cursor:pointer;
+  border:2px solid #d3e2cd; background:#f6fbf2; color:#55715b;
+  border-radius:999px; padding:7px 14px;
+}
+.oppbtn.on{background:#5fb84a; border-color:#4a9f3a; color:#fff}
+.playcard{
+  background:#f6fbf2; border:2px solid #d3e2cd; border-radius:16px;
+  padding:12px 14px; margin-top:14px; text-align:center;
+}
+.playcardtitle{font-weight:900; color:#3f6b4a; font-size:15px}
+.playcarddesc{font-size:12.5px; color:#78907c; font-weight:800; margin:4px 0 8px}
+@media (max-width:560px){
+  .playmodal{padding:0 10px 16px}
+  .playtop{padding:8px 0}
+  .playrestart,.playclose{font-size:13px; padding:7px 10px}
+  .playclose{font-size:20px; padding:4px 10px}
+  .playmodal .goboardwrap{width:min(86vmin, 420px)}
 }
